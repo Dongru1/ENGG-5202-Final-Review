@@ -1,0 +1,387 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{ENGG 5202: Pattern Recognition}
+\fancyhead[R]{Organized Course Notes}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+
+\newtcolorbox{mybox}{
+    colback=gray!5,
+    colframe=black!70,
+    arc=2mm,
+    boxrule=0.6pt
+}
+
+\title{\textbf{ENGG 5202: Pattern Recognition}\\Organized LaTeX Notes for Overleaf}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\textit{Compiled summary based on the provided lecture materials.}
+\end{center}
+
+\vspace{1em}
+
+\section{Course Information}
+
+\begin{mybox}
+\textbf{Course:} ENGG 5202 Pattern Recognition \\
+\textbf{Instructor:} Prof. Yuan Yixuan \\
+\textbf{Department:} Department of Electronic Engineering, The Chinese University of Hong Kong
+\end{mybox}
+
+\section{Tentative Schedule}
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}p{9cm}}
+\toprule
+\textbf{Week} & \textbf{Date} & \textbf{Topic} \\
+\midrule
+1  & Jan. 6 \& 7   & Background \\
+2  & Jan. 13 \& 14 & Trees, TA session \\
+3  & Jan. 20 \& 21 & Supervised Learning: Linear Regression and Logistic Regression \\
+4  & Jan. 27 \& 28 & Supervised Learning: SVM \\
+5  & Feb. 3 \& 4   & Supervised Learning: Naive Bayes \\
+6  & Feb. 10 \& 11 & Midterm and more examples / clustering introduction \\
+7  & Feb. 24 \& 25 & Unsupervised Learning: Clustering, EM, Mean Shift \\
+8  & Mar. 3 \& 4   & Dimension Reduction: PCA and LDA \\
+9  & Mar. 10 \& 11 & Non-linear Dimension Reduction \\
+10 & Mar. 17 \& 18 & Hidden Markov Models \\
+11 & Mar. 24 \& 25 & Ensemble Methods \\
+12 & Mar. 31 \& Apr. 1 & Project Presentation \\
+13 & Apr. 7 \& Apr. 8 & Neural Networks (report submission) \\
+14 & Apr. 14 \& Apr. 15 & Final Examination \\
+\bottomrule
+\end{longtable}
+
+\section{Unsupervised Learning: Clustering and Mean Shift}
+
+\subsection{Clustering Overview}
+
+Clustering is an unsupervised learning task that groups data points according to similarity. The course sequence places clustering before dimension reduction, which makes it a foundational topic in the unsupervised learning part of the syllabus.
+
+\subsection{Key Ideas in Clustering}
+
+\begin{itemize}[leftmargin=2em]
+    \item Group samples into clusters so that points in the same cluster are similar.
+    \item Different clustering algorithms assume different notions of similarity and cluster shape.
+    \item Common concerns include the number of clusters, cluster density, initialization sensitivity, and robustness to noise.
+\end{itemize}
+
+\subsection{Mean Shift}
+
+Mean Shift is introduced as part of the unsupervised learning block and is treated as a nonparametric clustering method.
+
+\begin{itemize}[leftmargin=2em]
+    \item Mean Shift moves each point toward a nearby high-density region.
+    \item It can be interpreted as a mode-seeking algorithm.
+    \item It does not require pre-specifying the number of clusters.
+    \item Its performance depends heavily on the bandwidth parameter.
+\end{itemize}
+
+\section{Dimension Reduction: PCA and LDA}
+
+\subsection{Principal Component Analysis (PCA)}
+
+PCA is a classical linear dimension reduction method introduced in the course right after clustering.
+
+\begin{itemize}[leftmargin=2em]
+    \item PCA seeks projection directions that maximize variance.
+    \item It is an unsupervised method.
+    \item The principal components are obtained from the eigenvectors of the covariance matrix.
+\end{itemize}
+
+\subsubsection{Typical PCA Procedure}
+
+Given centered data matrix $X$:
+
+\begin{enumerate}[leftmargin=2em]
+    \item Center the data.
+    \item Compute the covariance matrix:
+    \[
+    C = \frac{1}{n-1}X^TX
+    \]
+    \item Compute eigenvalues and eigenvectors of $C$.
+    \item Select the top eigenvectors.
+    \item Project the data onto the selected subspace.
+\end{enumerate}
+
+\subsection{Linear Discriminant Analysis (LDA)}
+
+LDA is a supervised dimension reduction method.
+
+\begin{itemize}[leftmargin=2em]
+    \item PCA maximizes overall variance.
+    \item LDA maximizes class separability.
+    \item LDA uses both within-class scatter and between-class scatter.
+\end{itemize}
+
+Define:
+\[
+S_W = \sum_{k=1}^K \sum_{\mathbf{x}_i \in \mathcal{C}_k} (\mathbf{x}_i - \boldsymbol{\mu}_k)(\mathbf{x}_i - \boldsymbol{\mu}_k)^T
+\]
+\[
+S_B = \sum_{k=1}^K n_k(\boldsymbol{\mu}_k - \boldsymbol{\mu})(\boldsymbol{\mu}_k - \boldsymbol{\mu})^T
+\]
+
+The LDA objective is:
+\[
+J(\mathbf{w}) = \frac{\mathbf{w}^T S_B \mathbf{w}}{\mathbf{w}^T S_W \mathbf{w}}
+\]
+
+For the two-class case:
+\[
+\mathbf{w}^* = S_W^{-1}(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)
+\]
+
+\subsection{PCA vs. LDA}
+
+\begin{center}
+\begin{tabular}{p{4cm} p{5cm} p{5cm}}
+\toprule
+\textbf{Aspect} & \textbf{PCA} & \textbf{LDA} \\
+\midrule
+Learning type & Unsupervised & Supervised \\
+Main goal & Maximize variance & Maximize class separability \\
+Uses labels & No & Yes \\
+Key matrices & Covariance matrix & Within-/between-class scatter \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Non-linear Dimension Reduction}
+
+This topic follows PCA and LDA in the schedule and expands dimension reduction beyond linear projections.
+
+\subsection{Main Methods}
+
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{MDS}: Preserves pairwise distances as much as possible.
+    \item \textbf{ISOMAP}: Uses geodesic distances on a neighborhood graph, then applies MDS.
+    \item \textbf{LLE}: Preserves local linear reconstruction relationships.
+    \item \textbf{Laplacian Eigenmaps}: Preserves local neighborhood structure using graph Laplacians.
+\end{itemize}
+
+\subsection{General Intuition}
+
+\begin{itemize}[leftmargin=2em]
+    \item Linear methods work well when data lie near a linear subspace.
+    \item Non-linear methods are designed for data lying on a manifold.
+    \item Some methods preserve global structure, while others focus more on local structure.
+\end{itemize}
+
+\section{Hidden Markov Models (HMM)}
+
+HMM is introduced after non-linear dimension reduction and is one of the key probabilistic sequence models in the course.
+
+\subsection{Basic Components}
+
+An HMM consists of:
+
+\begin{itemize}[leftmargin=2em]
+    \item Hidden states
+    \item Observations
+    \item Initial distribution $\pi$
+    \item Transition probabilities $A = [a_{ij}]$
+    \item Emission probabilities $B$
+\end{itemize}
+
+\subsection{Three Classical Problems}
+
+\begin{enumerate}[leftmargin=2em]
+    \item \textbf{Evaluation}: Compute the likelihood of an observation sequence.
+    \item \textbf{Decoding}: Find the most likely hidden state sequence.
+    \item \textbf{Learning}: Estimate model parameters from data.
+\end{enumerate}
+
+\subsection{Forward Algorithm}
+
+Let $\alpha_t(j)$ denote the probability of observing the first $t$ observations and ending in state $j$:
+
+\[
+\alpha_1(j) = \pi_j b_j(o_1)
+\]
+
+\[
+\alpha_t(j) = \sum_{i=1}^{N} \alpha_{t-1}(i)a_{ij}b_j(o_t)
+\]
+
+\[
+P(O \mid \lambda) = \sum_{j=1}^{N} \alpha_T(j)
+\]
+
+\subsection{Viterbi Algorithm}
+
+The Viterbi algorithm replaces summation with maximization in order to recover the most likely hidden path:
+
+\[
+\delta_1(j) = \pi_j b_j(o_1)
+\]
+
+\[
+\delta_t(j) = \max_i \left[\delta_{t-1}(i)a_{ij}\right] b_j(o_t)
+\]
+
+\section{Ensemble Methods}
+
+The course later introduces ensemble methods, including Bagging, Boosting, and Gradient Boosting.
+
+\subsection{Why Ensemble Methods?}
+
+\begin{itemize}[leftmargin=2em]
+    \item A single learner may have high variance or high bias.
+    \item Combining multiple learners can improve stability and performance.
+    \item Different ensemble methods reduce error in different ways.
+\end{itemize}
+
+\subsection{Bagging}
+
+\begin{itemize}[leftmargin=2em]
+    \item Bagging stands for Bootstrap Aggregating.
+    \item It trains multiple base learners on bootstrap samples.
+    \item Predictions are aggregated by voting or averaging.
+    \item It mainly reduces variance.
+\end{itemize}
+
+\subsection{Boosting}
+
+\begin{itemize}[leftmargin=2em]
+    \item Boosting trains learners sequentially.
+    \item Each new learner focuses more on difficult examples.
+    \item It often improves weak learners into a strong ensemble.
+\end{itemize}
+
+\subsection{Gradient Boosting}
+
+\begin{itemize}[leftmargin=2em]
+    \item Gradient Boosting fits the residuals or negative gradients of previous models.
+    \item It can be viewed as stage-wise additive modeling.
+    \item It generalizes boosting beyond simple reweighting.
+\end{itemize}
+
+\subsection{AdaBoost vs. Gradient Boosting}
+
+\begin{center}
+\begin{tabular}{p{5cm} p{5cm} p{5cm}}
+\toprule
+\textbf{Method} & \textbf{Core Idea} & \textbf{Intuition} \\
+\midrule
+AdaBoost & Increase the weight of misclassified points & Focus more on hard examples \\
+Gradient Boosting & Fit the residual errors of the current model & Correct the remaining mistakes step by step \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A common AdaBoost coefficient is:
+\[
+\alpha_t = \frac{1}{2}\ln\left(\frac{1-\epsilon_t}{\epsilon_t}\right)
+\]
+
+\section{Project}
+
+The project should be related to course topics such as supervised learning, unsupervised learning, or dimension reduction.
+
+\begin{itemize}[leftmargin=2em]
+    \item A topic related to the student's own research is encouraged.
+    \item If the project topic is not closely related to the course, it should include comparison with models discussed in class.
+    \item The purpose is to help students apply course methods to practical problems.
+    \item The report uses IEEE format and should not exceed 6 pages.
+\end{itemize}
+
+\section{Neural Networks}
+
+Neural Networks appear near the end of the course, after the project presentation stage.
+
+\subsection{Basic Structure}
+
+A standard fully connected layer is:
+\[
+\mathbf{y} = W\mathbf{x} + \mathbf{b}
+\]
+
+Typical neural network components include:
+
+\begin{itemize}[leftmargin=2em]
+    \item Linear layers
+    \item Activation functions
+    \item Loss functions
+    \item Backpropagation
+\end{itemize}
+
+\subsection{Common Activation Functions}
+
+\begin{itemize}[leftmargin=2em]
+    \item Sigmoid
+    \item Tanh
+    \item ReLU
+\end{itemize}
+
+\subsection{Output Layer Example: Softmax}
+
+For multiclass classification:
+\[
+\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_j e^{z_j}}
+\]
+
+Cross-entropy loss is commonly used together with Softmax.
+
+\subsection{Backpropagation Reminder}
+
+Backpropagation computes gradients of the loss with respect to parameters using the chain rule.
+
+For a linear layer:
+\[
+\frac{\partial J}{\partial \mathbf{x}} = W^T\frac{\partial J}{\partial \mathbf{y}}
+\]
+\[
+\frac{\partial J}{\partial W} = \frac{\partial J}{\partial \mathbf{y}}\mathbf{x}^T
+\]
+\[
+\frac{\partial J}{\partial \mathbf{b}} = \frac{\partial J}{\partial \mathbf{y}}
+\]
+
+\section{High-Priority Review Checklist}
+
+\begin{mybox}
+Before the exam, make sure you can clearly explain:
+\begin{enumerate}[leftmargin=2em]
+    \item The difference between PCA and LDA.
+    \item The intuition of Mean Shift.
+    \item The difference between linear and non-linear dimension reduction.
+    \item The three classical problems of HMM.
+    \item The difference between Bagging, Boosting, and Gradient Boosting.
+    \item The role of activation functions and backpropagation in neural networks.
+\end{enumerate}
+\end{mybox}
+
+\section{Conclusion}
+
+This document organizes the provided lecture materials into a single Overleaf-ready summary covering the major topics in the later part of the course: clustering and mean shift, PCA/LDA, non-linear dimension reduction, HMM, ensemble methods, project requirements, and neural networks.
+
+\end{document}
