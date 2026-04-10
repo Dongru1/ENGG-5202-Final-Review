@@ -1,0 +1,1859 @@
+Introduction to pattern recognition
+Mathematical background
+ENGG 5202: Pattern Recognition
+Introduction and Mathematical Background
+Prof. Yuan Yixuan
+Office: SHB 311
+e-mail: yxyuan@ee.cuhk.edu.hk
+web: https://blackboard.cuhk.edu.hk
+Department of Electronic Engineering
+The Chinese University of Hong Kong
+Jan. 2026
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Outline
+1
+Introduction to pattern recognition
+2
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+1
+Introduction to pattern recognition
+2
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+The objective of pattern recognition
+The term pattern recognition and machine learning are generally used
+interchangeably. Nowadays, machine learning is actually a more popular
+term
+Learn a mapping function or probability distributions from training data
+• Example of classification
+• Example of regression
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Pattern Recognition aims at learning a function or a distribution
+The course mostly focuses on function learning or function fitting
+Given an input value or vector, a function assigns it with a value or vector
+“One-to-many” mapping is not a function. “Many-to-one” mapping is a
+function.
+Not a function
+A function
+Note that a function can have a vector output or matrix output. For
+instance, the following formula is still a function
+ y1
+y2
+
+= f
+ x1
+x2
+
+=
+ x1 + x2
+x1x2
+
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Function estimation
+We are interested in predicting y from input x and assume there exists a
+function that describes the relationship between y and x, e.g., y = f(x)
+If the function f’s parametric form is fixed, prediction function f can be
+parametrized by a parameter vector θ
+Estimating ˆf from a training set D = {(x(1), y(1)), (x(2), y(2)), · · · ,
+(x(n), y(n))}
+With a better design of the parametric form of the function, the learner
+could achieve better performance
+This design process typical involves domain knowledge
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+Face recognition in smart surveillance for crossing at a red light in China
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+An interesting failure case
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+Face recognition helps capture criminal suspects in Jacky Cheung’s
+concerts
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+Object detection for autonomous driving
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+Action recognition
+Sample video frames from UCF-101 dataset
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+Email spam classification
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+Speech recognition
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+Computer-aided medical diagnosis
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+Function of gene sequence classification
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Example of pattern recognition
+Financial time series prediction
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Pattern recognition is a sub-field of artificial intelligence
+Artificial intelligence: general reasoning
+Pattern recognition or machine learning: learn to obtain a function with
+expected outputs
+Deep learning: machine learning with deep neural networks
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Pattern recognition systems
+Classification of types of fishes
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Statistical learning
+Make the optimal decision from the statistical point of view (with
+statistical explanation) view (with statistical explanation)
+Bayesian decision theory
+What’s the statistical model (the probability distributions of samples
+belonging to each class)?
+Manually specified or learned from data
+Maximum likelihood estimation, Bayesian parameter estimation,
+non-parametric density estimation
+Directly model the parametric form of decision boundary
+Support Vector Machine
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Classification model
+Each sample is represented by a d-dimensional feature vector.
+The goal of classification is to establish decision boundaries in the feature
+space to separate samples belonging to difference classes patterns
+belonging to difference classes
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Feature matters
+Properly choose features for different classification/regression problems is
+one of the key problems in patter recognition applications
+Computer vision applications
+Histogram of Oriented Gradients (HOG) features
+Scale-invariant Feature Transform (SIFT) features
+Oriented FAST and rotated BRIEF (ORB) features
+Speech recognition
+Linear Predictive Codes (LPC) features
+Perceptual Linear Prediction (PLP) features
+Mel Frequency Cepstral Coefficients (MFCC) features
+If discriminative (good) enough features exist, even a very simple linear
+classifier can perform well
+Back in 1970s to early 2010s, features are mostly manually designed by
+humans according to experience
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Pattern recognition systems
+Classification of types of fishes
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Fish classification
+Features
+Length of the fish & average lightness of the fish
+Models
+Sea bass have some typical length (lightness) and it is greater than that for
+salmon
+f(x) = “sea bass” if x > x∗
+Training set (with training samples)
+Used to tune the parameters of an adaptive model
+Minimize the classification errors on the training set
+Histograms for the length
+Histograms for the lightness
+feature for the two categories
+feature for the two categories
+None of the features alone will serve to unambiguously
+discriminate between the two categories!
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Jointly use two features
+The classification error on the training data becomes lower than using only
+one feature
+Use more features?
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linearly separable features
+What makes good features: linearly separable features
+A linear classifier (decision boundary) that correctly classifies all training
+samples
+However, such a property cannot be met for most scenarios
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Training set and testing set
+The data with annotations should be separated into training set, validation
+set (optional), and testing set
+Reaching 100% accuracy on the training set cannot guarantee good
+performance to general unseen samples
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Training set and testing set
+The data with annotations should be separated into training set, validation
+set (optional), and testing set
+Reaching 100% accuracy on the training set cannot guarantee good
+performance to general unseen samples
+The model must have the capability of generalize to unseen (test) samples
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Model (learner) capacity
+The ability of the learner (or called model) to discover a function taken
+from a family of functions. Examples:
+Linear predictor
+y = wx + b
+Quadratic predictor
+y = w2x2 + w1x + b
+Degree-10 polynomial predictor
+y = b +
+10
+X
+i=1
+wixi
+The latter family is richer, allowing to capture more complex functions
+Capacity can be measured by the number of training examples {x(i), y(i)}
+that the learner could always fit, no matter how to change the values of
+x(i) and y(i)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Underfitting
+The learner cannot find a solution that fits training examples well
+For example, use linear regression to fit training examples {x(i), y(i)} where
+y(i) is an quadratic function of x(i)
+Underfitting means the learner cannot capture some important aspects of
+the data
+Reasons for underfitting happening
+Model is not rich enough
+Difficult to find the global optimum of the objective function on the training
+set or easy to get stuck at local minimum
+Limitation on the computation resources (not enough training iterations of
+an iterative optimization procedure)
+Underfitting commonly happens in non-deep learning approaches with
+large scale training data and could be even a more serious problem than
+overfitting in some cases
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Overfitting
+The learner fits the training data well, but loses the ability to generalize
+well, i.e. it has small training error but larger generalization error
+A learner with large capacity tends to overfit
+The family of functions is too large (compared with the size of the training
+data) and it contains many functions which all fit the training data well.
+Without sufficient data, the learner cannot distinguish which one is most
+appropriate and would make an arbitrary choice among these apparently
+good solutions
+A separate validation set helps to choose a more appropriate one
+In most cases, data is contaminated by noise. The learner with large
+capacity tends to describe random errors or noise instead of the underlying
+models of data (classes)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Model complexity (capacity)
+The goal is to classify novel examples not seen yet, but not the training
+examples!
+Generalization. The ability to correctly classify new examples that differ
+from those used for training
+Overly complex models lead to complicated de-
+cision boundaries. It leads to perfect classifica-
+tion on the training examples, but would lead
+to poor performance on new patterns.
+The decision boundary might represent the
+optimal tradeoff between performance on the
+training set and simplicity of classifier, there-
+fore giving highest accuracy on new patterns.
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Optimal capacity
+Difference between training error and generalization error increases with
+the capacity of the learner
+Generalization error is a U-shaped function of capacity
+Optimal capacity is associated with the transition from underfitting to
+overfitting
+One can use a validation set to monitor generalization error empirically
+Optimal capacity should increase with the number of training examples
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Optimal capacity
+Typical relationship between capacity and both training and generalization (or
+test) error. As capacity increases, training error can be reduced, but the
+optimism (difference between training and generalization error) increases. At
+some point, the increase in optimism is larger than the decrease in training
+error (typically when the training error is low and cannot go much lower), and
+we enter the overfitting regime, where capacity is too large, above the optimal
+capacity. Before reaching optimal capacity, we are in the underfitting regime.
+(Bengio et al. Deep Learning 2014)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Curse of dimensionality
+In general, the classification errors on the training set can decrease by
+simply increasing the number (dimension) of features
+But it is not the case on the testing set which includes unseen samples
+Scatter plot of the training data of three classes.
+Two features are used. The goal is to classify the
+new testing point denoted by ‘x’.
+The feature space is uniformly divided into cells.
+A cell is labeled as a class, if the majority of
+training examples in that cell are from that class.
+The testing point is classified according to the
+label of the cell where it falls in.
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Curse of dimensionality
+The more training samples in each cell, the more robust the classifier
+The number of cells grows exponentially with the dimensionality of the
+feature space
+If each dimension is divided into three intervals, the number of cells is
+N = 3D
+Some cells are empty when the number of cells is very large!
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Machine learning with big data
+Machine learning with small data: overfitting, reducing model complexity
+(capacity)
+Machine learning with big data: underfitting, need to increase model
+complexity, difficult optimization, high computation resources
+Curse of dimensionality
+⇓
+Blessing of dimensionality†
+⇓
+Learning hierarchical feature transforms
+(with deep learning)
+†D. Chen et al. “Blessing of dimensionality: High dimensional feature and its efficient compression
+for face verification,” CVPR 2013.
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Pattern recognition systems
+Classification of types of fishes
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Pattern recognition systems
+Feature extraction
+Discriminative features
+Invariant features with respect to certain transformation
+A small number of features
+Classifier/regressor
+Tradeoff of classification errors on the training set and the model complexity
+Decide the form of the classifier
+Tune of the parameters of the classifiers by training
+Post processing
+Risk: the cost of mis-classifying sea bass is different than that of
+mis-classifying salmon
+Context: it is more likely for a fish to be the same class as its previous one
+Integrating multiple classifiers: classifiers are based on different sets of
+features
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Training cycle
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Data collection
+Collect both training data, validation data, and test data
+Label the ground truth annotations
+Is the training set large enough?
+Is the training set representative enough?
+Are the training data and the testing data collected under the same
+condition?
+Initial examination of the data to get a feel of data structure
+Summary of statistics
+Producing plots
+The analysis of the evaluation results may require further data collection
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Problem setup for supervised learning
+Given pairs of inputs and outputs, learn a function to map inputs to
+outputs
+Function inputs: features x(i) (x(i) ∈Rd for general problems)
+Function outputs: target outputs y(i) ∈R
+One training sample: (x(i), y(i))
+Training set of m samples: {(x(1), y(1)), (x(2), y(2)), · · · , (x(m), y(m))}
+Hypothesis h : Rd →R: the function to be learned to map a general input
+x to expected output y
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Training and testing
+The parametric form of h is fixed
+Training: find the optimal parameters θ of function h based on the
+training set {(x(1), y(1)), (x(2), y(2)), · · · , (x(m), y(m))}, usually by
+minimizing some cost function
+Testing: fix the found optimal parameters θ, given the input features of
+one unseen example x, predict the output value y
+Learning 
+algorithm  
+Training set 
+h 
+Training inputs 
+Training outputs 
+h 
+Testing input 
+Testing output 
+Training Stage
+Testing Stage
+If target variables y are continuous, the learning is a regression problem
+If target variables y can only take a small number of discrete values
+(classes), it is a classification problem
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Evaluation
+Apply the trained classifier to an independent validation set of labeled
+samples
+It is important to both measure the performance of the system and to
+identify the need for improvements in its system and to identify the need
+for improvements in its components
+Compare the error rates on the training set and the validation set to
+decide if it is overfitting or underfitting
+High error rates on both the training set and the validation set: underfitting
+Low error rate on the training set and high error rate on the validation set:
+overfitting
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Design cycle
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Binary Classification Evaluation Criteria
+A binary classifier classifies each sample into two classes (positive or
+negative)
+In general, the binary classifier outputs a continuous value, usually (but
+not necessarily) between [0,1]. One can choose a threshold value to
+determine a sample is considered as positive or negative
+Error rate in the test sample set D = {(x(1), y(1)), (x(2), y(2)),
+· · · , (x(m), y(m))}
+E(h) = 1
+m
+m
+X
+i=1
+1
+
+h(x(i)) ̸= y(i)
+Accuracy on the test sample set
+acc(h) = 1
+m
+m
+X
+i=1
+1
+
+h(x(i)) = y(i)
+= 1 −E(h)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Classification Evaluation Criteria
+Precision
+P =
+TP
+TP + FP
+Recall
+R =
+TP
+TP + FN
+Precision-Recall (P-R) curve
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Classification Evaluation Criteria
+F-1 Measure tries to balance the contributions of precision and recall, and
+gives a single value
+F1 = 2 × P × R
+P + R
+=
+2 × TP
+#All samples + TP −TN
+Receiver Operating Characteristic (ROC) curve. Different from the P-R
+curve, the tested samples are ranked according to their positive
+confidences.
+The horinzontal axis is False Positive Rate (FPR) and the vertical axis is
+True Positive Rate (TPR)
+TPR =
+TP
+TP + FN ,
+FPR =
+FP
+TN + FP
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Classification Evaluation Criteria
+Similar to P-R curve, if one curve enclose another one entirely, the former
+represents better performance than the latter one
+It still poses difficulties, if two curves intersect each other
+It is more appropriate to use Area Under ROC Curve (AUC)
+AUC = 1
+2
+m−1
+X
+i=1
+(xi+1 −xi) · (yi + yi+1)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Learning schemes
+Supervised learning
+An “expert” provides a category label for each pattern in the training set
+It may be cheap to collect patterns but expensive to obtain the labels
+Unsupervised learning
+The system automatically learns feature transformation from the training
+samples without any annotation to best represent them
+Weakly supervised learning (not covered in this course)
+The supervisions are not exact or rough
+Example: learning image segmentation by providing image-level annotations
+Semi-supervised learning (not covered in this course)
+Some samples have labels, while some do not
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Deep learning
+Deep learning aims at learning better feature representations
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Neural networks
+Deep learning is based on neural networks
+Neural networks originates back to 1970s-1980s
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Neural networks
+A network of interconnecting artificial neurons
+It simulates some properties of biological neural networks: learning
+generalization adaptivity fault networks: learning, generalization, adaptivity,
+fault tolerance, distribution computation
+Low dependence on domain-specific knowledge
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Neural networks
+They provide a new suite of nonlinear algorithms for feature extraction
+(using hidden layers) and classification (e.g., multi-layer perceptrons)
+Existing feature extraction and classification algorithms can aslo be
+mapped on neural network architecture for efficient hardware mapped on
+neural network architecture for efficient hardware implementation
+In spite of the seemly different underlying principles, most of the well
+known neural network models are implicitly equivalent or similar to
+classical statistical machine learning methods
+Link between statistical learning and neural networks
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+What makes the difference?
+Deep learning becomes popular again in 2010s
+Large-scale training data
+Super parallel computing power (e.g. GPU and TPU)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Deep learning in neural networks
+Become hot since 2006
+Hinton et al., “A Fast Learning Algorithm for Deep Belief Nets,” Neural
+Computation, 2006
+Other famous researchers in deep learning
+Andrew Ng (Stanford), Yann LeCun (NYU), Yoshua Bengio (U of Montreal)
+MIT Technology Review lists deep learning as MIT Technology Review
+lists deep learning as one of the top-10 breakthrough technologies in 2013
+Neural networks with more hidden layers
+Many existing statistical models can be approximated as neural networks
+with one or two hidden layers
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Success of deep learning
+Speech recognition
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Success of deep learning
+Object classification over 1 million images of 1000 classes
+ImageNet Challenge 2012
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Success of deep learning
+ImageNet Challenge 2013
+All teams used deep learning
+MSRA, IBM, Adobe, NEC, Clarifai, Berkley, U. Tokyo, UCLA, UIUC,
+Toronto, etc.
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Different types of deep learning
+Back in 2006, the name “deep learning” proposed by G. Hinton mostly
+describe deep neural networks trained in the unsupervised learning setting
+Restricted Boltzmann Machine
+Deep Belief Network
+Auto-encoder
+Nowadays, deep learning research is dominated by supervised learning
+approaches
+Multi-layer perceptron (MLP)
+Convolutional Neural Network (CNN)
+Recurrent Neural Network (RNN)
+In this course, we only focus on the basics of multi-layer perceptron
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+1
+Introduction to pattern recognition
+2
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Vector-vector multiplication
+Inner product for two vectors x, y ∈Rn. Can be used to measure two
+vectors’ similarity.
+xT y ∈R = [x1, x2, · · · , xn]
+
+
+y1
+...
+yn
+
+
+Outer product
+xyT ∈Rm×n =
+
+
+x1
+...
+xn
+
+[y1, y2, · · · , yn] =
+
+
+x1y1
+x1y2
+· · ·
+x1yn
+x2y1
+x2y2
+· · ·
+x2yn
+...
+...
+...
+...
+xmy1
+xmy2
+· · ·
+xmyn
+
+
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Matrix-vector multiplication
+Given a matrix A ∈Rm×n and a vector x ∈Rn, their product is a vector
+y = Ax ∈Rm.
+If we write A by rows, Ax can be expressed by
+y = Ax =
+
+
+aT
+1
+aT
+2
+...
+aT
+m
+
+x =
+
+
+aT
+1 x
+aT
+2 x
+...
+aT
+mx
+
+
+The ith entry of y is equal to the inner product of the ith row of A and x
+If write A in column form,
+y = Ax =
+
+
+|
+|
+|
+a1
+a2
+· · ·
+an
+|
+|
+|
+
+
+
+
+x1
+x2
+...
+xn
+
+=
+
+
+|
+a1
+|
+
+x1 + · · · +
+
+
+|
+an
+|
+
+xn
+y is a linear combination of columns of A
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Matrix-vector multiplication
+If multiply A on the left by a row vector xT , yT = xT A ∈Rn for
+A ∈Rm×n, x ∈Rm
+Express A in terms of its columns
+the ith entry of yT is equal to the inner product of x and the ith column
+of A.
+Express A in terms of rows
+y is a linear combination of rows of A
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Matrix multiplication
+The product of two matrices A ∈Rm×n and B ∈Rn×p
+C = AB ∈Rm×p
+where
+Cij =
+n
+X
+k=1
+AikBkj
+The (i, j)th entry of C is equal to the inner product of the ith row of A
+and the jth column of B
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Matrix multiplication
+If represent B by columns, we can view C as matrix-vector product
+between A and the columns of B
+These matrix-vector products can in turn be interpreted using both
+viewpoints given in the previous slides
+If represent A by rows, and view the rows of C as the matrix-vector
+product between the rows of A and C
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Transpose, symmetric matrix, trace
+The transpose of a matrix “flips” the rows and columns of a matrix.
+Given A ∈Rm×n, its transpose AT ∈Rn×m
+(AT )ij = Aji
+(AT )T = A
+(AB)T = BT AT
+(A + B)T = AT + BT
+Symmetric matrix: a square matrix A ∈Rn×n is symmetric if A = AT
+Trace of a square matrix A ∈Rn×n, denoted as tr(A)
+trA =
+n
+X
+i=1
+Aii
+For A ∈Rn×n, trA = trAT
+For A, B ∈Rn×n, tr(A + B) = trA + trB
+For A, B such that AB is square, trAB = trBA
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Norms
+A norm a vector ∥x∥is informally a measure of the “length” of the vector
+Euclidean (or L2 norm)
+∥x∥2 =
+v
+u
+u
+t
+n
+X
+i=1
+x2
+i
+A norm can be viewed as a distance and is any function f : Rn →R
+For all x ∈Rn, f(x) ≥0 (non-negativity)
+f(x) = 0 if and only if x = 0 (definiteness)
+For all x ∈Rn, t ∈R, f(tx) = |t|f(x) (homogeneity)
+For all x, y ∈Rn, f(x + y) ≤f(x) + f(y) (triangle inequality)
+L1 norm
+∥x∥1 =
+n
+X
+i=1
+|xi|
+L∞norm
+∥x∥∞= maxi |xi|
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Norms
+Lp norm
+∥x∥p =
+ n
+X
+i=1
+|xi|p
+!1/p
+For matrix, we have Frobenius norm
+∥A∥F =
+v
+u
+u
+t
+m
+X
+i=1
+n
+X
+j=1
+A2
+ij =
+√
+trAT A
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Linear Independence
+A set of vectors {x1, x2, · · · , xn} ⊂Rn is said to be (linearly) independent
+if no vector can be represented as a linear combination of the remaining
+vectors
+Conversely, if one vector belonging to the set can be represented as a
+linear combination of the remaining vectors, the vector are said to be
+(linearly) dependent
+xn =
+n−1
+X
+i=1
+αixi
+for some scalar values α1, · · · , αn−1 ∈R
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Inverse
+The inverse of a matrix A ∈Rn×n denoted as A−1, such that
+A−1A = I = AA−1
+A is invertible or non-singular if A−1 exists and non-invertible or
+singular otherwise
+Assume A, B ∈Rn×n are non-singular
+(A−1)−1 = A
+(AB)−1 = B−1A−1
+(A−1)T = (AT )−1
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Orthogonal matrices
+Two vectors x, y ∈Rn are orthogonal if xT y = 0. A vector x ∈Rn is
+normalized if ∥x∥2 = 1.
+A square matrix U ∈Rn×n is orthogonal if all columns are orthogonal to
+each other and are normalized. Its columns are referred to be
+orthonormal.
+In other words, the inverse of an orthogonal matrix is its transpose
+A⊤A = I = AA⊤
+Operating on a vector with an orthogonal matrix do not change its
+Euclidean norm
+∥Ux∥2 = ∥x∥2
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Quadratic forms
+Given a square matrix A ∈Rn×n and a vector x ∈Rn, the scalar value
+xT Ax is called a quadratic form
+xT Ax =
+n
+X
+i=1
+n
+X
+j=1
+Aijxixj
+Note that
+xT Ax = xT
+1
+2A + 1
+2AT
+
+x
+Only the symmetric part of A contributes to the quadratic form
+A symmetric matrix A ∈Sn is positive definite if for all non-zero vectors
+x ∈Rn, xT Ax > 0, written as A ≻0
+A symmetric matrix A ∈Sn is positive semidefinite if for all vectors
+x ∈Rn, xT Ax ≥0, written as A ⪰0
+A symmetric matrix A ∈Sn is negative definite if for all non-zero vectors
+x ∈Rn, xT Ax < 0, written as A ≺0
+A symmetric matrix A ∈Sn is positive semidefinite if for all vectors
+x ∈Rn, xT Ax ≤0, written as A ⪯0
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Quadratic forms
+Finally, a symmetric matrix A ∈Sn is indefinite, if it is neither positive
+semidefinite nor negative semidefinite
+Positive definite and negative definite matrices are always full rank
+Gram matrix: given any matrix A ∈Rm×n, the matrix G = AT A is
+always positive semidefinite. If m ≥n, then G = AT A is positive definite
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Eigenvalues and eigenvectors
+Given a square matrix A ∈Rn×n, λ ∈Cn is an eigenvalue of A and
+x ∈Cn is the corresponding eigenvector if
+Ax = λx,
+x ̸= 0
+Solve the following equation
+(λI −A)x = 0,
+, x ̸= 0
+(λI −A)x = 0 has a non-zero solution to x if and only if (λI −A) has a
+non-empty nullspace, i.e., (λI −A) is singular, i.e.,
+|λI −A| = 0
+Solving the equation leads to n (possibly complex) eigenvalues
+λ1, λ2, · · · , λn. Solving (λiI −A) = 0 leads to n associated eigenvectors.
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Properties of eigenvalues and eigenvectors
+trA =
+n
+X
+i=1
+λi
+|A| =
+n
+Y
+i=1
+λi
+The rank of A is equal to the number of non-zero eigenvalues of A
+If A is non-singular then 1/λi is an eigenvalue of A−1 with associated
+eigenvector xi, i.e., A−1xi = (1/λi)xi
+The eigenvalues of a diagonal matrix D = diag(d1, · · · , dn) are just the
+diagonal entries d1, · · · , dn
+All the eigenvector equations can be formulated as
+AX = XΛ
+If the eigenvectors of A are linearly independent, then the matrix X will
+be invertible, so A = XΛX−1. A is called diagonalizable.
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Eigenvalues and eigenvectors of symmetric matrices
+All the eigenvalues of a symmetric matrix A are real
+The eigenvectors of A are orthonormal, i.e., the matrix X is an
+orthogonal matrix (re-written as U)
+A = UΛU T
+The definiteness of a matrix depends entirely on the sign of its eigenvalues
+xT Ax = xT UΛU T x = yT Λy =
+n
+X
+i=1
+λiy2
+i , where y = U T x
+Because y2
+i is always positive, the sign of this expression depends entirely
+on the λi’s
+Application of eigenvalues and eigenvectors. For a matrix A ∈Sn, the
+solutions of the following problems
+maxx∈Rn xT Ax
+subject to ∥x∥2
+2 = 1
+minx∈Rn xT Ax
+subject to ∥x∥2
+2 = 1
+are the eigenvectors corresponding to the maximal and minimal eigenvalues
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Derivatives
+Recall that derivatives of a function f(x) is defined as
+df(x)
+x
+= lim
+δ→0
+f(x + δ) −f(x)
+δ
+Common functions
+d
+dxc = 0
+d
+dxax = a
+d
+dxxa = axa−1
+d
+dx log x = 1
+x
+Rules
+Product rule:
+d
+dxf(x)g(x) = f(x)g′(x) + f′(x)g(x)
+Quotient rule:
+d
+dx
+1
+f(x) = −f(x)′
+f(x)2
+Chain rule:
+d
+dxf(g(x)) = f′(g(x)) · g′(x)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Computational graph
+Computational graph is a graphical representation of a function
+composition
+Example
+u = bc,
+v = a + u,
+J = 3v
+Calculate derivatives backward sequentially
+∂J
+∂v ,
+∂J
+∂u = ∂J
+∂v
+∂v
+∂u,
+∂J
+∂a = ∂J
+∂v
+∂v
+∂a,
+∂J
+∂b = ∂J
+∂u
+∂u
+∂b ,
+∂J
+∂c = ∂J
+∂u
+∂u
+∂c
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Matrix calculus
+Suppose that f : Rm×n →R is a function that takes as input a matrix
+A ∈Rm×n and returns a scalar real value
+The gradient of f with respect to A ∈Rm×n is the matrix of partial
+derivatives,
+∇Af(A) ∈Rm×n =
+
+
+∂f(A)
+∂A11
+∂f(A)
+∂A12
+· · ·
+∂f(A)
+∂A1n
+∂f(A)
+∂A21
+∂f(A)
+∂A22
+· · ·
+∂f(A)
+∂A2n
+...
+...
+...
+...
+∂f(A)
+∂Am1
+∂f(A)
+∂Am2
+· · ·
+∂f(A)
+∂Amn
+
+
+where (∇Af(A))ij = ∂f(A)
+∂Aij
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Matrix calculus
+The gradient of f with respect to x ∈Rn is the vector of partial
+derivatives,
+∇xf(x) ∈Rn =
+
+
+∂f(x)
+∂x1
+∂f(x)
+∂x2
+...
+∂f(x)
+∂xn
+
+
+Properties
+∇x(f(x) + g(x)) = ∇xf(x) + ∇xg(x)
+For t ∈R, ∇x(tf(x)) = t∇xf(x)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Gradients of linear and quadratic functions
+For x ∈Rn, let f(x) = bT x for some known vector b ∈Rn. Then
+f(x) =
+n
+X
+i=1
+bixi
+so
+∂f(x)
+∂xk
+=
+∂
+∂xk
+n
+X
+i=1
+bixi = bk
+We have
+∇xbT x = b
+For quadratic function xT Ax for A ∈Sn,
+∂f(x)
+∂xk
+=
+∂
+∂xk
+n
+X
+i=1
+n
+X
+j=1
+Aijxixj
+=
+∂
+∂xk
+
+X
+i̸=k
+X
+j̸=k
+Aijxixj +
+X
+i̸=k
+Aikxixk +
+X
+j̸=k
+Akjxkxj + Akkx2
+k
+
+
+=
+X
+i̸=k
+Aikxi +
+X
+j̸=k
+Akjxj + 2Akkxk = 2
+n
+X
+i=1
+Akixi
+We have ∇xxT Ax = 2Ax
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Least squares
+Given A ∈Rm×n and a vector x ∈Rn, solve x for
+Ax = b
+When m > n and A is full rank, there might not be an exact solution. We
+minimize the following objective function instead,
+min
+x ∥Ax −b∥2
+2
+We have
+∥Ax −b∥2
+2 = (Ax −b)T (Ax −b) = xT AT Ax −2bT Ax + bT b
+Set the gradient to 0
+∇x(xT AT Ax −2bT Ax + bT b) = ∇xxT AT Ax −∇x2bT Ax + ∇xbT b
+= 2AT Ax −2AT b = 0
+Solving for x yields
+x = (AT A)−1AT b
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Elements of probability
+Elements of probability
+Sample space Ω: The set of all the outcomes of a random experiment.
+Each ω ∈Ωis a complete outcome at the end of the experiment.
+Set of events or event space F: A set whose elements A ∈F (called
+events) are subsets of Ω.
+Axioms of probability: A function P : F →R that satisfies the following
+properties
+P(A) ≥0, for all A ∈F
+P(Ω) = 1
+If A and B are disjoint events, then P(∪iAi) = P
+i P(Ai)
+Conditional probability and independence
+Event B has non-zero probability. The conditional probability of any event A
+given B is
+P(A|B) = P(A ∩B)
+P(B)
+Two events are independent if and only if P(A ∩B) = P(A)P(B) (or
+equivalently P(A|B) = P(A)).
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Random variables
+Random variables
+Random variable X is a function X : Ω→R.
+For discrete random variable,
+P(X = k)
+def
+= P({ω : X(ω) = k})
+For continuous random variable,
+P(a ≤X ≤b)
+def
+= P({ω : a ≤X(ω) ≤b})
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+PMF and PDF
+Probability mass functions
+If X is a discrete random variable, a probability mass function (PMF) is
+a function pX : Ω→R
+pX(x)
+def
+= P(X = x)
+0 ≤pX(x) ≤1
+P
+all x pX(x) = 1
+P
+x∈A = P(X ∈A)
+Probability density functions
+If X is a continuous random variable, a probability density function
+(PDF) is a function fX : Ω→R
+fX(x)
+def
+= dFX(x)
+dx
+fX(x) ≥0
+R ∞
+−∞fX(x) = 1
+R
+x∈A fX(x)dx = P(X ∈A)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Two random variables
+Joint PMF
+If X and Y are discrete random variables, the joint probability mass
+function pXY : R × R →[0, 1]
+pXY (x, y) = P(X = x, Y = y)
+Marginal probability mass function pX(x)
+pX(x) = P
+y pXY (x, y)
+Joint PDF
+If X and Y are continuous random variables, the joint probability density
+function fXY : R × R →[0, 1]
+fXY (x, y) = ∂2FXY (x, y)
+∂x∂y
+Marginal probability density function fX(x)
+fX(x) =
+Z ∞
+−∞
+fXY (x, y)dy
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Two random variables
+Conditional distributions
+Intuitive understanding: Given X = x, the probability mass function or
+probability density function of Y
+Discrete cases:
+pY |X(y|x) = pXY (x, y)
+pX(x)
+Continuous cases:
+fY |X(y|x) = fXY (x, y)
+fX(x)
+Bayes’ rule
+Discrete cases:
+pY |X(y|x) = pXY (x, y)
+pX(x)
+=
+PX|Y (x|y)PY (y)
+P
+all y′ PX|Y (x|y′)PY (y′)
+Continuous cases:
+fY |X(y|x) = fXY (x, y)
+fX(x)
+=
+fX|Y (x|y)fY (y)
+R ∞
+−∞fX|Y (x|y′)fY (y′)dy′
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Two random variables
+Independence
+Discrete cases:
+pXY (x, y) = pX(x)pY (y) for all possible x and y
+pY |X(y|x) = pY (y) where pX ̸= 0 for all possible y
+Continuous cases:
+fXY (x, y) = fX(x)fY (y) for all possible x and y
+fY |X(y|x) = fY (y) where fX ̸= 0 for all possible y
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Maximum Likelihood Estimation
+In statistics, maximum likelihood estimation (MLE) is a method of
+estimating the parameters of a distribution by maximizing a likelihood
+function, so that under the assumed statistical model the observed data is
+most probable
+Take a continuous distribution as an example, the probability density
+function of a distribution f(y; θ) can be parameterized by parameters
+θ = [θ1, θ2, · · · , θk]T
+Given all the observed data samples from the distribution
+y = (y1, · · · , yn), the joint density of the samples is
+Ln(θ) = Ln(θ; y) = f(y; θ)
+The goal of maximum likelihood estimation is to find the values of the
+model parameters that maximize the likelihood function over the
+parameter space
+Ln(ˆθ; y) = sup
+θ∈Θ
+Ln(θ; y)
+In practice, it is often convenient to work with the natural logarithm of the
+likelihood function, called the log-likelihood function
+ℓ(θ; y) = ln Ln(θ; y)
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Multivariate Gaussian (normal) distribution
+Multivariate Gaussian distribution
+A random vector X = [X1, · · · , Xn]T has a multivariate Gaussian
+distribution with mean µ ∈Rn and covariance matrix Σ ∈Sn
+++ (positive
+definite n × n matrix), it is denoted by X ∼N(µ, Σ) and its PDF is given
+by
+p(x; µ, Σ) =
+1
+(2πn/2|Σ|1/2) exp
+
+−1
+2(x −µ)T Σ−1(x −µ)
+
+The argument of the exponential function −1
+2(x −µ)T Σ−1(x −µ) is a
+quadratic form in vector variable x. For any vector x ̸= µ,
+−1
+2(x −µ)T Σ−1(x −µ) < 0
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Interpretation of the covariance matrix
+Diagonal convariance matrix can be viewed as a collection of n
+independent Gaussian random variables with mean µi and σ2
+i
+p(x; µ, Σ) =
+n
+Y
+i=1
+1
+√
+2πσi
+exp
+
+−1
+2σ2
+i
+(xi −µi)2
+
+Shape of isocontours:
+Diagonal covariance matrix: axis-aligned ellipsoids in Rn centered at µ with
+axis length proportional to σ1, σ2, · · · , σn
+Non-diagonal covariance matrix: rotated ellipsoids in Rn centered at µ with
+axis length proportional to Σ’s eigenvalues.
+µ = [3, 2]T , Σ =
+
+25
+0
+0
+9
+
+µ = [3, 2]T , Σ =
+
+10
+5
+5
+5
+
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Basic optimization
+Pattern recognition systems usually involves optimizing some cost (or loss,
+energy) functions
+If a function J(θ) has global minimum or maximum, the minimal or
+maximal point ˆθ must be reached when
+∇θJ(ˆθ) = 0
+Then ˆθ must be a the global minimum or maximum
+For local minima and minima, we cannot simply find optimal ˆθ by setting
+the gradient to 0
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Introduction to pattern recognition
+Mathematical background
+Linear Algebra
+Probability theory review
+Multivariate Gaussian distributions
+Gradient descent
+To recover local minimum, we could utilize the gradient descent algorithm
+with initial parameter θ(0)
+Gradient descent algorithm
+For i = 1, 2, 3, · · ·
+θ(i+1) = θ(i) −γ∇θJ(θ(i))
+Terminate iterations if i is large enough or ∥∇θJ(θ(i))∥is small
+enough
+γ is called the step size (or learning rate), −∇J(θ(i)) is the negative
+gradient direction.
+1 variable
+2 variables
+Prof. Yuan Yixuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---

@@ -1,0 +1,1431 @@
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+ENGG5202: Pattern Recognition
+Ensemble
+Prof. YUAN Yixuan
+Office: SHB 311
+e-mail: yxyuan@ee.cuhk.edu.hk
+web: https://blackboard.cuhk.edu.hk
+Department of Electronic Engineering
+The Chinese University of Hong Kong
+March 2026
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+1/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Tentative Schedules
+Week
+Date
+Topics
+1
+Jan.6 & 7
+Background
+2
+Jan.13 & 14
+Trees, TA (Jan. 14)
+3
+Jan.20 & 21
+Supervised learning: Linear Regression & Logistic Regression
+4
+Jan.27 & 28
+Supervised learning: SVM (HW out)
+5
+Feb. 3 & 4
+Supervised Learning: Naive Bayes (HW due)
+6
+Feb. 10 & 11
+Midterm (Feb. 10) and more examples (Feb. 11)
+7
+Feb. 24 & 25
+Unsupervised Learning: Clustering & EM, Meanshift
+8
+Mar. 3 & 4
+Principal Component Analysis & Linear discriminant analysis
+9
+Mar. 10 & 11
+Non-linear Dimension Reduction
+10
+Mar. 17 & 18
+Hidden-Markov-Models
+11
+Mar. 24 & 25
+Ensemble
+12
+Mar. 31 & Apr. 1
+Project presentation
+13
+Apr. 7 & Apr. 8
+Neural Networks (report submission)
+14
+Apr. 14 & Apr. 15
+Final examination (Apr. 14)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+2/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Project
+Topic: should be related to course content, supervised learning,
+unsupervised learning, dimension reduction, good if this is related to your
+research
+Topic: if the topic is not quite related to the course content, then please
+do a comparison with the models mentioned in the course
+Purpose: help students to know how to use the course content to address
+the practical problems and do a good presentation
+Write a report with IEEE template and submit it on Apr. 12, no longer
+than 6 pages
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+3/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Project Presentation
+Performance order 10 11 12 13 14 15 16 17 1 2 3 4 5 6 7 8 9
+Every group presents for 5 mins. We will follow the time rigidly
+Have Q&A session with all students and me
+Better to have one student for presentation in each group for better
+organization
+Each student can give grades for other groups, will distribute the grading
+sheets
+I will print the name list for the grades
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+4/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Outline
+1
+Introduction of Ensemble
+2
+Bagging
+3
+Boosting
+4
+Gradient Boosting
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+5/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Why Ensemble
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+6/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Why Ensemble
+Performance
+None of the classifiers is perfect
+Complementary
+Examples which are not correctly classified by one classifier may be correctly
+classified by the other classifiers
+Potential Improvements?
+Utilize the complementary property
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+7/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Why Ensemble
+Idea
+Combine the classifiers to improve the performance
+Ensembles of Classifiers
+Combine the classification results from different classifiers to produce the
+final output
+Unweighted voting
+Weighted voting
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+8/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Ensemble Methods
+Construct a set of base classifiers learned from the training data
+Predict class label of test records by combining the predictions made by
+multiple classifiers (e.g., by taking majority vote)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+9/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Some Simple Ensembles
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+10/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Ensembles: Another Approach
+Instead of training different models on same data, train same model
+multiple times on different data sets, and combine these different models
+We can use some simple/weak model as the base model
+How do we get multiple training data sets (in practice, we only have one
+data set at training time)?
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+11/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Necessary Conditions for Ensemble Methods
+Ensemble Methods work better than a single base classifier if:
+All base classifiers are independent of each other
+All base classifiers perform better than random guessing (error rate < 0.5
+for binary classification)
+Ensemble Methods work best with unstable base classifiers
+Classifiers that are sensitive to minor perturbations in training set, due to
+high model complexity
+Examples: Unpruned decision trees, ANNs, . . .
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+12/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+General Approach of Ensemble Learning
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+13/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Constructing Ensemble Classifiers
+By manipulating training set
+Example: bagging, boosting, random forests
+By manipulating input features
+Example: random forests
+By manipulating class labels
+Example: error-correcting output coding
+By manipulating learning algorithm
+Example: injecting randomness in the initial weights of ANN
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+14/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging (Bootstrap AGGregatING)
+Bagging stands for Bootstrap Aggregation
+Takes original data set D with N training examples
+Creates M copies { ˜Dm}M
+m=1
+Each ˜Dm is generated from D by sampling with replacement
+Each data set ˜Dm has the same number of examples as in data set D
+These data sets are reasonably different from each other (since only about
+63% of the original examples appear in any of these data sets)
+Train models h1, . . . , hM using ˜D1, . . . , ˜DM, respectively
+Use an averaged model h =
+1
+M
+PM
+m=1 hm as the final model
+Useful for models with high variance and noisy data
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+15/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging (Bootstrap AGGregatING)
+Bootstrap sampling: sampling with replacement
+Original Data
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Bagging (Round 1)
+7
+8
+10
+8
+2
+5
+10
+10
+5
+9
+Bagging (Round 2)
+1
+4
+9
+1
+2
+3
+2
+7
+3
+2
+Bagging (Round 3)
+1
+8
+5
+10
+5
+5
+9
+6
+3
+7
+Build classifier on each bootstrap sample
+Each sample has probability (1 −1/n)n of not being selected as test data
+Training data = 1 −(1 −1/n)n of the original data
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+16/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging (Bootstrap AGGregatING)
+This method is also called the 0.632 bootstrap
+A particular training data has a probability of 1 −1/n of not being picked
+Thus its probability of ending up in the test data (not selected) is
+
+1 −1
+n
+n
+≈e−1 = 0.368
+This means the training data will contain approximately 63.2% of the
+instances
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+17/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging Example
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+18/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging Example
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+19/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging Example
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+20/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging Example
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+21/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging Example
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+22/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging Example
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+23/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging Example 2
+Top: Original data, Middle: 3 models (from some model class) learned using
+three data sets chosen via bootstrapping, Bottom: averaged model
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+24/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Random Forests
+Construct an ensemble of decision trees by manipulating training set as
+well as features
+Use bootstrap sample to train every decision tree (similar to Bagging)
+Use the following tree induction algorithm:
+At every internal node of decision tree, randomly sample p attributes for
+selecting split criterion
+Repeat this procedure until all leaves are pure (unpruned tree)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+25/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Random Forests
+An ensemble of decision tree (DT) classifiers
+Uses bagging on features (each DT will use a random set of features)
+Given a total of D features, each DT uses
+√
+D randomly chosen features
+Randomly chosen features make the different trees uncorrelated
+All DTs usually have the same depth
+Each DT will split the training data differently at the leaves
+Prediction for a test example votes on/averages predictions from all the
+DTs
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+26/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Random Forests
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+27/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Boosting
+The basic idea
+Take a weak learning algorithm
+Only requirement: Should be slightly better than random
+Turn it into an awesome one by making it focus on difficult cases
+Most boosting algorithms follow these steps:
+1
+Train a weak model on some training data
+2
+Compute the error of the model on each training example
+3
+Give higher importance to examples on which the model made mistakes
+4
+Re-train the model using importance weighted training examples
+5
+Go back to step 2
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+28/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Boosting
+An iterative procedure to adaptively change distribution of training data
+by focusing more on previously misclassified records
+Initially, all N records are assigned equal weights (for being selected for
+training)
+Unlike bagging, weights may change at the end of each boosting round
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+29/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Boosting
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+30/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+31/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost Algorithm 1
+Weight update:
+w(i+1)
+j
+= w(i)
+j
+Zi ×
+(
+e−αi
+if Ci(xj) = yj
+eαi
+if Ci(xj) ̸= yj
+where Zi is the normalization factor
+If any intermediate rounds produce error rate higher than 50%, the
+weights are reverted back to 1/n and the resampling procedure is repeated
+Classification:
+C∗(x) = arg max
+y
+T
+X
+i=1
+αiδ(Ci(x) = y)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+32/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Boosting
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+33/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost: Example
+Consider binary classification with 10 training examples
+Initial weight distribution D1 is uniform (each point has equal weight = 1/10)
+Each of our weak classifiers will be an axis-parallel linear classifier
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+34/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+After Round 1
+Error rate of h1: ϵ1 = 0.3; weight of h1: α1 = 1
+2 ln((1 −ϵ1)/ϵ1) = 0.42
+Each misclassified point upweighted (weight multiplied by exp(α1))
+Each correctly classified point downweighted (weight multiplied by
+exp(−α1))
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+35/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+After Round 2
+Error rate of h2: ϵ2 = 0.21; weight of h2: α2 = 1
+2 ln((1 −ϵ2)/ϵ2) = 0.65
+Each misclassified point upweighted (weight multiplied by exp(α2))
+Each correctly classified point downweighted (weight multiplied by
+exp(−α2))
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+36/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+After Round 3
+Error rate of h3: ϵ3 = 0.14; weight of h3: α3 = 1
+2 ln((1 −ϵ3)/ϵ3) = 0.92
+Suppose we decide to stop after round 3
+Our ensemble now consists of 3 classifiers: h1, h2, h3
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+37/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Final Classifier
+Final classifier is a weighted linear combination of all the classifiers
+Classifier hi gets a weight αi
+Multiple weak, linear classifiers combined to give a strong, nonlinear
+classifier
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+38/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Another Example
+Given: A nonlinearly separable dataset
+We want to use Perceptron (linear classifier) on this data
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+39/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost: Round 1
+After round 1, our ensemble has 1 linear classifier (Perceptron)
+Bottom figure: X axis is number of rounds, Y axis is training error
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+40/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost: Round 2
+After round 2, our ensemble has 2 linear classifiers (Perceptrons)
+Bottom figure: X axis is number of rounds, Y axis is training error
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+41/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost: Round 3
+After round 3, our ensemble has 3 linear classifiers (Perceptrons)
+Bottom figure: X axis is number of rounds, Y axis is training error
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+42/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost: Round 4
+After round 4, our ensemble has 4 linear classifiers (Perceptrons)
+Bottom figure: X axis is number of rounds, Y axis is training error
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+43/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost: Round 5
+After round 5, our ensemble has 5 linear classifiers (Perceptrons)
+Bottom figure: X axis is number of rounds, Y axis is training error
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+44/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost: Round 6
+After round 6, our ensemble has 6 linear classifiers (Perceptrons)
+Bottom figure: X axis is number of rounds, Y axis is training error
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+45/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost: Round 7
+After round 7, our ensemble has 7 linear classifiers (Perceptrons)
+Bottom figure: X axis is number of rounds, Y axis is training error
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+46/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+AdaBoost: Round 40
+After round 40, our ensemble has 40 linear classifiers (Perceptrons)
+Bottom figure: X axis is number of rounds, Y axis is training error
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+47/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Bagging vs Boosting
+No clear winner; usually depends on the data
+Bagging is computationally more efficient than boosting (note that
+bagging can train the M models in parallel, boosting can’t)
+Both reduce variance (and overfitting) by combining different models
+The resulting model has higher stability as compared to the individual ones
+Bagging usually can’t reduce the bias, boosting can (note that in
+boosting, the training error steadily decreases)
+Bagging usually performs better than boosting if we don’t have a high bias
+and only want to reduce variance (i.e., if we are overfitting)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+48/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Outline
+1
+Introduction of Ensemble
+2
+Bagging
+3
+Boosting
+4
+Gradient Boosting
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+49/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+What is Gradient Boosting
+Gradient Boosting = Gradient Descent + Boosting
+Fit an additive model (ensemble) P
+t αtht(x) in a forward stage-wise
+manner
+In each stage, introduce a weak learner to compensate the shortcomings of
+existing weak learners
+In Adaboost,“shortcomings” are identified by highly-weighted data points
+In Gradient Boosting,“shortcomings” are identified by gradients
+Both high-weight data points and gradients tell us how to improve our
+model
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+50/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting for regression
+You are given the train set {(x(1), y(1)), (x(2), y(2)), · · · , (x(m), y(m))},
+and the task is to fit a function F(x) to minimize the square loss
+There are some mistakes:
+F(x(1)) = 0.8, but y(1) = 0.9
+F(x(2)) = 1.4, but y(2) = 1.3
+...
+...
+Rules of correct the mistakes:
+You are not allowed to change any parameter in F
+You can add an additional model (regression tree) h to F, so the new
+prediction will be F(x) + h(x)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+51/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting for regression
+Simple solution: you wish to improve the model with an addition of function h
+such that
+F
+
+x(1)
++ h
+
+x(1)
+= y(1)
+F
+
+x(2)
++ h
+
+x(2)
+= y(2)
+...
+F
+
+x(m)
++ h
+
+x(m)
+= y(m)
+Or, equivalently, you wish
+h
+
+x(1)
+= y(1) −F
+
+x(1)
+h
+
+x(2)
+= y(2) −F
+
+x(2)
+...
+h
+
+x(m)
+= y(m) −F
+
+x(m)
+Solution: train a weak learner h (e.g. regression tree) to fit the new train data
+n
+(x(1), y(1) −F(x(1))), (x(2), y(2) −F(x(2))), · · · , (x(m), y(m) −F(x(m)))
+o
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+52/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting for regression
+Simple solution:
+y(i) −F(x(i)) are called residuals. These correspond to the parts that
+existing model F cannot do well
+The role of the new additive h is to compensate the shortcomings of
+existing model F
+If the new combined model F + h is still not satisfactory on the train set,
+we can add another weaker learner F + h + h1, then F + h + h1 + h2,
+then F + h + h1 + h2 + h3, · · ·
+The updated model F + h can be applied to test data
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+53/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Why the procedure is related to gradient descent?
+The above regression method requires measuring how much is the deviation with
+the ground truth of each sample y(i)
+minimize
+F (x(1)),F (x(2)),··· ,F (x(m))
+1
+2
+m
+X
+i=1
+L(y(i), F(x(i))) = 1
+2
+m
+X
+i=1
+(y(i) −F(x(i)))2
+We can treat F(x(i)) as parameters and take the derivatives
+∂J
+∂F
+ x(i) = ∂P
+i L
+ y(i), F
+ x(i)
+∂F
+ x(i)
+= ∂L
+ y(i), F
+ x(i)
+∂F
+ x(i)
+= F
+
+x(i)
+−y(i)
+We can interpret residuals as negative gradients of the cost function J
+y(i) −F(x(i)) = −
+∂J
+∂F(x(i))
+Connection to gradient descent
+F(x(i)) := F(x(i)) + h(x(i))
+F(x(i)) := F(x(i)) + y(i) −F(x(i))
+F(x(i)) := F(x(i)) −1
+∂J
+∂F(x(i))
+θi := θi −α ∂J
+∂θi
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+54/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Why the procedure is related to gradient descent?
+How is this related to gradient descent?
+For regression with Mean Squared Error (MSE) cost/loss
+Residual ⇐⇒Negative gradient
+Fit h to residual ⇐⇒Fit h to negative gradient
+Update F based on residual ⇐⇒Update F based on negative gradient
+We are actually updating our model F with gradient descent
+It turns out that the concept of gradients is more general and useful than
+the concept of residuals
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+55/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Why the procedure is related to gradient descent?
+Regression with MSE loss. Negative gradient:
+−g(x(i)) = −
+∂J
+∂F(x(i)) = y(i) −F(x(i))
+Algorithm:
+1.
+Start with an initial model, e.g., F(x) = Pm
+i=1 y(i)
+2.
+Iterate until gradients are small enough:
+3.
+Calculate negative gradients −g(x(i))
+4.
+Fit a weak learner h (e.g., decision tree) to negative
+gradients −g(x(i)) for all samples i = 1, 2, · · · , m
+5.
+F := F + αh, where α = 1
+Benefit of using gradients: it allows us to consider other loss functions
+and derive the corresponding algorithms in the same way
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+56/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Different loss functions for regression
+Absolute loss (more robust to outliers)
+L(y, F) = |y −F|
+Huber loss (more robust to outliers)
+L(y, F) =
+
+1
+2(y −F)2
+|y −F| ≤δ
+δ(|y −F| −δ/2)
+|y −F| > δ
+Examples:
+y(i)
+0.5
+1.2
+2
+5
+F(x(i))
+0.6
+1.4
+1.5
+1.7
+Absolute loss
+0.1
+0.2
+0.5
+3.3
+Huber loss (δ = 0.5)
+0.005
+0.02
+0.125
+1.525
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+57/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+General algorithm for regression
+Algorithm:
+1.
+Start with an initial model, e.g., F(x) = Pm
+i=1 y(i)
+2.
+Iterate until convergence:
+3.
+Calculate negative gradients −g(x(i))
+4.
+Fit a weak learner h to negative gradients −g(x(i)) for all
+samples i = 1, 2, · · · , m
+5.
+F := F + αh, where α = 1
+Negative gradient for absolute loss:
+−g(x(i)) = −∂L(y(i), F(x(i)))
+∂F(x(i))
+= sign(y(i) −F(x(i)))
+Negative gradient for Huber loss:
+−g(x(i)) = −∂L(y(i), F(x(i)))
+∂F(x(i))
+=
+ y(i) −F(x(i))
+|y(i) −F(x(i))| ≤δ
+δ sign (y(i) −F(x(i)))
+|y(i) −F(x(i))| > δ
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+58/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+General algorithm for regression
+In general
+Negative gradient ⇔/ Residuals
+We follow negative gradients rather than residuals
+Why? As shown before, residuals only correspond to the MSE loss, while
+the negative gradient interpretation allows using different loss functions
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+59/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting regression example
+Tackle the following regression problem by using gradient boosting with
+decision trees as the weak learners
+Iteration 1: we first calculate the average weight 71.2 kg, predict all
+people having the same average weight and obtain the residuals
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+60/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting regression example
+Iteration 2: We then fit a regression tree to predict the residuals
+We add the predicted results to the average weight with learning rate 0.1
+The residual becomes smaller
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+61/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting regression example
+Iteration 3: A new tree can be used to predict new residuals
+Each time we add a new weak learner, the residual would be smaller
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+62/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting for classification
+We consider binary classification first. A common approach is to build a
+model ˆy = F(x) and take the logit of a single sample (x, y) as the positive
+probability
+p =
+1
+1 + e−ˆy =
+eˆy
+1 + eˆy
+(1)
+It’s easy to rewrite it as
+ˆy = log
+p
+1 −p
+where ˆy is called the log odds
+ˆy = F(x) is previously modeled as a linear function in logistic
+classification. Here it can be modeled as a regression tree as well
+The cross-entropy loss is defined as
+L(y, F(x)) = −y log p −(1 −y) log (1 −p)
+We substitute Eq. (1) into the cross-entropy loss, it becomes
+L(y, F(x)) = −y log
+p
+1 −p −log (1 −p) = log
+
+1 + eˆy
+−yˆy
+Take the derivative of L w.r.t. F(x) = ˆy
+∂L
+∂F(x) = ∂L
+∂ˆy =
+eˆy
+1 + eˆy −y = p −y
+(negative pseudo residual)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+63/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting for classification
+We can go one step further and obtain the second derivative
+∂2L
+∂F(x)2 = ∂2L
+∂ˆy2 = ∂
+∂ˆy
+∂L
+∂ˆy
+
+= ∂(p −y)
+∂ˆy
+= ∂p
+∂ˆy = p (1 −p)
+We are interested in finding the γ such that
+γ = arg min
+γ
+L(y, F(x) + γ)
+Since γ is generally small, the loss function can be approximated by a
+Taylor expansion
+L(y, F(x) + γ) ≈L(y, F(x)) +
+∂L
+∂F(x)(y, F(x))γ + 1
+2
+∂2L
+∂F(x)2 γ2
+To minimize w.r.t. γ, we set ∂L(y,F (x)+γ)
+∂γ
+= 0, which leads to
+∂L(y, F(x) + γ)
+∂γ
+=
+∂L
+∂F(x) +
+∂2L
+∂F(x)2 γ = (p −y) + p(1 −p)γ = 0
+⇒
+γ =
+y −p
+p(1 −p)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+64/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting for classification
+Generally, each sample might has a different γ value
+In some scenarios (e.g., when using decision trees), we make several
+samples in a set (a single leaf node) P share the same γ. We set
+∂P
+i∈P L(y(i),F (x(i))+γ)
+∂γ
+= 0
+γ =
+P
+i∈P[(y(i)) −p(i)]
+P
+i∈P[p(i)(1 −p(i))]
+The classification function F would be updated as
+F(x) := F(x) + αγ
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+65/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Example of gradient boosting classification
+Binary classification of the “Loves Troll 2” with regression trees as weak
+learners
+Iteration 1: We can predict the initial positive probability
+p = 4/6 = 0.666 · · · ≈0.7
+and the initial log odds therefore becomes
+ˆy = log
+p
+1 −p = log 4
+2 = 0.7
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+66/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Example of gradient boosting classification
+We will initially predict all samples have a probability 0.7 of being positive
+The residuals (y −p) can be calculated as
+Iteration 2: We will then adopt a decision tree to predict the residuals
+y −p
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+67/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Example of gradient boosting classification
+The γ of each leaf needs to be estimated
+For leaf 1, it handles one sample with predicted probability p = 0.7 and
+outputs the residual −0.7
+γ =
+y −p
+p(1 −p) =
+−0.7
+0.7 × (1 −0.7) = −3.3
+For leaf 2, it predicts two samples’ residuals with predicted probability
+p = 0.7 and outputs the residuals 0.3, −0.7
+γ =
+P
+i(y(i) −p(i))
+P
+i p(i)(1 −p(i)) =
+0.3 + (−0.7)
+2(0.7 × (1 −0.7)) = −1
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+68/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Example of gradient boosting classification
+The same procedure repeats for leaf 3 with 3 samples’ residuals
+It can then be combined with a learning rate 0.8 to the initial predicted
+probability 0.7
+Iteration 3: We re-calculate the probabilities with new log odds
+p =
+1
+1 + e−(ˆy+αγ)
+and obtain new residuals y −p
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+69/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Example of gradient boosting classification
+According to the residuals, another tree can be created to predict them
+The final model would be an ensemble of the multiple trees with
+pre-defined learning rates
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+70/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting for Classification
+For k-class classification, k functions (e.g., k different regression trees) are
+utilized: F1, F2, · · · , Fk
+Fc(x) assigns a score (logit) for the class c
+Probabilities are calculated as
+p1(x) =
+eF1(x)
+Pk
+c=1 eFc(x)
+p2(x) =
+eF2(x)
+Pk
+c=1 eFc(x)
+· · ·
+pk(x) =
+eFk(x)
+Pk
+c=1 eFc(x)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+71/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Gradient boosting for Classification
+Algorithm:
+1. Start with initial models F1, F2, · · · , Fk
+2. Iterate until convergence for all samples i = 1, . . . , m:
+3.
+Calculate negative gradients for class 1: −g1(x(i)) = y(i)
+1
+−p1(x(i))
+...
+Calculate negative gradients for class c: −gc(x(i)) = y(i)
+c
+−pc(x(i))
+4.
+Fit a weak learner h1 to negative pseudo residual −g1(x(i)) and obtain γ1
+...
+Fit a weak learner hk to negative pseudo residual −gk(x(i)) and obtain γk
+5.
+F1 := F1 + αγ1
+...
+Fk := Fk + αγk
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+72/73
+
+---PAGE---
+Introduction of Ensemble
+Bagging
+Boosting
+Gradient Boosting
+Comparison of adaboost and gradient boosting
+AdaBoost (Reweighting)
+Idea: ”Focus on the hard-to-classify students.”
+Mechanism: It increases the weight of misclassified data points. In the next
+round, the new weak learner is forced to pay more attention to these
+difficult examples.
+Analogy: A teacher gives a test. The students fail certain questions. The
+teacher makes the next test consist mostly of those hard questions until the
+students get them right.
+Gradient boosting
+Idea: ”Fix the specific errors made by the previous team.”
+Mechanism: It trains the next model to predict the residuals (errors) of the
+previous model. It uses Gradient Descent to minimize a loss function.
+Analogy: A golfer hits a ball but misses the hole (error). The next shot
+doesn’t start from the beginning; it starts from where the ball landed and
+tries to cover the remaining distance to the hole.
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+73/73
+
+---PAGE---

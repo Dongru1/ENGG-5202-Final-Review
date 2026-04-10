@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.9in]{geometry}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
 \usepackage{longtable}
@@ -10,378 +10,1088 @@
 \usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage{tcolorbox}
+\tcbuselibrary{skins}
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 
-\hypersetup{
-    colorlinks=true,
-    linkcolor=blue,
-    urlcolor=blue
-}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
 
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{ENGG 5202: Pattern Recognition}
-\fancyhead[R]{Organized Course Notes}
+\fancyhead[R]{Comprehensive Final Review}
 \fancyfoot[C]{\thepage}
 
-\titleformat{\section}{\large\bfseries}{\thesection.}{0.5em}{}
-\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\section}{\Large\bfseries\color{blue!70!black}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries}{\thesubsubsection.}{0.4em}{}
 
-\newtcolorbox{mybox}{
-    colback=gray!5,
-    colframe=black!70,
-    arc=2mm,
-    boxrule=0.6pt
+\newtcolorbox{exambox}[1][]{
+    colback=white, colframe=black!70,
+    arc=1mm, boxrule=0.5pt, title={#1},
+    coltitle=black, fonttitle=\bfseries,
+    colbacktitle=black!8,
+    bicolor, colbacklower=white,
+    segmentation style={dashed, black!50, line width=0.4pt}
+}
+\newtcolorbox{mybox}[1][]{
+    colback=white, colframe=black!50,
+    arc=1mm, boxrule=0.4pt, title={#1},
+    coltitle=black, fonttitle=\bfseries,
+    colbacktitle=black!5
+}
+\newtcolorbox{keybox}[1][]{
+    colback=white, colframe=black!70,
+    arc=1mm, boxrule=0.5pt, title={#1},
+    coltitle=black, fonttitle=\bfseries,
+    colbacktitle=black!12
 }
 
-\title{\textbf{ENGG 5202: Pattern Recognition}\\Organized LaTeX Notes for Overleaf}
+\title{\textbf{ENGG 5202: Pattern Recognition}\\Comprehensive Final Exam Review}
 \author{}
 \date{}
 
 \begin{document}
-
 \maketitle
 
 \begin{center}
-\textit{Compiled summary based on the provided lecture materials.}
+\textit{Calculation problems: Lectures 7--13 \quad $\mid$ \quad
+  Multiple choice \& True/False: All lectures}
 \end{center}
 
-\vspace{1em}
+\tableofcontents
+\newpage
 
-\section{Course Information}
+%% ====================================================================
+%% PART I — MC / T-F Coverage (Lectures 1-6)
+%% ====================================================================
 
-\begin{mybox}
-\textbf{Course:} ENGG 5202 Pattern Recognition \\
-\textbf{Instructor:} Prof. Yuan Yixuan \\
-\textbf{Department:} Department of Electronic Engineering, The Chinese University of Hong Kong
-\end{mybox}
+\part{Multiple Choice \& True/False Focus (Lectures 1--6)}
 
-\section{Tentative Schedule}
+\section{Introduction \& Background (Lecture 1)}
 
-\begin{longtable}{>{\raggedright\arraybackslash}p{1.5cm} >{\raggedright\arraybackslash}p{3cm} >{\raggedright\arraybackslash}p{9cm}}
-\toprule
-\textbf{Week} & \textbf{Date} & \textbf{Topic} \\
-\midrule
-1  & Jan. 6 \& 7   & Background \\
-2  & Jan. 13 \& 14 & Trees, TA session \\
-3  & Jan. 20 \& 21 & Supervised Learning: Linear Regression and Logistic Regression \\
-4  & Jan. 27 \& 28 & Supervised Learning: SVM \\
-5  & Feb. 3 \& 4   & Supervised Learning: Naive Bayes \\
-6  & Feb. 10 \& 11 & Midterm and more examples / clustering introduction \\
-7  & Feb. 24 \& 25 & Unsupervised Learning: Clustering, EM, Mean Shift \\
-8  & Mar. 3 \& 4   & Dimension Reduction: PCA and LDA \\
-9  & Mar. 10 \& 11 & Non-linear Dimension Reduction \\
-10 & Mar. 17 \& 18 & Hidden Markov Models \\
-11 & Mar. 24 \& 25 & Ensemble Methods \\
-12 & Mar. 31 \& Apr. 1 & Project Presentation \\
-13 & Apr. 7 \& Apr. 8 & Neural Networks (report submission) \\
-14 & Apr. 14 \& Apr. 15 & Final Examination \\
-\bottomrule
-\end{longtable}
-
-\section{Unsupervised Learning: Clustering and Mean Shift}
-
-\subsection{Clustering Overview}
-
-Clustering is an unsupervised learning task that groups data points according to similarity. The course sequence places clustering before dimension reduction, which makes it a foundational topic in the unsupervised learning part of the syllabus.
-
-\subsection{Key Ideas in Clustering}
-
-\begin{itemize}[leftmargin=2em]
-    \item Group samples into clusters so that points in the same cluster are similar.
-    \item Different clustering algorithms assume different notions of similarity and cluster shape.
-    \item Common concerns include the number of clusters, cluster density, initialization sensitivity, and robustness to noise.
+\subsection{Core Concepts}
+\begin{itemize}
+  \item \textbf{Pattern Recognition}: learn a mapping or probability distribution from training data.
+  \item \textbf{Supervised}: labelled data $(x^{(i)},y^{(i)})$; \textbf{Unsupervised}: unlabelled $\{x^{(i)}\}$.
+  \item \textbf{Underfitting}: model too simple; \textbf{Overfitting}: model too complex.
+  \item \textbf{Curse of dimensionality}: required samples grow exponentially with features.
 \end{itemize}
 
-\subsection{Mean Shift}
-
-Mean Shift is introduced as part of the unsupervised learning block and is treated as a nonparametric clustering method.
-
-\begin{itemize}[leftmargin=2em]
-    \item Mean Shift moves each point toward a nearby high-density region.
-    \item It can be interpreted as a mode-seeking algorithm.
-    \item It does not require pre-specifying the number of clusters.
-    \item Its performance depends heavily on the bandwidth parameter.
+\subsection{Evaluation Metrics}
+\begin{itemize}
+  \item Confusion matrix: TP, FP, TN, FN.
+  \item $\text{Precision} = \frac{TP}{TP+FP}$, \quad $\text{Recall} = \frac{TP}{TP+FN}$, \quad $F_1 = \frac{2PR}{P+R}$.
+  \item ROC curve: TPR vs.\ FPR; AUC $\in[0,1]$, larger is better.
 \end{itemize}
 
-\section{Dimension Reduction: PCA and LDA}
-
-\subsection{Principal Component Analysis (PCA)}
-
-PCA is a classical linear dimension reduction method introduced in the course right after clustering.
-
-\begin{itemize}[leftmargin=2em]
-    \item PCA seeks projection directions that maximize variance.
-    \item It is an unsupervised method.
-    \item The principal components are obtained from the eigenvectors of the covariance matrix.
+\subsection{Probability \& Estimation}
+\begin{itemize}
+  \item Bayes' theorem: $P(A|B)=\frac{P(B|A)P(A)}{P(B)}$.
+  \item Multivariate Gaussian: $p(\mathbf{x})=\frac{1}{\sqrt{(2\pi)^d|\Sigma|}}\exp\!\bigl(-\tfrac{1}{2}(\mathbf{x}-\boldsymbol\mu)^T\Sigma^{-1}(\mathbf{x}-\boldsymbol\mu)\bigr)$.
+  \item \textbf{MLE}: $\theta^*=\arg\max_\theta\prod_i p(x^{(i)}|\theta)$.
+  \item \textbf{MAP}: $\theta^*=\arg\max_\theta P(X|\theta)P(\theta)$. Uniform prior $\Rightarrow$ MAP $=$ MLE.
 \end{itemize}
 
-\subsubsection{Typical PCA Procedure}
+% -------------------------------------------------------
+\section{Decision Trees (Lecture 2)}
 
-Given centered data matrix $X$:
-
-\begin{enumerate}[leftmargin=2em]
-    \item Center the data.
-    \item Compute the covariance matrix:
-    \[
-    C = \frac{1}{n-1}X^TX
-    \]
-    \item Compute eigenvalues and eigenvectors of $C$.
-    \item Select the top eigenvectors.
-    \item Project the data onto the selected subspace.
+\subsection{Hunt's Algorithm}
+\begin{enumerate}
+  \item If all samples belong to one class $\to$ leaf.
+  \item Otherwise choose the best attribute to split; recurse on subsets.
 \end{enumerate}
 
-\subsection{Linear Discriminant Analysis (LDA)}
-
-LDA is a supervised dimension reduction method.
-
-\begin{itemize}[leftmargin=2em]
-    \item PCA maximizes overall variance.
-    \item LDA maximizes class separability.
-    \item LDA uses both within-class scatter and between-class scatter.
+\subsection{Impurity Measures}
+\begin{itemize}
+  \item \textbf{Gini} (CART): $\mathrm{GINI}(t)=1-\sum_j[p(j|t)]^2$.
+  \item \textbf{Entropy} (ID3/C4.5): $H(t)=-\sum_j p(j|t)\log_2 p(j|t)$.
+  \item \textbf{Information Gain}: $\mathrm{Gain}=H(\text{parent})-\sum_i\frac{n_i}{n}H(i)$. Biased toward multi-valued attributes.
+  \item \textbf{Gain Ratio} (C4.5): $\mathrm{GainRatio}=\frac{\mathrm{Gain}}{\mathrm{SplitINFO}}$, $\mathrm{SplitINFO}=-\sum_i\frac{n_i}{n}\log_2\frac{n_i}{n}$.
 \end{itemize}
 
-Define:
+\subsection{Regression Tree}
+Split criterion: reduction in standard deviation; leaf prediction = mean.
+
+\subsection{Pruning}
+Cost-complexity: $C_\alpha(T)=\hat R(T)+\alpha|T|$; choose $\alpha$ by cross-validation.
+
+% -------------------------------------------------------
+\section{Linear \& Logistic Regression (Lecture 3)}
+
+\subsection{Linear Regression}
+\[h(\mathbf{x})=\boldsymbol\theta^T\mathbf{x},\quad J(\boldsymbol\theta)=\frac{1}{2m}\sum_i(h(\mathbf{x}^{(i)})-y^{(i)})^2\]
+Closed-form: $\boldsymbol\theta^*=(X^TX)^{-1}X^T\vec{y}$. \quad Ridge: $\boldsymbol\theta^*=(X^TX+\lambda I)^{-1}X^T\vec{y}$.
+
+Gradient descent: $\theta_j:=\theta_j-\alpha\frac{\partial J}{\partial\theta_j}$.
+
+\subsection{Logistic Regression}
+\[\sigma(z)=\frac{1}{1+e^{-z}},\quad P(y=1|\mathbf{x})=\sigma(\boldsymbol\theta^T\mathbf{x})\]
+Cross-entropy loss: $J=-\frac{1}{m}\sum_i[y^{(i)}\log h^{(i)}+(1-y^{(i)})\log(1-h^{(i)})]$.
+
+Gradient: $\frac{\partial\ell}{\partial\theta_j}=(y-h(\mathbf{x}))x_j$.
+
+\subsection{Softmax (Multi-class)}
+$p_k=\frac{e^{\theta_k^T\mathbf{x}}}{\sum_j e^{\theta_j^T\mathbf{x}}}$; loss $=-\sum_i\log p_{y^{(i)}}$.
+
+% -------------------------------------------------------
+\section{SVM (Lecture 4)}
+
+\subsection{Margins}
+Functional margin: $\hat\gamma^{(i)}=y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)$. \\
+Geometric margin: $\gamma^{(i)}=y^{(i)}\frac{\mathbf{w}^T\mathbf{x}^{(i)}+b}{\|\mathbf{w}\|}$ (actual distance).
+
+\subsection{Hard-Margin SVM}
+$\min\frac{1}{2}\|\mathbf{w}\|^2$ s.t.\ $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\ge1$.
+
+Dual: $\max_\alpha\sum_i\alpha_i-\frac{1}{2}\sum_{i,j}y^{(i)}y^{(j)}\alpha_i\alpha_j\langle\mathbf{x}^{(i)},\mathbf{x}^{(j)}\rangle$ s.t.\ $\alpha_i\ge0,\sum_i\alpha_i y^{(i)}=0$.
+
+\subsection{KKT \& Support Vectors}
+Complementary slackness: $\alpha_i[y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)-1]=0$.
+Support vectors: $\alpha_i>0$.
+
+\subsection{Kernels}
+$k(\mathbf{x},\mathbf{z})=\langle\phi(\mathbf{x}),\phi(\mathbf{z})\rangle$. Polynomial: $(x^Tz+c)^d$. RBF: $\exp(-\|x-z\|^2/2\sigma^2)$.
+Mercer: valid iff kernel matrix is symmetric PSD.
+
+\subsection{Soft-Margin}
+$\min\frac{1}{2}\|\mathbf{w}\|^2+C\sum_i\xi_i$ s.t.\ $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\ge1-\xi_i$. Dual: $0\le\alpha_i\le C$.
+
+Hinge loss: $\max\{0,1-y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\}$.
+
+% -------------------------------------------------------
+\section{Na\"ive Bayes (Lecture 5)}
+
+\subsection{Generative vs.\ Discriminative}
+\textbf{Discriminative}: model $p(y|\mathbf{x})$ directly.
+\textbf{Generative}: model $p(\mathbf{x}|y)p(y)$; infer via Bayes.
+
+\subsection{Na\"ive Bayes}
+$y=\arg\max_y p(y)\prod_j p(x_j|y)$ assuming conditional independence.
+
+Laplace smoothing: $p(x_j=1|y=k)=\frac{\#\{y=k\wedge x_j=1\}+1}{\#\{y=k\}+2}$.
+
+\subsection{Gaussian Discriminant Analysis (GDA)}
+$x|y=k\sim\mathcal{N}(\mu_k,\Sigma)$. Shared $\Sigma\Rightarrow$ linear boundary; different $\Sigma_k\Rightarrow$ quadratic.
+
+\newpage
+
+%% ====================================================================
+%% PART II — Calculation Focus (Lectures 7-13) with Examples
+%% ====================================================================
+
+\part{Calculation Focus (Lectures 7--13)}
+
+\section{Clustering (Lecture 7)}
+
+% -------------------------------------------------------
+\subsection{k-Means}
+
+\subsubsection{Objective}
+\[J=\sum_{i=1}^{k}\sum_{\mathbf{x}\in C_i}\|\mathbf{x}-\boldsymbol\mu_i\|^2\]
+
+\subsubsection{Algorithm}
+\begin{enumerate}
+  \item Randomly initialise $k$ centres $\boldsymbol\mu_1,\ldots,\boldsymbol\mu_k$.
+  \item \textbf{E-step (Assign)}: $C_i=\{\mathbf{x}: \|\mathbf{x}-\boldsymbol\mu_i\|\le\|\mathbf{x}-\boldsymbol\mu_j\|\;\forall j\}$.
+  \item \textbf{M-step (Update)}: $\boldsymbol\mu_i=\frac{1}{|C_i|}\sum_{\mathbf{x}\in C_i}\mathbf{x}$.
+  \item Repeat until no assignment changes.
+\end{enumerate}
+\begin{itemize}
+  \item $J$ is non-increasing; convergence guaranteed in finite steps.
+  \item Sensitive to initialisation; use multiple restarts or $k$-means++.
+  \item Complexity per iteration: $O(KM)$ (assign) $+O(M)$ (update).
+  \item Limitations: assumes globular shapes; sensitive to outliers.
+\end{itemize}
+
+\begin{exambox}[Q1: k-Means Iteration]
+\textbf{Given}: Data points $\{(1,1),(2,1),(4,3),(5,4)\}$, $k=2$, initial centres $\mu_1=(1,1)$, $\mu_2=(5,4)$.
+
+\textbf{(a)} Perform one complete iteration of k-Means (assignment + update). Show all distance computations.
+
+\textbf{(b)} Compute the total SSE after this iteration.
+
+\textbf{(c)} Does the algorithm converge after one more assignment step? Justify.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} E-step --- assign each point to nearest centre (Euclidean distance):
+\begin{itemize}
+  \item $(1,1)$: $d(\mu_1)=0$, $d(\mu_2)=5$ $\Rightarrow C_1$.
+  \item $(2,1)$: $d(\mu_1)=1$, $d(\mu_2)=\sqrt{9+9}=\sqrt{18}\approx4.24$ $\Rightarrow C_1$.
+  \item $(4,3)$: $d(\mu_1)=\sqrt{9+4}=\sqrt{13}\approx3.61$, $d(\mu_2)=\sqrt{1+1}=\sqrt{2}\approx1.41$ $\Rightarrow C_2$.
+  \item $(5,4)$: $d(\mu_1)=5$, $d(\mu_2)=0$ $\Rightarrow C_2$.
+\end{itemize}
+$C_1=\{(1,1),(2,1)\}$, $C_2=\{(4,3),(5,4)\}$.
+
+M-step --- update centres: $\mu_1=(\frac{1+2}{2},\frac{1+1}{2})=(1.5,1)$, $\mu_2=(\frac{4+5}{2},\frac{3+4}{2})=(4.5,3.5)$.
+
+\textbf{(b)} SSE $=\|(1,1)-(1.5,1)\|^2+\|(2,1)-(1.5,1)\|^2+\|(4,3)-(4.5,3.5)\|^2+\|(5,4)-(4.5,3.5)\|^2$
+$=0.25+0.25+0.5+0.5=1.5$.
+
+\textbf{(c)} Re-assign with new centres: $(2,1)$: $d(\mu_1)=0.5$, $d(\mu_2)=\sqrt{12.5}\approx3.54\Rightarrow C_1$. All other assignments also unchanged. $\Rightarrow$ \textbf{Converged}.
+\end{exambox}
+
+% -------------------------------------------------------
+\subsection{k-Medoids / PAM}
+
+\begin{itemize}
+  \item Centre must be an \emph{actual data point} $\Rightarrow$ robust to outliers.
+  \item \textbf{PAM}: try swapping each medoid with each non-medoid; accept if total cost decreases.
+  \item \textbf{CLARA}: sample + PAM on sample. \textbf{CLARANS}: dynamic neighbourhood sampling.
+\end{itemize}
+
+\begin{exambox}[Q2: PAM Swap Evaluation]
+\textbf{Given}: Points $A(3,4)$, $B(2,5)$, $C(8,5)$, $D(4,9)$. Use Manhattan distance. $k=2$, current medoids are $\{A,C\}$.
+
+\textbf{(a)} Compute the current total cost (sum of distances from non-medoids to their nearest medoid).
+
+\textbf{(b)} Evaluate the swap $C\leftrightarrow D$. Should we accept it?
+
+\textbf{(c)} Evaluate the swap $C\leftrightarrow B$. Should we accept it?
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $B\to A$: $|3{-}2|{+}|4{-}5|=2$. $D\to C$: $|8{-}4|{+}|5{-}9|=8$. Total cost $=2+8=\mathbf{10}$.
+
+\textbf{(b)} New medoids $\{A,D\}$. $B\to A$: dist $=2$. $C$: $d(C,A)=6$, $d(C,D)=8$; assign to $A$, dist $=6$. New cost $=2+6=8<10$. \textbf{Accept} (cost decreased by 2).
+
+\textbf{(c)} New medoids $\{A,B\}$. $C$: $d(C,A)=6$, $d(C,B)=6$; dist $=6$. $D$: $d(D,A)=6$, $d(D,B)=6$; dist $=6$. New cost $=12>10$. \textbf{Reject}.
+\end{exambox}
+
+% -------------------------------------------------------
+\subsection{Hierarchical Clustering}
+
+\begin{itemize}
+  \item \textbf{Agglomerative} (bottom-up): start with $n$ singletons; merge closest pair; repeat.
+  \item Linkage: \textbf{Single (MIN)}: $\min_{x\in C_i,y\in C_j}d(x,y)$ --- chaining.
+    \textbf{Complete (MAX)}: $\max$ --- breaks large clusters.
+    \textbf{Average}: mean pairwise distance --- compromise.
+  \item Produces a \textbf{dendrogram}; cut at desired level for $k$ clusters.
+\end{itemize}
+
+\begin{exambox}[Q3: Agglomerative Hierarchical Clustering]
+\textbf{Given}: Distance matrix for 5 points:
 \[
-S_W = \sum_{k=1}^K \sum_{\mathbf{x}_i \in \mathcal{C}_k} (\mathbf{x}_i - \boldsymbol{\mu}_k)(\mathbf{x}_i - \boldsymbol{\mu}_k)^T
-\]
-\[
-S_B = \sum_{k=1}^K n_k(\boldsymbol{\mu}_k - \boldsymbol{\mu})(\boldsymbol{\mu}_k - \boldsymbol{\mu})^T
+\begin{array}{c|ccccc}
+ & A & B & C & D & E \\ \hline
+A & 0 & 2 & 6 & 10 & 9 \\
+B & 2 & 0 & 5 & 9 & 8 \\
+C & 6 & 5 & 0 & 4 & 5 \\
+D & 10& 9 & 4 & 0 & 3 \\
+E & 9 & 8 & 5 & 3 & 0
+\end{array}
 \]
 
-The LDA objective is:
+\textbf{(a)} Perform agglomerative clustering using \textbf{single linkage}. Show each merge step and the updated distances.
+
+\textbf{(b)} If we cut the dendrogram to obtain 2 clusters, what are the clusters?
+
+\textbf{(c)} Repeat (a) using \textbf{complete linkage}. Compare the final merge distance with single linkage.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a) Single linkage}:
+
+Step 1: min $=2$ $(A,B)$. Merge $\{A,B\}$. Update: $d(\{A,B\},C)=\min(6,5)=5$; $d(\{A,B\},D)=\min(10,9)=9$; $d(\{A,B\},E)=\min(9,8)=8$.
+
+Step 2: min $=3$ $(D,E)$. Merge $\{D,E\}$. Update: $d(C,\{D,E\})=\min(4,5)=4$; $d(\{A,B\},\{D,E\})=\min(9,8)=8$.
+
+Step 3: min $=4$ $(C,\{D,E\})$. Merge $\{C,D,E\}$. Update: $d(\{A,B\},\{C,D,E\})=\min(5,8)=5$.
+
+Step 4: min $=5$. Merge all.
+
+\textbf{(b)} Cut before height 5: clusters $\{A,B\}$ and $\{C,D,E\}$.
+
+\textbf{(c) Complete linkage}: Steps 1--2 same (merge $\{A,B\}$ at 2, $\{D,E\}$ at 3). Step 3: $d(C,\{D,E\})=\max(4,5)=5$, merge $\{C,D,E\}$. Step 4: $d(\{A,B\},\{C,D,E\})=\max(6,10,9)=10$. Final merge at height \textbf{10} (vs.\ 5 for single). Complete linkage produces tighter, more balanced clusters.
+\end{exambox}
+
+% -------------------------------------------------------
+\subsection{DBSCAN}
+
+\begin{itemize}
+  \item \textbf{$\varepsilon$-neighbourhood}: $N_\varepsilon(p)=\{q:d(p,q)\le\varepsilon\}$.
+  \item \textbf{Core point}: $|N_\varepsilon(p)|\ge\mathrm{MinPts}$.
+  \item \textbf{Border point}: not core but in some core point's $\varepsilon$-neighbourhood.
+  \item \textbf{Noise}: neither core nor border.
+  \item \textbf{Density-reachable}: chain of core points connecting $p$ to $q$.
+  \item Pros: arbitrary shapes; auto-detects outliers; no need for $k$. Cons: sensitive to $\varepsilon$, MinPts; varying density.
+\end{itemize}
+
+\begin{exambox}[Q4: DBSCAN]
+\textbf{Given}: 9 points: $x_1(0,0)$, $x_2(1,0)$, $x_3(1,1)$, $x_4(2,2)$, $x_5(3,1)$, $x_6(3,0)$, $x_7(0,1)$, $x_8(3,2)$, $x_9(6,3)$. Use Euclidean distance, $\varepsilon=1$, MinPts $=3$.
+
+\textbf{(a)} For each point, list its $\varepsilon$-neighbourhood and classify it as core, border, or noise.
+
+\textbf{(b)} Identify all clusters.
+
+\textbf{(c)} If $\varepsilon$ is increased to 2, how does the clustering result change?
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)}
+\begin{itemize}
+  \item $N(x_1)=\{x_1,x_2,x_7\}$ ($|N|=3$) $\Rightarrow$ \textbf{core}
+  \item $N(x_2)=\{x_1,x_2,x_3\}$ ($3$) $\Rightarrow$ \textbf{core}
+  \item $N(x_3)=\{x_2,x_3,x_7\}$ ($3$) $\Rightarrow$ \textbf{core}
+  \item $N(x_4)=\{x_3,x_4\}$ ($2<3$), but $x_4\in N(x_8)$ $\Rightarrow$ \textbf{border}
+  \item $N(x_5)=\{x_5,x_6,x_8\}$ ($3$) $\Rightarrow$ \textbf{core}
+  \item $N(x_6)=\{x_5,x_6\}$ ($2<3$), but $x_6\in N(x_5)$ $\Rightarrow$ \textbf{border}
+  \item $N(x_7)=\{x_1,x_3,x_7\}$ ($3$) $\Rightarrow$ \textbf{core}
+  \item $N(x_8)=\{x_4,x_5,x_8\}$ ($3$) $\Rightarrow$ \textbf{core}
+  \item $N(x_9)=\{x_9\}$ ($1<3$), not in any core's neighbourhood $\Rightarrow$ \textbf{noise}
+\end{itemize}
+
+\textbf{(b)} Core $x_1\text{--}x_2\text{--}x_3\text{--}x_7$ are density-connected $\to$ \textbf{Cluster 1}: $\{x_1,x_2,x_3,x_7\}$.
+
+Core $x_5\text{--}x_8$ linked, plus borders $x_4,x_6$ $\to$ \textbf{Cluster 2}: $\{x_4,x_5,x_6,x_8\}$. Noise: $\{x_9\}$.
+
+\textbf{(c)} With $\varepsilon=2$: $x_4$ gains neighbours $\{x_3,x_4,x_5,x_8\}$ ($4\ge3$, becomes core). Since $d(x_3,x_4)=\sqrt{2}\le2$, Clusters 1 and 2 merge into one. Result: single cluster $\{x_1,\ldots,x_8\}$, noise $\{x_9\}$.
+\end{exambox}
+
+% -------------------------------------------------------
+\subsection{Fuzzy C-Means}
+
 \[
-J(\mathbf{w}) = \frac{\mathbf{w}^T S_B \mathbf{w}}{\mathbf{w}^T S_W \mathbf{w}}
+\mathrm{SSE}=\sum_{j=1}^{k}\sum_{i=1}^{m}w_{ij}^p\,d(\mathbf{x}_i,\mathbf{c}_j)^2,\quad\sum_j w_{ij}=1
 \]
+Centre update: $\mathbf{c}_j=\frac{\sum_i w_{ij}^p\mathbf{x}_i}{\sum_i w_{ij}^p}$.\quad
+Weight update: $w_{ij}=\frac{(1/d_{ij}^2)^{1/(p-1)}}{\sum_k(1/d_{ik}^2)^{1/(p-1)}}$.
 
-For the two-class case:
-\[
-\mathbf{w}^* = S_W^{-1}(\boldsymbol{\mu}_1 - \boldsymbol{\mu}_2)
-\]
+\begin{exambox}[Q5: Fuzzy C-Means]
+\textbf{Given}: Points $a(1,3)$, $b(2,5)$, $c(9,6)$. Fuzziness $p=2$, $k=2$. Initial centres $c_1=(1,3)$, $c_2=(3,5)$.
 
-\subsection{PCA vs. LDA}
+\textbf{(a)} Compute the squared Euclidean distance from each point to each centre.
 
+\textbf{(b)} Compute the membership weights $w_{ij}$ for all point--cluster pairs.
+
+\textbf{(c)} Compute the updated centre $c_1$.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $d(a,c_1)^2=0$, $d(a,c_2)^2=8$; $d(b,c_1)^2=5$, $d(b,c_2)^2=1$; $d(c,c_1)^2=73$, $d(c,c_2)^2=37$.
+
+\textbf{(b)} With $p=2$, exponent $=1/(p{-}1)=1$:
+\[w_{a,1}=\frac{1/0}{1/0+1/8}\to 1,\quad w_{a,2}\to 0 \quad\text{(point coincides with }c_1\text{)}\]
+$w_{b,1}=\frac{1/5}{1/5+1}=\frac{1}{6}\approx0.167$, $w_{b,2}=\frac{5}{6}\approx0.833$.
+$w_{c,1}=\frac{1/73}{1/73+1/37}=\frac{37}{110}\approx0.336$, $w_{c,2}\approx0.664$.
+
+\textbf{(c)} $c_1=\frac{\sum w_{i,1}^2\, x_i}{\sum w_{i,1}^2}=\frac{1\cdot(1,3)+0.028\cdot(2,5)+0.113\cdot(9,6)}{1+0.028+0.113}\approx\frac{(2.07,3.82)}{1.141}\approx\mathbf{(1.81,3.35)}$.
+\end{exambox}
+
+% -------------------------------------------------------
+\subsection{Mean Shift}
+
+\begin{itemize}
+  \item Kernel density estimate: $\hat P(\mathbf{x})=\frac{1}{m}\sum_i K(\mathbf{x}-\mathbf{x}^{(i)};h)$.
+  \item Mean shift vector: $\mathbf{m}(\mathbf{x})=\frac{\sum_i K(\mathbf{x}-\mathbf{x}^{(i)})\mathbf{x}^{(i)}}{\sum_i K(\mathbf{x}-\mathbf{x}^{(i)})}-\mathbf{x}$.
+  \item Iterate: shift window to $\mathbf{x}+\mathbf{m}(\mathbf{x})$ until convergence.
+  \item Cluster: all points whose trajectories converge to the same mode.
+  \item Pros: non-parametric; auto-determines \# clusters. Cons: expensive; bandwidth $h$ sensitive.
+\end{itemize}
+
+\begin{exambox}[Q6: Mean Shift Clustering]
+\textbf{Given}: 1D data $\{1,\;3,\;4,\;5,\;8\}$. Flat (tophat) kernel with bandwidth $h=2$.
+
+\textbf{(a)} Starting at $x=3$, perform the mean shift procedure until convergence. Show each iteration.
+
+\textbf{(b)} If we instead start at $x=8$, what mode does the trajectory converge to?
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} Iter 1: window $[1,5]$, points $\{1,3,4,5\}$. Mean $=\frac{1+3+4+5}{4}=3.25$. Shift to $3.25$.
+
+Iter 2: window $[1.25,5.25]$, points $\{3,4,5\}$. Mean $=4$. Shift to $4$.
+
+Iter 3: window $[2,6]$, points $\{3,4,5\}$. Mean $=4$. \textbf{Converged} at mode $=\mathbf{4}$.
+
+\textbf{(b)} At $x=8$: window $[6,10]$, only point $\{8\}$. Mean $=8$. Converged immediately. Mode $=\mathbf{8}$.
+
+Thus Mean Shift finds 2 modes/clusters: $\{1,3,4,5\}$ near mode 4 and $\{8\}$ at mode 8.
+\end{exambox}
+
+
+% ====================================================================
+\section{Dimension Reduction: PCA \& LDA (Lecture 8)}
+% ====================================================================
+
+\subsection{PCA (Principal Component Analysis)}
+
+\subsubsection{Formulation}
+\begin{itemize}
+  \item Find unit vector $\boldsymbol\alpha$ maximising $\mathrm{var}(\boldsymbol\alpha^TX)=\boldsymbol\alpha^TC\boldsymbol\alpha$, where $C=\frac{1}{n}XX^T$ (covariance).
+  \item Solution: $\boldsymbol\alpha_1$ is eigenvector of $C$ for the \textbf{largest} eigenvalue $\lambda_1$.
+  \item Top-$k$ eigenvectors $\Rightarrow$ project to $k$ dimensions.
+  \item \textbf{Unsupervised}; optimal for reconstruction (minimises MSE).
+\end{itemize}
+
+\subsubsection{PCA Steps}
+\begin{enumerate}
+  \item Centre data: $\bar{\mathbf{x}}=\frac{1}{n}\sum_i\mathbf{x}^{(i)}$; $\tilde{\mathbf{x}}^{(i)}=\mathbf{x}^{(i)}-\bar{\mathbf{x}}$.
+  \item Compute covariance: $C=\frac{1}{n}\tilde X\tilde X^T$.
+  \item Eigendecompose $C$; sort eigenvalues $\lambda_1\ge\lambda_2\ge\cdots$.
+  \item Keep top $k$ eigenvectors $\to$ projection matrix $W\in\mathbb{R}^{d\times k}$.
+  \item Project: $\mathbf{z}^{(i)}=W^T\tilde{\mathbf{x}}^{(i)}$.
+\end{enumerate}
+
+\begin{exambox}[Q7: PCA Computation]
+\textbf{Given}: Data points $(1,1),\;(1,2),\;(3,2),\;(4,2),\;(6,3)$.
+
+\textbf{(a)} Centre the data and compute the covariance matrix $C$.
+
+\textbf{(b)} Find the eigenvalues and the first principal component direction.
+
+\textbf{(c)} What percentage of total variance is captured by PC1?
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} Mean $=(3,2)$. Centred data: $(-2,-1),(-2,0),(0,0),(1,0),(3,1)$.
+
+$C=\frac{1}{5}\begin{pmatrix}4+4+0+1+9 & 2+0+0+0+3\\2+0+0+0+3 & 1+0+0+0+1\end{pmatrix}=\frac{1}{5}\begin{pmatrix}18&5\\5&2\end{pmatrix}=\begin{pmatrix}3.6&1\\1&0.4\end{pmatrix}$.
+
+\textbf{(b)} Characteristic equation: $\lambda^2-4\lambda+(1.44-1)=\lambda^2-4\lambda+0.44=0$.
+
+$\lambda=\frac{4\pm\sqrt{16-1.76}}{2}=\frac{4\pm3.77}{2}$. So $\lambda_1\approx3.89$, $\lambda_2\approx0.11$.
+
+For $\lambda_1=3.89$: $(C-3.89I)\mathbf{v}=0\Rightarrow -0.29v_1+v_2=0$, so $\mathbf{v}_1\propto(1,0.29)$. Normalised: PC1 $\approx\mathbf{(0.96,0.28)}$.
+
+\textbf{(c)} Variance captured $=\frac{\lambda_1}{\lambda_1+\lambda_2}=\frac{3.89}{4.0}=\mathbf{97.3\%}$.
+\end{exambox}
+
+\begin{exambox}[Q8: Choosing Number of PCA Components]
+\textbf{Given}: Eigenvalues from PCA on a dataset: $\lambda_1=5.2$, $\lambda_2=2.1$, $\lambda_3=0.5$, $\lambda_4=0.2$.
+
+\textbf{(a)} Compute the cumulative variance explained for 1, 2, 3, and 4 components.
+
+\textbf{(b)} How many components should be kept if the threshold is 90\%?
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} Total $=8.0$. Cumulative: 1 PC: $5.2/8=65\%$; 2 PCs: $7.3/8=91.3\%$; 3 PCs: $7.8/8=97.5\%$; 4 PCs: $100\%$.
+
+\textbf{(b)} $91.3\%>90\%$ at 2 components $\Rightarrow$ keep \textbf{2 components}.
+\end{exambox}
+
+% -------------------------------------------------------
+\subsection{LDA (Linear Discriminant Analysis)}
+
+\subsubsection{Formulation}
+\begin{itemize}
+  \item \textbf{Supervised}: maximise class separability.
+  \item Within-class scatter: $S_W=\sum_{i=1}^{c}\sum_{\mathbf{x}\in\mathcal{C}_i}(\mathbf{x}-\boldsymbol\mu_i)(\mathbf{x}-\boldsymbol\mu_i)^T$.
+  \item Between-class scatter: $S_B=\sum_{i=1}^{c}N_i(\boldsymbol\mu_i-\boldsymbol\mu)(\boldsymbol\mu_i-\boldsymbol\mu)^T$.
+  \item Fisher criterion: $\max_{\mathbf{w}}\frac{\mathbf{w}^TS_B\mathbf{w}}{\mathbf{w}^TS_W\mathbf{w}}$.
+  \item Solution: $S_W^{-1}S_B\mathbf{w}=\lambda\mathbf{w}$ (generalised eigenvalue problem).
+  \item Two-class shortcut: $\mathbf{w}^*=S_W^{-1}(\boldsymbol\mu_1-\boldsymbol\mu_2)$.
+  \item For $K$ classes: at most $K-1$ discriminant directions.
+\end{itemize}
+
+\begin{exambox}[Q9: Two-Class LDA]
+\textbf{Given}: Class 1: $(1,2),(2,3),(3,3)$. Class 2: $(5,5),(6,5),(7,6)$.
+
+\textbf{(a)} Compute the class means $\mu_1,\mu_2$ and the within-class scatter matrix $S_W$.
+
+\textbf{(b)} Find the optimal projection direction $\mathbf{w}^*$ using Fisher's criterion.
+
+\textbf{(c)} Briefly explain why LDA may give a different direction than PCA on this data.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $\mu_1=(2,\frac{8}{3})$, $\mu_2=(6,\frac{16}{3})$.
+
+Class 1 deviations: $(-1,-\frac{2}{3}),(0,\frac{1}{3}),(1,\frac{1}{3})$. $S_{W_1}=\begin{pmatrix}2&\frac{1}{3}\\\frac{1}{3}&\frac{2}{3}\end{pmatrix}$.
+
+By symmetry $S_{W_2}=S_{W_1}$. $S_W=S_{W_1}+S_{W_2}=\begin{pmatrix}4&\frac{2}{3}\\\frac{2}{3}&\frac{4}{3}\end{pmatrix}$.
+
+\textbf{(b)} Two-class shortcut: $\mathbf{w}^*=S_W^{-1}(\mu_1-\mu_2)$.
+
+$\mu_1-\mu_2=(-4,-\frac{8}{3})$. $\det(S_W)=\frac{16}{3}-\frac{4}{9}=\frac{44}{9}$.
+$S_W^{-1}=\frac{9}{44}\begin{pmatrix}\frac{4}{3}&-\frac{2}{3}\\-\frac{2}{3}&4\end{pmatrix}=\begin{pmatrix}\frac{3}{11}&-\frac{3}{22}\\-\frac{3}{22}&\frac{9}{11}\end{pmatrix}$.
+
+$\mathbf{w}^*\propto S_W^{-1}\begin{pmatrix}-4\\-8/3\end{pmatrix}=\begin{pmatrix}-\frac{8}{11}\\-\frac{18}{11}\end{pmatrix}\propto\mathbf{(4,9)}$.
+
+\textbf{(c)} PCA finds maximum variance direction (ignoring labels), which follows the overall data spread. LDA maximises $\frac{\mathbf{w}^T S_B\mathbf{w}}{\mathbf{w}^T S_W\mathbf{w}}$, so it specifically separates class means relative to within-class spread --- generally a different direction.
+\end{exambox}
+
+\subsection{PCA vs.\ LDA Summary}
 \begin{center}
-\begin{tabular}{p{4cm} p{5cm} p{5cm}}
+\begin{tabular}{lll}
 \toprule
-\textbf{Aspect} & \textbf{PCA} & \textbf{LDA} \\
+& \textbf{PCA} & \textbf{LDA} \\
 \midrule
-Learning type & Unsupervised & Supervised \\
-Main goal & Maximize variance & Maximize class separability \\
-Uses labels & No & Yes \\
-Key matrices & Covariance matrix & Within-/between-class scatter \\
+Objective & Maximise variance & Maximise class separability \\
+Supervision & Unsupervised & Supervised \\
+Optimality & Reconstruction & Classification \\
+Max components & $\min(m,d)$ & $K-1$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-\section{Non-linear Dimension Reduction}
 
-This topic follows PCA and LDA in the schedule and expands dimension reduction beyond linear projections.
+% ====================================================================
+\section{Non-linear Dimension Reduction (Lecture 9)}
+% ====================================================================
 
-\subsection{Main Methods}
-
-\begin{itemize}[leftmargin=2em]
-    \item \textbf{MDS}: Preserves pairwise distances as much as possible.
-    \item \textbf{ISOMAP}: Uses geodesic distances on a neighborhood graph, then applies MDS.
-    \item \textbf{LLE}: Preserves local linear reconstruction relationships.
-    \item \textbf{Laplacian Eigenmaps}: Preserves local neighborhood structure using graph Laplacians.
+\subsection{MDS (Multidimensional Scaling)}
+\begin{itemize}
+  \item Preserve pairwise distances: $\min_Y\sum_{i<j}(d_{ij}-\delta_{ij})^2$.
+  \item Classical MDS: eigendecompose the doubly-centred distance matrix.
+  \item Under Euclidean distance, MDS $\equiv$ PCA.
 \end{itemize}
 
-\subsection{General Intuition}
+\subsection{ISOMAP}
+\begin{enumerate}
+  \item Build $k$-NN graph with Euclidean edge weights.
+  \item Compute \textbf{geodesic} distances via shortest paths (Dijkstra $O(kn^2\log n)$).
+  \item Apply classical MDS on the geodesic distance matrix.
+\end{enumerate}
+Pros: captures global non-linear structure. Cons: sensitive to noise/short-circuits; slow.
 
-\begin{itemize}[leftmargin=2em]
-    \item Linear methods work well when data lie near a linear subspace.
-    \item Non-linear methods are designed for data lying on a manifold.
-    \item Some methods preserve global structure, while others focus more on local structure.
+\subsection{LLE (Locally Linear Embedding)}
+\begin{enumerate}
+  \item Find $k$ nearest neighbours for each point.
+  \item Compute reconstruction weights: $\min_W\sum_i\|\mathbf{x}_i-\sum_j W_{ij}\mathbf{x}_j\|^2$ s.t.\ $\sum_j W_{ij}=1$, $W_{ij}=0$ if $j$ not neighbour.
+  \item Find embedding: $\min_Y\sum_i\|\mathbf{y}_i-\sum_j W_{ij}\mathbf{y}_j\|^2$ with $\sum_i\mathbf{y}_i=0$, $\frac{1}{n}Y^TY=I$.
+\end{enumerate}
+Solution: bottom eigenvectors of $M=(I-W)^T(I-W)$; discard the zero eigenvalue.
+
+\subsection{Laplacian Eigenmaps / Spectral Clustering}
+\begin{itemize}
+  \item Build similarity graph: $W_{ij}=\exp(-\|x_i-x_j\|^2/\sigma)$ for neighbours.
+  \item Graph Laplacian: $L=D-W$; $D_{ii}=\sum_j W_{ij}$.
+  \item Minimise $\frac{1}{2}\sum_{ij}(f_i-f_j)^2 w_{ij}=\mathbf{f}^TL\mathbf{f}$.
+  \item Solve $L\mathbf{f}=\lambda D\mathbf{f}$; use eigenvectors for smallest non-zero eigenvalues.
+  \item \textbf{Spectral Clustering}: (1) Build graph. (2) Laplacian embedding. (3) Apply $k$-means on embedded points.
 \end{itemize}
 
-\section{Hidden Markov Models (HMM)}
-
-HMM is introduced after non-linear dimension reduction and is one of the key probabilistic sequence models in the course.
-
-\subsection{Basic Components}
-
-An HMM consists of:
-
-\begin{itemize}[leftmargin=2em]
-    \item Hidden states
-    \item Observations
-    \item Initial distribution $\pi$
-    \item Transition probabilities $A = [a_{ij}]$
-    \item Emission probabilities $B$
+\subsection{t-SNE}
+\begin{itemize}
+  \item High-dim similarity (Gaussian): $p_{j|i}=\frac{\exp(-\|x_i-x_j\|^2/2\sigma_i^2)}{\sum_{k\ne i}\exp(-\|x_i-x_k\|^2/2\sigma_i^2)}$; symmetrise $p_{ij}=\frac{p_{j|i}+p_{i|j}}{2n}$.
+  \item Low-dim similarity (Student-$t$, $\nu=1$): $q_{ij}=\frac{(1+\|y_i-y_j\|^2)^{-1}}{\sum_{k\ne l}(1+\|y_k-y_l\|^2)^{-1}}$.
+  \item Loss: $\mathrm{KL}(P\|Q)=\sum_{i\ne j}p_{ij}\log\frac{p_{ij}}{q_{ij}}$.
+  \item Gradient: $\frac{\partial L}{\partial y_i}=\sum_j(p_{ij}-q_{ij})(y_i-y_j)(1+\|y_i-y_j\|^2)^{-1}$.
+  \item \textbf{Perplexity}: $\mathrm{perp}=2^{H(P)}$; smooth version of $k$ in kNN; typical 5--50.
+  \item Heavy-tailed $t$-distribution solves the \textbf{crowding problem}.
+  \item Mainly for \textbf{visualisation}; no out-of-sample extension.
 \end{itemize}
 
-\subsection{Three Classical Problems}
+\begin{exambox}[Q10: Spectral Clustering]
+\textbf{Given}: Points $x_1=(0,0)$, $x_2=(1,0)$, $x_3=(5,0)$. Gaussian similarity with $\sigma=1$, target $k=2$ clusters.
 
-\begin{enumerate}[leftmargin=2em]
-    \item \textbf{Evaluation}: Compute the likelihood of an observation sequence.
-    \item \textbf{Decoding}: Find the most likely hidden state sequence.
-    \item \textbf{Learning}: Estimate model parameters from data.
+\textbf{(a)} Compute the similarity matrix $W$ and the degree matrix $D$.
+
+\textbf{(b)} Compute the graph Laplacian $L=D-W$.
+
+\textbf{(c)} How would spectral clustering partition these points into 2 clusters?
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $w_{12}=e^{-\|x_1-x_2\|^2/\sigma^2}=e^{-1}\approx0.368$. $w_{13}=e^{-25}\approx0$. $w_{23}=e^{-16}\approx0$.
+$D=\mathrm{diag}(0.368,\;0.368,\;0)$.
+
+\textbf{(b)} $L=D-W=\begin{pmatrix}0.368&-0.368&0\\-0.368&0.368&0\\0&0&0\end{pmatrix}$.
+
+\textbf{(c)} The second-smallest eigenvector of $L$ (Fiedler vector) assigns opposite signs to $\{x_1,x_2\}$ vs.\ $\{x_3\}$. Applying $k$-means on this 1D embedding: \textbf{Cluster 1}: $\{x_1,x_2\}$, \textbf{Cluster 2}: $\{x_3\}$.
+\end{exambox}
+
+\begin{exambox}[Q11: t-SNE Concepts]
+\textbf{Given}: You apply t-SNE to a high-dimensional dataset twice, once with perplexity 5 and once with perplexity 50.
+
+\textbf{(a)} What does perplexity control in t-SNE? Relate it to $\sigma_i$.
+
+\textbf{(b)} Describe how the resulting plots would differ qualitatively.
+
+\textbf{(c)} Why does t-SNE use a Student-$t$ distribution in the low-dimensional space instead of a Gaussian?
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} Perplexity $=2^{H(P_i)}$, an effective number of nearest neighbours. Higher perplexity $\Rightarrow$ larger $\sigma_i^2$ $\Rightarrow$ each point considers more neighbours.
+
+\textbf{(b)} Perplexity 5: small $\sigma_i^2$; plot shows many small, tight clusters. Perplexity 50: larger $\sigma_i^2$; more global structure preserved; clusters tend to merge, fewer isolated groups.
+
+\textbf{(c)} The heavy-tailed Student-$t$ (with $\nu=1$) solves the \textbf{crowding problem}: in low-$d$, moderate distances in high-$d$ all get squished together. The heavy tail allows moderately-distant points to be placed further apart without incurring high cost.
+\end{exambox}
+
+\begin{exambox}[Q12: ISOMAP]
+\textbf{Given}: A 3D Swiss Roll dataset with $k=12$ nearest neighbours.
+
+\textbf{(a)} Why does Euclidean distance fail to capture the true structure of the Swiss Roll?
+
+\textbf{(b)} Describe the three steps of ISOMAP and explain what each achieves.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} Two points on opposite sides of the roll may have small Euclidean distance but large geodesic (along-the-surface) distance. Euclidean distance creates ``short-circuits'' that distort the manifold structure.
+
+\textbf{(b)} Step 1: Build $k$-NN graph with Euclidean edge weights --- captures local geometry. Step 2: Compute all-pairs shortest paths (Dijkstra) --- approximates geodesic distances. Step 3: Apply classical MDS on the geodesic distance matrix --- finds a low-$d$ embedding that preserves these distances, effectively ``unrolling'' the manifold.
+\end{exambox}
+
+
+% ====================================================================
+\section{Hidden Markov Models (Lecture 10)}
+% ====================================================================
+
+\subsection{Markov Chains}
+\begin{itemize}
+  \item States $Q=\{1,\ldots,N\}$; transition $a_{ij}=P(q_t=j|q_{t-1}=i)$, $\sum_j a_{ij}=1$.
+  \item Markov property: $P(q_t|q_{t-1},\ldots,q_1)=P(q_t|q_{t-1})$.
+  \item Initial distribution: $\pi_i=P(q_1=i)$, $\sum_i\pi_i=1$.
+\end{itemize}
+
+\subsection{HMM Definition}
+$\lambda=(\boldsymbol\pi, A, B)$:
+\begin{itemize}
+  \item $A=\{a_{ij}\}$: state transition matrix.
+  \item $B=\{b_j(k)\}$: emission probabilities, $b_j(k)=P(o_t=k|q_t=j)$.
+  \item \textbf{Assumptions}: Markov ($q_t$ depends only on $q_{t-1}$); output independence ($o_t$ depends only on $q_t$).
+\end{itemize}
+
+\subsection{Problem 1: Evaluation --- Forward Algorithm}
+
+Given $\lambda$ and $O=(o_1,\ldots,o_T)$, compute $P(O|\lambda)$.
+
+\begin{keybox}[Forward Algorithm]
+\begin{enumerate}
+  \item \textbf{Init}: $\alpha_1(j)=\pi_j\,b_j(o_1)$.
+  \item \textbf{Recursion}: $\alpha_{t+1}(j)=\bigl[\sum_{i=1}^{N}\alpha_t(i)\,a_{ij}\bigr]\,b_j(o_{t+1})$.
+  \item \textbf{Termination}: $P(O|\lambda)=\sum_{j=1}^{N}\alpha_T(j)$.
+\end{enumerate}
+Complexity: $O(N^2T)$.
+\end{keybox}
+
+\begin{exambox}[Q13: Forward Algorithm]
+\textbf{Given}: HMM with states $\{H,C\}$ (Hot, Cold), observations $\{1,2,3\}$ (ice creams).
+
+$\pi_H=0.6$, $\pi_C=0.4$. $A=\begin{pmatrix}0.7&0.3\\0.4&0.6\end{pmatrix}$. Emissions: $b_H(1)=0.2$, $b_H(2)=0.4$, $b_H(3)=0.4$; $b_C(1)=0.5$, $b_C(2)=0.4$, $b_C(3)=0.1$.
+
+Observation sequence $O=(3,1)$.
+
+\textbf{(a)} Compute the forward variables $\alpha_1(H)$, $\alpha_1(C)$.
+
+\textbf{(b)} Compute $\alpha_2(H)$, $\alpha_2(C)$.
+
+\textbf{(c)} Find $P(O|\lambda)$.
+
+\textbf{(d)} If the sequence is extended to $O=(3,1,3)$, compute $P(O|\lambda)$.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $\alpha_1(H)=\pi_H b_H(3)=0.6\times0.4=0.24$. $\alpha_1(C)=0.4\times0.1=0.04$.
+
+\textbf{(b)} $\alpha_2(H)=[\alpha_1(H)a_{HH}+\alpha_1(C)a_{CH}]b_H(1)=[0.24\times0.7+0.04\times0.4]\times0.2=0.184\times0.2=0.0368$.
+
+$\alpha_2(C)=[0.24\times0.3+0.04\times0.6]\times0.5=0.096\times0.5=0.048$.
+
+\textbf{(c)} $P(O|\lambda)=\alpha_2(H)+\alpha_2(C)=0.0368+0.048=\mathbf{0.0848}$.
+
+\textbf{(d)} $\alpha_3(H)=[0.0368\times0.7+0.048\times0.4]\times0.4=0.04496\times0.4=0.01798$.
+$\alpha_3(C)=[0.0368\times0.3+0.048\times0.6]\times0.1=0.03984\times0.1=0.003984$.
+$P(O|\lambda)=0.01798+0.003984\approx\mathbf{0.02197}$.
+\end{exambox}
+
+\subsection{Problem 2: Decoding --- Viterbi Algorithm}
+
+Find $Q^*=\arg\max_Q P(Q,O|\lambda)$.
+
+\begin{keybox}[Viterbi Algorithm]
+\begin{enumerate}
+  \item \textbf{Init}: $\delta_1(j)=\pi_j\,b_j(o_1)$; $\psi_1(j)=0$.
+  \item \textbf{Recursion}: $\delta_{t+1}(j)=\max_{i}\bigl[\delta_t(i)\,a_{ij}\bigr]\,b_j(o_{t+1})$; $\psi_{t+1}(j)=\arg\max_i\bigl[\delta_t(i)\,a_{ij}\bigr]$.
+  \item \textbf{Termination}: $q_T^*=\arg\max_j\delta_T(j)$; \textbf{Backtrace}: $q_t^*=\psi_{t+1}(q_{t+1}^*)$.
+\end{enumerate}
+Key difference from Forward: $\max$ instead of $\sum$.
+\end{keybox}
+
+\begin{exambox}[Q14: Viterbi Algorithm]
+\textbf{Given}: Same HMM as Q13. Observation sequence $O=(3,1)$.
+
+\textbf{(a)} Compute $\delta_1$ for each state.
+
+\textbf{(b)} Compute $\delta_2$ and the back-pointers $\psi_2$ for each state.
+
+\textbf{(c)} What is the most likely state sequence? What is its probability?
+
+\textbf{(d)} Extend to $O=(3,1,3)$. Find the optimal path.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $\delta_1(H)=\pi_H b_H(3)=0.6\times0.4=0.24$. $\delta_1(C)=0.4\times0.1=0.04$.
+
+\textbf{(b)} $\delta_2(H)=\max(0.24\times0.7,\;0.04\times0.4)\times0.2=0.168\times0.2=0.0336$. $\psi_2(H)=H$.
+$\delta_2(C)=\max(0.24\times0.3,\;0.04\times0.6)\times0.5=0.072\times0.5=0.036$. $\psi_2(C)=H$.
+
+\textbf{(c)} $q_2^*=C$ ($0.036>0.0336$). Backtrace: $q_1^*=\psi_2(C)=H$. Path: $\mathbf{H\to C}$, prob $=0.036$.
+
+\textbf{(d)} $\delta_3(H)=\max(0.0336\times0.7,\;0.036\times0.4)\times0.4=0.02352\times0.4=0.009408$. $\psi_3(H)=H$.
+$\delta_3(C)=\max(0.0336\times0.3,\;0.036\times0.6)\times0.1=0.0216\times0.1=0.00216$. $\psi_3(C)=C$.
+$q_3^*=H$. Backtrace: $q_2^*=\psi_3(H)=H$, $q_1^*=\psi_2(H)=H$. Path: $\mathbf{H\to H\to H}$, prob $=0.009408$.
+\end{exambox}
+
+\subsection{Problem 3: Learning --- Baum--Welch (EM)}
+
+\begin{keybox}[Backward Algorithm]
+\begin{enumerate}
+  \item $\beta_T(i)=1$ for all $i$.
+  \item $\beta_t(i)=\sum_{j=1}^{N}a_{ij}\,b_j(o_{t+1})\,\beta_{t+1}(j)$.
+  \item $P(O|\lambda)=\sum_j\pi_j\,b_j(o_1)\,\beta_1(j)$.
+\end{enumerate}
+\end{keybox}
+
+\begin{keybox}[Parameter Re-estimation]
+\begin{align*}
+  \gamma_t(i)&=\frac{\alpha_t(i)\,\beta_t(i)}{P(O|\lambda)} &\text{(state occupancy)} \\
+  \xi_t(i,j)&=\frac{\alpha_t(i)\,a_{ij}\,b_j(o_{t+1})\,\beta_{t+1}(j)}{P(O|\lambda)} &\text{(transition posterior)}
+\end{align*}
+\[
+  \hat\pi_i=\gamma_1(i),\quad
+  \hat a_{ij}=\frac{\sum_{t=1}^{T-1}\xi_t(i,j)}{\sum_{t=1}^{T-1}\gamma_t(i)},\quad
+  \hat b_j(k)=\frac{\sum_{t:o_t=k}\gamma_t(j)}{\sum_{t=1}^T\gamma_t(j)}.
+\]
+\end{keybox}
+
+\begin{exambox}[Q15: Backward Algorithm \& Verification]
+\textbf{Given}: Same HMM as Q13. $O=(3,1)$.
+
+\textbf{(a)} Compute the backward variables $\beta_2(H)$, $\beta_2(C)$, $\beta_1(H)$, $\beta_1(C)$.
+
+\textbf{(b)} Verify that $P(O|\lambda)=\sum_j \pi_j b_j(o_1)\beta_1(j)$ matches the forward result.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} Init: $\beta_2(H)=1$, $\beta_2(C)=1$.
+
+Recursion ($t=1$):
+$\beta_1(H)=a_{HH}b_H(o_2)\beta_2(H)+a_{HC}b_C(o_2)\beta_2(C)=0.7\times0.2\times1+0.3\times0.5\times1=0.14+0.15=0.29$.
+$\beta_1(C)=a_{CH}b_H(o_2)\beta_2(H)+a_{CC}b_C(o_2)\beta_2(C)=0.4\times0.2+0.6\times0.5=0.08+0.30=0.38$.
+
+\textbf{(b)} $P(O|\lambda)=\pi_H b_H(3)\beta_1(H)+\pi_C b_C(3)\beta_1(C)=0.6\times0.4\times0.29+0.4\times0.1\times0.38=0.0696+0.0152=\mathbf{0.0848}\;\checkmark$ (matches Q13).
+\end{exambox}
+
+\begin{exambox}[Q16: HMM Filtering (Predict--Update)]
+\textbf{Given}: States $\{\text{Sun},\text{Rain}\}$. $P(S_0)=0.5$. $A=\begin{pmatrix}0.9&0.1\\0.3&0.7\end{pmatrix}$. Emissions: $P(\text{umbrella}|\text{Sun})=0.2$, $P(\text{umbrella}|\text{Rain})=0.9$.
+
+You observe an umbrella on both Day 1 and Day 2.
+
+\textbf{(a)} After observing the Day~1 umbrella, compute $P(S_1|\text{obs})$ and $P(R_1|\text{obs})$.
+
+\textbf{(b)} After observing the Day~2 umbrella, compute $P(S_2|\text{obs})$ and $P(R_2|\text{obs})$.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} \emph{Predict}: $P(S_1)=0.5\times0.9+0.5\times0.3=0.6$; $P(R_1)=0.4$.
+
+\emph{Update}: $P(S_1|U)\propto 0.6\times0.2=0.12$; $P(R_1|U)\propto 0.4\times0.9=0.36$.
+Normalise: $P(S_1|U)=\frac{0.12}{0.48}=\mathbf{0.25}$, $P(R_1|U)=\mathbf{0.75}$.
+
+\textbf{(b)} \emph{Predict}: $P(S_2)=0.25\times0.9+0.75\times0.3=0.45$; $P(R_2)=0.55$.
+
+\emph{Update}: $\propto(0.45\times0.2,\;0.55\times0.9)=(0.09,\;0.495)$.
+Normalise: $P(S_2|U)=\frac{0.09}{0.585}=\mathbf{0.154}$, $P(R_2|U)=\mathbf{0.846}$.
+\end{exambox}
+
+
+% ====================================================================
+\section{Ensemble Methods (Lecture 11)}
+% ====================================================================
+
+\subsection{Conditions for Ensemble Success}
+\begin{enumerate}
+  \item Base classifiers are \textbf{independent}.
+  \item Each better than random (error $<0.5$ for binary).
+  \item Best with \textbf{unstable} (high-variance) learners.
 \end{enumerate}
 
-\subsection{Forward Algorithm}
+\subsection{Bagging (Bootstrap Aggregating)}
+\begin{enumerate}
+  \item Sample $M$ bootstrap datasets $\tilde D_m$ (with replacement, size $N$).
+  \item Train $h_m$ on each $\tilde D_m$.
+  \item Aggregate: majority vote (classification) or average (regression).
+\end{enumerate}
+Each sample has $\approx63.2\%$ unique points: $(1-1/n)^n\approx e^{-1}$.
+Reduces \textbf{variance}.
 
-Let $\alpha_t(j)$ denote the probability of observing the first $t$ observations and ending in state $j$:
+\subsection{Random Forest}
+Bagging $+$ at each split, randomly select $\sqrt{d}$ features. Decorrelates trees.
 
-\[
-\alpha_1(j) = \pi_j b_j(o_1)
-\]
+\subsection{AdaBoost}
 
-\[
-\alpha_t(j) = \sum_{i=1}^{N} \alpha_{t-1}(i)a_{ij}b_j(o_t)
-\]
+\begin{keybox}[AdaBoost Algorithm]
+\begin{enumerate}
+  \item Initialise weights: $w_j^{(1)}=\frac{1}{n}$.
+  \item For $t=1,\ldots,T$:
+    \begin{enumerate}
+      \item Train $C_t$ on weighted data; compute $\varepsilon_t=\sum_{j:C_t(x_j)\ne y_j}w_j^{(t)}$.
+      \item $\alpha_t=\frac{1}{2}\ln\frac{1-\varepsilon_t}{\varepsilon_t}$.
+      \item Update: $w_j^{(t+1)}=\frac{w_j^{(t)}}{Z_t}\times\begin{cases}e^{-\alpha_t}&\text{correct}\\e^{\alpha_t}&\text{wrong}\end{cases}$.
+    \end{enumerate}
+  \item Final: $C^*(x)=\arg\max_y\sum_t\alpha_t\,\mathbb{1}[C_t(x)=y]$.
+\end{enumerate}
+Reduces \textbf{bias} (and variance). Sensitive to noise/outliers.
+\end{keybox}
 
-\[
-P(O \mid \lambda) = \sum_{j=1}^{N} \alpha_T(j)
-\]
+\begin{exambox}[Q17: AdaBoost]
+\textbf{Given}: 5 training points $(x_1,+),(x_2,+),(x_3,-),(x_4,-),(x_5,-)$. Initial weights $w_i=0.2$.
 
-\subsection{Viterbi Algorithm}
+Round~1 classifier $C_1$ misclassifies $x_3$ only (predicts $+$ instead of $-$).
 
-The Viterbi algorithm replaces summation with maximization in order to recover the most likely hidden path:
+\textbf{(a)} Compute the weighted error $\varepsilon_1$ and classifier weight $\alpha_1$.
 
-\[
-\delta_1(j) = \pi_j b_j(o_1)
-\]
+\textbf{(b)} Update all sample weights and normalise.
 
-\[
-\delta_t(j) = \max_i \left[\delta_{t-1}(i)a_{ij}\right] b_j(o_t)
-\]
+\textbf{(c)} In Round~2, if a perfect classifier is found ($\varepsilon_2=0$), what happens?
 
-\section{Ensemble Methods}
+\tcblower
+\textbf{Solution:}
 
-The course later introduces ensemble methods, including Bagging, Boosting, and Gradient Boosting.
+\textbf{(a)} $\varepsilon_1=w_3=0.2$. $\alpha_1=\frac{1}{2}\ln\frac{1-0.2}{0.2}=\frac{1}{2}\ln 4\approx0.693$.
 
-\subsection{Why Ensemble Methods?}
+\textbf{(b)} Correct ($x_1,x_2,x_4,x_5$): $w\times e^{-0.693}=0.2\times0.5=0.1$. Wrong ($x_3$): $0.2\times e^{0.693}=0.2\times2=0.4$.
 
-\begin{itemize}[leftmargin=2em]
-    \item A single learner may have high variance or high bias.
-    \item Combining multiple learners can improve stability and performance.
-    \item Different ensemble methods reduce error in different ways.
-\end{itemize}
+Sum $=4\times0.1+0.4=0.8$. Normalised: $w_1=w_2=w_4=w_5=\frac{0.1}{0.8}=0.125$, $w_3=\frac{0.4}{0.8}=0.5$.
 
-\subsection{Bagging}
+\textbf{(c)} $\varepsilon_2=0\Rightarrow\alpha_2=\frac{1}{2}\ln\frac{1}{0}=\infty$. This classifier alone is a perfect predictor; the ensemble assigns it infinite weight, so it dominates.
+\end{exambox}
 
-\begin{itemize}[leftmargin=2em]
-    \item Bagging stands for Bootstrap Aggregating.
-    \item It trains multiple base learners on bootstrap samples.
-    \item Predictions are aggregated by voting or averaging.
-    \item It mainly reduces variance.
-\end{itemize}
+\begin{exambox}[Q18: AdaBoost Weight Update]
+\textbf{Given}: 10 training points, equal initial weights $w_i=0.1$. Round~1 misclassifies 3 points.
 
-\subsection{Boosting}
+\textbf{(a)} Compute $\varepsilon_1$ and $\alpha_1$.
 
-\begin{itemize}[leftmargin=2em]
-    \item Boosting trains learners sequentially.
-    \item Each new learner focuses more on difficult examples.
-    \item It often improves weak learners into a strong ensemble.
-\end{itemize}
+\textbf{(b)} What are the normalised weights for correctly and incorrectly classified points?
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $\varepsilon_1=3\times0.1=0.3$. $\alpha_1=\frac{1}{2}\ln\frac{0.7}{0.3}\approx0.424$.
+
+\textbf{(b)} Correct: $0.1\times e^{-0.424}\approx0.0655$. Wrong: $0.1\times e^{0.424}\approx0.1528$.
+Sum $=7\times0.0655+3\times0.1528=0.917$. After normalisation: correct $\approx\mathbf{0.0714}$, wrong $\approx\mathbf{0.1666}$.
+\end{exambox}
 
 \subsection{Gradient Boosting}
 
-\begin{itemize}[leftmargin=2em]
-    \item Gradient Boosting fits the residuals or negative gradients of previous models.
-    \item It can be viewed as stage-wise additive modeling.
-    \item It generalizes boosting beyond simple reweighting.
+\begin{keybox}[Algorithm (Regression)]
+\begin{enumerate}
+  \item $F(\mathbf{x})=\bar{y}$.
+  \item For $t=1,\ldots,T$:
+    \begin{enumerate}
+      \item Pseudo-residuals: $r^{(i)}=-\frac{\partial L(y^{(i)},F(\mathbf{x}^{(i)}))}{\partial F(\mathbf{x}^{(i)})}$.
+      \item Fit tree $h_t$ to $\{(\mathbf{x}^{(i)},r^{(i)})\}$.
+      \item $F:=F+\eta\,h_t$ ($\eta$ = learning rate).
+    \end{enumerate}
+\end{enumerate}
+For MSE: $r^{(i)}=y^{(i)}-F(\mathbf{x}^{(i)})$ (= negative gradient).
+\end{keybox}
+
+\begin{exambox}[Q19: Gradient Boosting Regression]
+\textbf{Given}: Data $(x_1,10),(x_2,15),(x_3,25)$. Learning rate $\eta=0.1$. Loss: MSE.
+
+\textbf{(a)} What is the initial prediction $F_0$?
+
+\textbf{(b)} Compute the pseudo-residuals for iteration~1 and update $F_1$ (assume the tree fits residuals perfectly).
+
+\textbf{(c)} Compute the residuals after iteration~1. Why are they smaller than before?
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $F_0=\bar{y}=\frac{10+15+25}{3}\approx\mathbf{16.67}$.
+
+\textbf{(b)} Residuals: $r_1=10-16.67=-6.67$, $r_2=-1.67$, $r_3=8.33$.
+Perfect tree: $h_1(x_i)=r_i$.
+$F_1(x_1)=16.67+0.1\times(-6.67)=16.0$. $F_1(x_2)=16.5$. $F_1(x_3)=17.5$.
+
+\textbf{(c)} New residuals: $r_1=10-16=-6$, $r_2=-1.5$, $r_3=7.5$. Each residual is $0.9\times$ the previous one because only $\eta=0.1$ of the correction is applied. After many iterations, residuals $\to 0$.
+\end{exambox}
+
+\subsubsection{Gradient Boosting for Classification}
+\begin{itemize}
+  \item $p=\sigma(F(x))=\frac{1}{1+e^{-F(x)}}$. Loss: $L=-y\log p-(1-y)\log(1-p)$.
+  \item Pseudo-residual: $r^{(i)}=y^{(i)}-p^{(i)}$.
+  \item Leaf output: $\gamma=\frac{\sum_i(y^{(i)}-p^{(i)})}{\sum_i p^{(i)}(1-p^{(i)})}$.
+  \item Multi-class: $k$ trees per round; softmax: $p_c=\frac{e^{F_c}}{\sum_j e^{F_j}}$.
 \end{itemize}
 
-\subsection{AdaBoost vs. Gradient Boosting}
+\begin{exambox}[Q20: Gradient Boosting Classification]
+\textbf{Given}: 6 samples (4 positive, 2 negative). Learning rate $\eta=0.8$.
 
+\textbf{(a)} Compute the initial log-odds and initial probability $p_0$.
+
+\textbf{(b)} Compute the pseudo-residuals for positive and negative samples.
+
+\textbf{(c)} For a leaf containing 1 negative sample, compute the leaf output $\gamma$.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} Log-odds $=\log(4/2)=\log 2\approx0.693$. $p_0=\frac{4}{6}\approx\mathbf{0.667}$.
+
+\textbf{(b)} Positive: $r=y-p_0=1-0.667=0.333$. Negative: $r=0-0.667=-0.667$.
+
+\textbf{(c)} Leaf with 1 negative sample ($r=-0.667$):
+$\gamma=\frac{\sum(y-p)}{\sum p(1-p)}=\frac{-0.667}{0.667\times0.333}=\frac{-0.667}{0.222}\approx\mathbf{-3.0}$.
+
+Update: $F_1(x)=0.693+0.8\times(-3.0)=-1.707$ for points in this leaf. $p_1=\sigma(-1.707)\approx0.15$ (shifted strongly toward 0).
+\end{exambox}
+
+\subsection{Bagging vs.\ Boosting}
 \begin{center}
-\begin{tabular}{p{5cm} p{5cm} p{5cm}}
+\begin{tabular}{lll}
 \toprule
-\textbf{Method} & \textbf{Core Idea} & \textbf{Intuition} \\
+& \textbf{Bagging} & \textbf{Boosting} \\
 \midrule
-AdaBoost & Increase the weight of misclassified points & Focus more on hard examples \\
-Gradient Boosting & Fit the residual errors of the current model & Correct the remaining mistakes step by step \\
+Training & Parallel & Sequential \\
+Reduces & Variance & Bias (+ variance) \\
+Noise sensitivity & Robust & Sensitive \\
+Base learners & High-variance & Weak learners \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-A common AdaBoost coefficient is:
+
+% ====================================================================
+\section{Neural Networks (Lecture 13)}
+% ====================================================================
+
+\subsection{Fully-Connected Layer}
+Forward: $\mathbf{y}=W\mathbf{x}+\mathbf{b}$ \quad ($W\in\mathbb{R}^{C\times n}$, $\mathbf{b}\in\mathbb{R}^C$).
+
+Backprop:
+$\frac{\partial J}{\partial\mathbf{x}}=W^T\frac{\partial J}{\partial\mathbf{y}}$,\;
+$\frac{\partial J}{\partial W}=\frac{\partial J}{\partial\mathbf{y}}\,\mathbf{x}^T$,\;
+$\frac{\partial J}{\partial\mathbf{b}}=\frac{\partial J}{\partial\mathbf{y}}$.
+
+\textbf{Key}: without non-linearity, stacked FCs $\equiv$ single FC: $W^2(W^1\mathbf{x}+\mathbf{b}^1)+\mathbf{b}^2=(W^2W^1)\mathbf{x}+(W^2\mathbf{b}^1+\mathbf{b}^2)$.
+
+\subsection{Activation Functions}
+
+\begin{center}
+\begin{tabular}{llll}
+\toprule
+\textbf{Name} & \textbf{Formula} & \textbf{Derivative} & \textbf{Issue} \\
+\midrule
+Sigmoid & $\frac{1}{1+e^{-z}}$ & $\sigma(z)(1-\sigma(z))$ & Vanishing gradient \\
+Tanh & $\frac{e^z-e^{-z}}{e^z+e^{-z}}$ & $1-\tanh^2(z)$ & Saturates \\
+ReLU & $\max(0,z)$ & $\begin{cases}1&z>0\\0&z\le0\end{cases}$ & Dead neurons \\
+Leaky ReLU & $\max(\alpha z,z)$ & $\begin{cases}\alpha&z<0\\1&z\ge0\end{cases}$ & Fixes dead ReLU \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Softmax \& Cross-Entropy}
+$p_k=\frac{e^{y_k}}{\sum_j e^{y_j}}$. \quad Loss: $J=-\sum_k\hat y_k\log p_k$.
+
+Combined gradient: $\frac{\partial J}{\partial y_k}=p_k-\hat y_k$.
+
+\subsection{Backpropagation}
+Chain rule through computational graph. For node $J\to v\to u\to b$:
+$\frac{\partial J}{\partial b}=\frac{\partial J}{\partial v}\frac{\partial v}{\partial u}\frac{\partial u}{\partial b}$.
+
+Mini-batch: $J=\frac{1}{N}\sum_i J^{(i)}$; $\frac{\partial J}{\partial W}=\frac{1}{N}\sum_i\frac{\partial J^{(i)}}{\partial W}$.
+
+\begin{exambox}[Q21: Forward \& Backward Pass]
+\textbf{Given}: Single-neuron network: input $x=2$, weight $w=3$, bias $b=1$, ReLU activation, MSE loss. Target $\hat{y}=10$, learning rate $\eta=0.1$.
+
+\textbf{(a)} Compute the forward pass: pre-activation, activation, and loss.
+
+\textbf{(b)} Compute $\frac{\partial L}{\partial w}$ and $\frac{\partial L}{\partial b}$ via backpropagation.
+
+\textbf{(c)} Update $w$ and $b$.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} Pre-activation: $z=wx+b=3\times2+1=7$. ReLU: $\text{out}=\max(0,7)=7$. Loss: $L=\frac{1}{2}(7-10)^2=4.5$.
+
+\textbf{(b)} $\frac{\partial L}{\partial\text{out}}=7-10=-3$. ReLU grad: $\times1$ (since $z>0$) $=-3$.
+$\frac{\partial L}{\partial w}=-3\times x=-3\times2=\mathbf{-6}$.
+$\frac{\partial L}{\partial b}=-3\times1=\mathbf{-3}$.
+
+\textbf{(c)} $w'=3-0.1\times(-6)=\mathbf{3.6}$. $b'=1-0.1\times(-3)=\mathbf{1.3}$.
+\end{exambox}
+
+\begin{exambox}[Q22: Softmax \& Cross-Entropy]
+\textbf{Given}: A 3-class classifier outputs logits $\mathbf{y}=[2.0,\;1.0,\;0.1]$. The true label is class~1.
+
+\textbf{(a)} Compute the softmax probabilities.
+
+\textbf{(b)} Compute the cross-entropy loss.
+
+\textbf{(c)} Compute the gradient $\frac{\partial L}{\partial \mathbf{y}}$.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $e^{2.0}=7.389$, $e^{1.0}=2.718$, $e^{0.1}=1.105$. Sum $=11.212$.
+$p_1=0.659$, $p_2=0.242$, $p_3=0.099$.
+
+\textbf{(b)} $L=-\log p_1=-\log(0.659)=\mathbf{0.417}$.
+
+\textbf{(c)} $\frac{\partial L}{\partial y_k}=p_k-\hat{y}_k=(0.659-1,\;0.242-0,\;0.099-0)=\mathbf{(-0.341,\;0.242,\;0.099)}$.
+\end{exambox}
+
+\begin{exambox}[Q23: Two-Layer Network Backpropagation]
+\textbf{Given}: Input $\mathbf{x}=(1,2)^T$. Hidden dim $=2$, output dim $=1$. ReLU activation. MSE loss, target $\hat{y}=5$.
+
+$W^1=\begin{pmatrix}1&0\\0&1\end{pmatrix}$, $\mathbf{b}^1=\mathbf{0}$, $W^2=\begin{pmatrix}1&1\end{pmatrix}$, $b^2=0$.
+
+\textbf{(a)} Compute the forward pass (hidden activations and output).
+
+\textbf{(b)} Compute the loss.
+
+\textbf{(c)} Compute $\frac{\partial L}{\partial W^2}$, $\frac{\partial L}{\partial W^1}$ via backpropagation.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)} $\mathbf{h}=\text{ReLU}(W^1\mathbf{x}+\mathbf{b}^1)=\text{ReLU}((1,2)^T)=(1,2)^T$. Output: $y=W^2\mathbf{h}+b^2=1+2=3$.
+
+\textbf{(b)} $L=\frac{1}{2}(3-5)^2=\mathbf{2}$.
+
+\textbf{(c)} $\frac{\partial L}{\partial y}=3-5=-2$.
+
+$\frac{\partial L}{\partial W^2}=-2\times\mathbf{h}^T=\mathbf{(-2,\;-4)}$.
+
+$\frac{\partial L}{\partial\mathbf{h}}=(W^2)^T(-2)=\begin{pmatrix}-2\\-2\end{pmatrix}$. ReLU grad (both $h_i>0$): $\boldsymbol\delta=(-2,-2)^T$.
+
+$\frac{\partial L}{\partial W^1}=\boldsymbol\delta\,\mathbf{x}^T=\begin{pmatrix}-2\\-2\end{pmatrix}(1,2)=\begin{pmatrix}-2&-4\\-2&-4\end{pmatrix}$.
+\end{exambox}
+
+\subsection{Batch Normalisation}
 \[
-\alpha_t = \frac{1}{2}\ln\left(\frac{1-\epsilon_t}{\epsilon_t}\right)
+  \hat x=\frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\quad y=\gamma\hat x+\beta
 \]
+$\gamma,\beta$: learnable. Training: per-batch stats. Test: running mean/variance.
 
-\section{Project}
+Benefits: faster convergence; allows higher learning rates; less sensitive to initialisation.
 
-The project should be related to course topics such as supervised learning, unsupervised learning, or dimension reduction.
+\subsection{Dropout}
+Training: randomly zero out fraction $p$ of neurons: $y_i=z_i/(1-p)$ or $0$.
 
-\begin{itemize}[leftmargin=2em]
-    \item A topic related to the student's own research is encouraged.
-    \item If the project topic is not closely related to the course, it should include comparison with models discussed in class.
-    \item The purpose is to help students apply course methods to practical problems.
-    \item The report uses IEEE format and should not exceed 6 pages.
-\end{itemize}
+Testing: scale by $(1-p)$, or use inverted dropout (scale during training).
 
-\section{Neural Networks}
+Effective on small datasets; less effect on large datasets.
 
-Neural Networks appear near the end of the course, after the project presentation stage.
+\subsection{Autoencoder}
+Encoder $\to$ bottleneck $\to$ Decoder. Loss: $J=\frac{1}{2N}\sum_i\|\mathbf{x}^{(i)}-\tilde{\mathbf{x}}^{(i)}\|^2$.
 
-\subsection{Basic Structure}
+Unsupervised; learns compressed representations; can outperform PCA (non-linear).
 
-A standard fully connected layer is:
-\[
-\mathbf{y} = W\mathbf{x} + \mathbf{b}
-\]
-
-Typical neural network components include:
-
-\begin{itemize}[leftmargin=2em]
-    \item Linear layers
-    \item Activation functions
-    \item Loss functions
-    \item Backpropagation
-\end{itemize}
-
-\subsection{Common Activation Functions}
-
-\begin{itemize}[leftmargin=2em]
-    \item Sigmoid
-    \item Tanh
-    \item ReLU
-\end{itemize}
-
-\subsection{Output Layer Example: Softmax}
-
-For multiclass classification:
-\[
-\text{softmax}(z_i) = \frac{e^{z_i}}{\sum_j e^{z_j}}
-\]
-
-Cross-entropy loss is commonly used together with Softmax.
-
-\subsection{Backpropagation Reminder}
-
-Backpropagation computes gradients of the loss with respect to parameters using the chain rule.
-
-For a linear layer:
-\[
-\frac{\partial J}{\partial \mathbf{x}} = W^T\frac{\partial J}{\partial \mathbf{y}}
-\]
-\[
-\frac{\partial J}{\partial W} = \frac{\partial J}{\partial \mathbf{y}}\mathbf{x}^T
-\]
-\[
-\frac{\partial J}{\partial \mathbf{b}} = \frac{\partial J}{\partial \mathbf{y}}
-\]
-
-\section{High-Priority Review Checklist}
-
-\begin{mybox}
-Before the exam, make sure you can clearly explain:
-\begin{enumerate}[leftmargin=2em]
-    \item The difference between PCA and LDA.
-    \item The intuition of Mean Shift.
-    \item The difference between linear and non-linear dimension reduction.
-    \item The three classical problems of HMM.
-    \item The difference between Bagging, Boosting, and Gradient Boosting.
-    \item The role of activation functions and backpropagation in neural networks.
-\end{enumerate}
-\end{mybox}
-
-\section{Conclusion}
-
-This document organizes the provided lecture materials into a single Overleaf-ready summary covering the major topics in the later part of the course: clustering and mean shift, PCA/LDA, non-linear dimension reduction, HMM, ensemble methods, project requirements, and neural networks.
 
 \end{document}

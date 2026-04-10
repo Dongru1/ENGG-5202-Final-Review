@@ -1,0 +1,388 @@
+ENGG5202: Pattern Recognition
+Unsupervised Learning: Mean Shift
+Prof. YUAN Yixuan
+Office: SHB 311
+e-mail: yxyuan@ee.cuhk.edu.hk
+web: https://blackboard.cuhk.edu.hk
+Department of Electronic Engineering
+The Chinese University of Hong Kong
+March 2024
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+1/25
+
+---PAGE---
+Tentative Schedules
+Week
+Date
+Topics
+1
+Jan.6 & 7
+Background
+2
+Jan.13 & 14
+Trees, TA (Jan. 14)
+3
+Jan.20 & 21
+Supervised learning: Linear Regression & Logistic Regression
+4
+Jan.27 & 28
+Supervised learning: SVM (HW out)
+5
+Feb. 3 & 4
+Supervised Learning: Naive Bayes (HW due)
+6
+Feb. 10 & 11
+Midterm (Feb. 10) and more examples (Feb. 11)
+7
+Feb. 24 & 25
+Unsupervised Learning: Clustering & EM, Meanshift
+8
+Mar. 3 & 4
+Principal Component Analysis & Linear discriminant analysis
+9
+Mar. 10 & 11
+Non-linear Dimension Reduction
+10
+Mar. 17 & 18
+Hidden-Markov-Models
+11
+Mar. 24 & 25
+Ensemble
+12
+Mar. 31 & Apr. 1
+Project presentation
+13
+Apr. 7 & Apr. 8
+Neural Networks (report submission)
+14
+Apr. 14 & Apr. 15
+Final examination (Apr. 14)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+2/25
+
+---PAGE---
+Mean Shift
+It is another powerful clustering algorithm used in unsupervised learning.
+Unlike K-means clustering, it does not make any assumptions; hence it is a
+non-parametric algorithm.
+Mean-shift algorithm basically assigns the datapoints to the clusters
+iteratively by shifting points towards the highest density of datapoints i.e.
+cluster centroid.
+The nature of the Mean Shift clustering algorithm is hierarchical in nature,
+which means it builds on a hierarchy of clusters, step by step.
+The difference between K-Means algorithm and Mean-Shift is that later
+one does not need to specify the number of clusters in advance because
+the number of clusters will be determined by the algorithm w.r.t data.
+Mean Shift essentially starts off with a kernel, which is basically a circular
+sliding window. The bandwidth, i.e. the radius of this sliding window will
+be pre-decided by the user.
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+3/25
+
+---PAGE---
+Mean Shift
+What is mean shift?
+A tool for finding modes in a set of data samples {x(1), x(2), · · · , x(m)}
+sampled from an underlying probability density function (PDF)
+We are mostly interested in modes of PDFs in feature space, as they
+denote representative features
+Mean shift is an approach for estimating non-parametric density gradient
+Figure: Data points sampled from an underlying PDF.
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+4/25
+
+---PAGE---
+Mean Shift Steps (Iterative Mode Search)
+Initialize random seed, and window W
+Calculate the center of gravity (the “mean”) of W:
+Shift the search window to the mean
+Repeat Step 2 until convergence
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+5/25
+
+---PAGE---
+Mean Shift Illustration
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+6/25
+
+---PAGE---
+Mean Shift Illustration
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+7/25
+
+---PAGE---
+Mean Shift Illustration
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+8/25
+
+---PAGE---
+Mean Shift Illustration
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+9/25
+
+---PAGE---
+Mean Shift Illustration
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+10/25
+
+---PAGE---
+Kernel Density Estimation
+Let {x(1), · · · , x(m)} be a univariate independent and identically
+distributed sample drawn from some distribution with an unknown PDF f
+We are interested in estimating the shape of this function f
+Its kernel density estimator is
+P(x) = 1
+m
+m
+X
+i=1
+K
+
+x −x(i); h
+
+where K is the kernel (a non-negative function) and h is the window size
+Examples of the kernel function include
+Epanechnikov kernel
+KE(x; h) = 1 −∥x∥2
+2h2
+Tophat kernel
+KT (x; h) =
+
+1
+∥x∥≤h
+0
+otherwise
+Exponential kernel
+KN(x; h) = exp
+
+−x
+h
+
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+11/25
+
+---PAGE---
+Density Estimation at Different Scales
+Example: density estimates for 5 data points with differently-scaled kernels
+(different h)
+Scale influences accuracy vs. generality (overfitting)
+Unresolved issue: how to pick the h value of the kernel? One can
+manually check different k’s and choose the result with best h
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+12/25
+
+---PAGE---
+Kernel Density Gradient Estimation
+Give up estimating the PDF. Estimate only the gradient instead
+∇P(x) = 1
+m
+m
+X
+i=1
+∇K
+
+x −x(i); h
+
+If we use the Gaussian kernel, the kernel gradients are calculated as
+∇K(x −x(i); h) = ∇exp
+
+−1
+2
+
+x −x(i)
+h
+
+2
+
+= exp
+
+−1
+2
+
+x −x(i)
+h
+
+2
+·
+ 
+x(i) −x
+h
+!
+= 1
+h · K(x −x(i); h) ·
+
+x(i) −x
+
+∇P(x) =
+1
+hm
+m
+X
+i=1
+K(x −x(i); h) · (x(i) −x)
+=
+1
+hm
+ m
+X
+i=1
+K(x −x(i); h)x(i) −
+m
+X
+i=1
+K(x −x(i))x
+!
+=
+1
+hm ·
+m
+X
+i=1
+K(x −x(i); h)
+ Pm
+i=1 K(x −x(i))x(i)
+Pm
+i=1 K(x −x(i))
+−x
+!
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+13/25
+
+---PAGE---
+Kernel Density Gradient Estimation
+The analysis of the gradients provide us the mean-shift vector
+∇P(x) =
+1
+hm ·
+m
+X
+i=1
+K(x −x(i))
+ Pm
+i=1 K(x −x(i))x(i)
+Pm
+i=1 K(x −x(i))
+−x
+!
+|
+{z
+}
+Mean Shift Vector
+Therefore, we define the mean shift vector
+m(x) =
+Pm
+i=1 K(x −x(i))x(i)
+Pm
+i=1 K(x −x(i))
+−x
+Figure: Yellow arrow: mean shift vector
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+14/25
+
+---PAGE---
+Parallel Operations for Real Data Analysis
+Tessellate the space with windows
+Run the mean shift procedure in parallel
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+15/25
+
+---PAGE---
+Parallel Operations for Real Data Analysis
+The blue data points were traversed by the windows towards the mode
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+16/25
+
+---PAGE---
+Mean Shift Mode Detection
+Find all modes using the simple mean shift procedure
+Prune modes by perturbing them (find saddle points and plateaus)
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+17/25
+
+---PAGE---
+Mean Shift
+Cluster: all data points in the attraction basin of a mode
+Attraction basin: the region for which all trajectories lead to the same
+mode
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+18/25
+
+---PAGE---
+Mean Shift: Examples
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+19/25
+
+---PAGE---
+Mean Shift: Examples
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+20/25
+
+---PAGE---
+Mean Shift Application: Clustering
+In this example, each pixel is treated as a 3-d feature vector in the L*u*v
+feature space
+One can then perform mean-shift starting from each feature vector
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+21/25
+
+---PAGE---
+Mean Shift Application: Clustering
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+22/25
+
+---PAGE---
+Mean Shift Application: Clustering
+One can also take each pixel’s spatial coordinates (x, y) as additional 2-d
+feature vector
+Choose different bandwidth for spatial and color channels
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+23/25
+
+---PAGE---
+Mean Shift Application: Segmentation
+Viewing each pixel as a pixel+location 5-d vectors
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+24/25
+
+---PAGE---
+Mean Shift Properties
+Advantages:
+General, application-independent tool
+Model-free, does not assume any prior shape (spherical, elliptical, etc.) on
+data clusters
+Just a single parameter (window size h), h has a physical meaning (unlike
+k-means)
+Finds variable number of modes – Robust to outliers
+Weakness:
+The window size (bandwidth selection) is not trivial
+Computationally (relatively) expensive ( 2s/image)
+Does not scale well with dimension of feature space
+Prof. YUAN Yixuan
+ENGG5202: Pattern Recognition
+25/25
+
+---PAGE---

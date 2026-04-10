@@ -1,0 +1,928 @@
+ENGG 5202 Pattern Recognition
+Lecture 7 Supervised Learning: Clustering-2
+Prof. Yuan Yixuan
+Office: SHB 311
+e-mail: yxyuan@ee.cuhk.edu.hk
+web: https://blackboard.cuhk.edu.hk
+Department of Electronic Engineering
+The Chinese University of Hong Kong
+Feburary 2026
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+1/77
+
+---PAGE---
+Tentative Schedules
+Week
+Date
+Topics
+1
+Jan.6 & 7
+Background
+2
+Jan.13 & 14
+Trees, TA (Jan. 14)
+3
+Jan.20 & 21
+Supervised learning: Linear Regression & Logistic Regression
+4
+Jan.27 & 28
+Supervised learning: SVM (HW out)
+5
+Feb. 3 & 4
+Supervised Learning: Naive Bayes (HW due)
+6
+Feb. 10 & 11
+Midterm (Feb. 10) and Clustering (Feb. 11)
+7
+Feb. 24 & 25
+Unsupervised Learning: Clustering, Meanshift
+8
+Mar. 3 & 4
+Principal Component Analysis & Linear discriminant analysis
+9
+Mar. 10 & 11
+Non-linear Dimension Reduction
+10
+Mar. 17 & 18
+Hidden-Markov-Models
+11
+Mar. 24 & 25
+Ensemble
+12
+Mar. 31 & Apr. 1
+Project presentation
+13
+Apr. 7 & Apr. 8
+Neural Networks (report submission)
+14
+Apr. 14 & Apr. 15
+Final examination (Apr. 14)
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+2/77
+
+---PAGE---
+Outline
+Hierarchical Clustering
+Clustering based on density
+Fuzzy clustering
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+3/77
+
+---PAGE---
+Hierarchical Clustering
+K-means is an objective-based approach that requires us to pre-specify the
+number of clusters K
+The answer it gives is somewhat random: it depends on the random
+initialization we started with
+Hierarchical clustering is an alternative approach that does not require a
+pre-specified choice of K, and which provides a deterministic answer (no
+randomness)
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+4/77
+
+---PAGE---
+Hierarchical Clustering
+Produce a set of nested clusters organized as a hierarchical tree
+Can be visualized as a dendrogram
+A tree like diagram that records the sequences of merges or splits
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+5/77
+
+---PAGE---
+Strengths of Hierarchical Clustering
+Do not have to assume any particular number of clusters
+Any desired number of clusters can be obtained by ‘cutting’ the dendrogram
+at the proper level
+They may correspond to meaningful taxonomies
+Example in biological sciences (e.g., animal kingdom, phylogeny
+reconstruction, ...)
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+6/77
+
+---PAGE---
+Hierarchical Clustering
+Two main types of hierarchical clustering
+Agglomerative:
+Start with the points as individual clusters
+At each step, merge the closest pair of clusters until only one cluster (or k
+clusters) left
+Divisive:
+Start with one, all-inclusive cluster
+At each step, split a cluster until each cluster contains an individual point
+(or there are k clusters)
+Traditional hierarchical algorithms use a similarity or distance matrix
+Merge or split one cluster at a time
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+7/77
+
+---PAGE---
+Agglomerative Clustering Algorithm
+Most popular hierarchical clustering technique
+Basic algorithm is straightforward
+1
+Compute the proximity matrix
+2
+Let each data point be a cluster
+3
+Repeat
+4
+Merge the two closest clusters
+5
+Update the proximity matrix
+6
+Until only a single cluster remains
+Key operation is the computation of the proximity of two clusters
+Different approaches to defining the distance between clusters distinguish
+the different algorithms
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+8/77
+
+---PAGE---
+Starting Situation
+Start with clusters of individual points and a proximity matrix
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+9/77
+
+---PAGE---
+Intermediate Situation
+After some merging steps, we have some clusters
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+10/77
+
+---PAGE---
+Intermediate Situation
+We want to merge the two closest clusters (C2 and C5) and update the
+proximity matrix.
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+11/77
+
+---PAGE---
+After Merging
+The question is “How do we update the proximity matrix?”
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+12/77
+
+---PAGE---
+After Merging
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+13/77
+
+---PAGE---
+How to Define Inter-Cluster Similarity
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+14/77
+
+---PAGE---
+How to Define Inter-Cluster Similarity
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+15/77
+
+---PAGE---
+How to Define Inter-Cluster Similarity
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+16/77
+
+---PAGE---
+How to Define Inter-Cluster Similarity
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+17/77
+
+---PAGE---
+Example 1: MIN or Single Link
+Proximity of two clusters is based on the two closest points in the different
+clusters
+Determined by one pair of points, i.e., by one link in the proximity graph
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+18/77
+
+---PAGE---
+Example 1: MIN or Single Link
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+19/77
+
+---PAGE---
+Example 1: MIN or Single Link
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+20/77
+
+---PAGE---
+Example 1: MIN or Single Link
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+21/77
+
+---PAGE---
+Example 1: MIN or Single Link
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+22/77
+
+---PAGE---
+MIN or Single Link (example 2)
+Proximity of two clusters is based on the two closest points in the different
+clusters
+Determined by one pair of points, i.e., by one link in the proximity graph
+Example:
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+23/77
+
+---PAGE---
+MIN or Single Link (example 2)
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+24/77
+
+---PAGE---
+MIN or Single Link (example 2)
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+25/77
+
+---PAGE---
+Limitations of MIN
+Sensitive to noise and outliers
+This calculation method is easy to cause an effect called Chaining.
+Two clusters are far away from each other in the “big picture”, but some
+points are close to each other, so the Chaining effect will be further
+expanded after the merging, and finally a relatively loose cluster will be
+formed.
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+26/77
+
+---PAGE---
+MAX or Complete Linkage
+Proximity of two clusters is based on the two most distant points in the
+different clusters
+Determined by all pairs of points in the two clusters
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+27/77
+
+---PAGE---
+Hierarchical Clustering: MAX
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+28/77
+
+---PAGE---
+Limitations of MAX
+Tends to break large clusters
+Even though the two clusters are close to each other, as long as there are
+special points, they will not merge with each other.
+Ignore the overall characteristic of the data within the class.
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+29/77
+
+---PAGE---
+Group Average
+Proximity of two clusters is the average of pairwise proximity between
+points in the two clusters.
+proximity(Clusteri, Clusterj) =
+P
+pi∈Clusteri,pj∈Clusterj proximity(pi, pj)
+|Clusteri| × |Clusterj|
+Need to use average connectivity for scalability since total proximity favors
+large clusters
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+30/77
+
+---PAGE---
+Hierarchical Clustering: Group Average
+Compromise between Single and Complete Link
+Strengths
+Less susceptible to noise and outliers
+Limitations
+Biased towards globular clusters
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+31/77
+
+---PAGE---
+Outline
+Hierarchical Clustering
+Clustering based on density
+Fuzzy clustering
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+32/77
+
+---PAGE---
+Density-based Clustering
+Basic idea
+Clusters are dense regions in the data space, separated by regions of lower
+object density
+A cluster is defined as a maximal set of density-connected points
+Discovers clusters of arbitrary shape
+Method
+DBSCAN: Density-Based Spatial Clustering of Applications with Noise
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+33/77
+
+---PAGE---
+Density Definition
+ε-Neighborhood – Objects within a radius of ε from an object.
+Nε(p) : {q | d(p, q) ≤ε}
+“High density” – ε-Neighborhood of an object contains at least MinPts of
+objects.
+ε-Neighborhood of p
+ε-Neighborhood of q
+Density of p is “high” (MinPts = 4)
+Density of q is “low” (MinPts = 4)
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+34/77
+
+---PAGE---
+DBSCAN: Core, Border & Outlier
+According to ε-neighborhood of point p and MinPts, we classify all points
+into three types
+Core points: Given a point p and a non-negative integer MinPts, if the size
+of N(p) is at least MinPts, then p is said to be a core point.
+Border points: Given a point p, p is said to be a border point if it is not a
+core point but N(p) contains at least one core point.
+Noise points: Given a point p, p is said to be a noise point if it is neither a
+core point nor a border point.
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+35/77
+
+---PAGE---
+DBSCAN: Density-reachability
+Directly density-reachable
+An object q is directly density-reachable from object p if p is a core object
+and q is in p’s ε-neighborhood.
+q is directly density-reachable from p
+p is not directly density-reachable from q
+Density-reachability is asymmetric
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+36/77
+
+---PAGE---
+DBSCAN: Density-reachability
+Density-Reachable (directly and indirectly):
+A point p is directly density-reachable from p2
+p2 is directly density-reachable from p1
+p1 is directly density-reachable from q
+p ←p2 ←p1 ←q form a chain
+p is (indirectly) density-reachable from q
+q is not density-reachable from p
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+37/77
+
+---PAGE---
+DBSCAN: The Algorithm
+Steps
+Arbitrary select a point p
+Retrieve all points density-reachable from p w.r.t. Eps and MinPts
+If p is a core point, a cluster is formed
+If p is a border point, no points are density-reachable from p and DBSCAN
+visits the next point of the database
+Continue the process until all of the points have been processed
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+38/77
+
+---PAGE---
+Example
+Consider the following 9 two-dimensional data points:
+x1(0,0), x2(1,0), x3(1,1), x4(2,2), x5(3,1), x6(3,0),
+x7(0,1), x8(3,2), x9(6,3)
+Use the Euclidean Distance with ε = 1 and MinPts = 3
+(Eps is short for epsilon: ε)
+Find all core points, border points and noise points, and show the final clusters
+using DBSCAN algorithm.
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+39/77
+
+---PAGE---
+Example
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+40/77
+
+---PAGE---
+Calculate the N(p), ε-neighborhood of point p
+N(x1) = {x1, x2, x7}
+N(x2) = {x2, x1, x3}
+N(x3) = {x3, x2, x7}
+N(x4) = {x4, x8}
+N(x5) = {x5, x6, x8}
+N(x6) = {x6, x5}
+N(x7) = {x7, x1, x3}
+N(x8) = {x8, x4, x5}
+N(x9) = {x9}
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+41/77
+
+---PAGE---
+Find all core points according to N(p)
+If the size of N(p) is at least MinPts, then p is said to be a core point.
+Here the given MinPts is 3, thus the size of N(p) is at least 3.
+We can find:
+N(x1) = {x1, x2, x7}
+N(x2) = {x2, x1, x3}
+N(x3) = {x3, x2, x7}
+N(x5) = {x5, x6, x8}
+N(x7) = {x7, x1, x3}
+N(x8) = {x8, x4, x5}
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+42/77
+
+---PAGE---
+Find all core points according to N(p)
+Thus core points are: {x1, x2, x3, x5, x7, x8}
+Then according to the definition of border points: given a point p, p is
+said to be a border point if it is not a core point but N(p) contains at
+least one core point.
+N(x4) = {x4, x8}
+N(x6) = {x6, x5}
+here x8 and x5 are core points, So both x4 and x6 are border points.
+Obviously, x9 is a noise point.
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+43/77
+
+---PAGE---
+Core points, Border points, Noise points
+Core Points are: {x1, x2, x3, x5, x7, x8}
+Border Points: {x4, x6}
+Noise Points: {x9}
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+44/77
+
+---PAGE---
+DBSCAN: The Algorithm
+Steps
+Arbitrary select a point p
+Retrieve all points density-reachable from p w.r.t. Eps and MinPts
+If p is a core point, a cluster is formed
+If p is a border point, no points are density-reachable from p and DBSCAN
+visits the next point of the database
+Continue the process until all of the points have been processed
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+45/77
+
+---PAGE---
+DBSCAN: Example step by step
+Arbitrary select a point p, now we choose x1
+Retrieve all points density-reachable from x1: {x2, x3, x7}
+Here x1 is a core point, a cluster is formed.
+So we have Cluster 1: {x1, x2, x3, x7}
+Next we choose x5,
+Retrieve all points density-reachable from x5: {x8, x4, x6}
+Directly density-reachable: An object q is directly density-reachable from object p if p
+is a core object and q is in p’s ε-neighborhood.
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+46/77
+
+---PAGE---
+DBSCAN: Example step by step
+Here x5 is a core point, a cluster is formed.
+So we have Cluster 2: {x5, x4, x8, x6}
+Next we choose x9, x9 is a noise point, noise points do NOT belong to
+any clusters.
+Thus the algorithm stops here.
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+47/77
+
+---PAGE---
+Final Clusters using DBSCAN
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+48/77
+
+---PAGE---
+When DBSCAN Works Well
+Resistant to Noise
+Can handle clusters of different shapes and sizes
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+49/77
+
+---PAGE---
+When DBSCAN Does NOT Work Well
+Cannot handle varying densities
+Sensitive to parameters—hard to determine the correct set of parameters
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+50/77
+
+---PAGE---
+Summary
+Advantages
+Detects clusters of arbitrary shape
+Identifies noise/outliers naturally
+No need to specify the number of clusters
+Works well on datasets with clear density separation.
+Limitations
+Requires two hyperparameters (eps, minPts): hard to tune and are
+data-dependent
+Sensitive to the choice of eps: too small leads to many small clusters/noise;
+too large leads to merged clusters.
+Struggles with clusters of widely varying densities2
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+51/77
+
+---PAGE---
+Outline
+Hierarchical Clustering
+Clustering based on density
+Fuzzy clustering
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+52/77
+
+---PAGE---
+Fuzzy Set and Fuzzy Cluster
+Clustering methods discussed so far
+Every data object is assigned to exactly one cluster
+Some applications may need for fuzzy or soft cluster assignment
+Ex. An e-game could belong to both entertainment and software
+Methods: fuzzy clusters and probabilistic model-based clusters
+Fuzzy cluster: A fuzzy set S: FS : X →[0, 1] (value between 0-1)
+Example: Popularity of cameras is defined as a fuzzy mapping
+Then, A(0.05), B(1), C(0.86), D(0.27)
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+53/77
+
+---PAGE---
+Hard (Crisp) vs Soft (Fuzzy) Clustering
+Hard (Crisp) vs. Soft (Fuzzy) clustering
+For soft clustering allow point to belong to more than one cluster
+For K-means, generalize objective function
+SSE =
+k
+X
+j=1
+m
+X
+i=1
+wij · dist(xi, cj)2
+k
+X
+j=1
+wij = 1
+wij: weight with which object xi belongs to cluster cj
+To minimize SSE, repeat the following steps:
+Fix cj and determine wij (cluster assignment)
+Fix wij and recompute cj
+Hard clustering: wij ∈{0, 1}
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+54/77
+
+---PAGE---
+Soft (Fuzzy) Clustering: Estimating Weights
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+55/77
+
+---PAGE---
+Fuzzy C-means
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+56/77
+
+---PAGE---
+Fuzzy C-means
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+57/77
+
+---PAGE---
+Fuzzy C-means
+Objective function:
+SSE =
+k
+X
+j=1
+m
+X
+i=1
+wp
+ij · dist(xi, cj)2
+k
+X
+j=1
+wij = 1
+Initialization: choose the weights wij randomly
+Repeat:
+Update centroids: cj =
+m
+X
+i=1
+wp
+ijxi
+ m
+X
+i=1
+wp
+ij
+Update weights:
+wij =
+(1/dist(xi, cj)2)
+1
+p−1
+Pk
+j=1(1/dist(xi, cj)2)
+1
+p−1
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+58/77
+
+---PAGE---
+Fuzzy (Soft) Clustering
+Example: Let cluster features be
+C1: “digital camera” and “lens”
+C2: “computer”
+Fuzzy clustering
+k fuzzy clusters C1, . . . , Ck, represented as a partition matrix M = [wij]
+For each object oi and cluster Cj, 0 ≤wij ≤1 (fuzzy set)
+For each object oi, Pk
+j=1 wij = 1, participation in the clustering
+For each cluster Cj, 0 < Pn
+i=1 wij < n ensures there is no empty cluster
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+59/77
+
+---PAGE---
+The EM (Expectation Maximization) Algorithm
+The k-means algorithm has two steps at each iteration:
+Expectation Step (E-step): Given the current cluster centers, each object is
+assigned to the cluster whose center is closest to the object: An object is
+expected to belong to the closest cluster
+Maximization Step (M-step): Given the cluster assignment, for each
+cluster, the algorithm adjusts the center so that the sum of distance from
+the objects assigned to this cluster and the new center is minimized
+The (EM) algorithm: A framework to approach maximum likelihood or
+maximum a posteriori estimates of parameters in statistical models.
+E-step assigns objects to clusters according to the current fuzzy clustering
+or parameters of probabilistic clusters
+M-step finds the new clustering or parameters that maximize the sum of
+squared error (SSE) or the expected likelihood
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+60/77
+
+---PAGE---
+Fuzzy Clustering Using the EM
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+61/77
+
+---PAGE---
+Fuzzy Clustering Using the EM
+Initially, let c1 = a and c2 = b
+1st E-step: assign objects to clusters: c1 and c2
+Calculate the weight for each object for each cluster: wij means the
+weight of object i in cluster j. Below is a specific formula for this
+question only since there are only two clusters here.
+wi1 means the weight of object i in cluster 1 (c1).
+wi1 =
+1
+dist(oi,c1)2
+1
+dist(oi,c1)2 +
+1
+dist(oi,c2)2
+=
+dist(oi, c2)2
+dist(oi, c2)2 + dist(oi, c1)2
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+62/77
+
+---PAGE---
+Fuzzy Clustering Using the EM
+Calculate wi2: the weight of object i in cluster 2 (c2).
+wi2 =
+1
+dist(oi,c2)2
+1
+dist(oi,c1)2 +
+1
+dist(oi,c2)2
+=
+dist(oi, c1)2
+dist(oi, c2)2 + dist(oi, c1)2
+For this case particularly, we can use a simple way to calculate wi2:
+wi2 = 1 −wi1.
+This is because there are only two clusters in this case, and it also obeys the
+rule Pk
+1 wij = 1
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+63/77
+
+---PAGE---
+E-step in the 1st Iteration
+With this formula, we can calculate the weight for each object in c1
+Next will calculate object c, because a is c1 and b is c2, so
+wa1 = 1, wa2 = 0, wb1 = 0, wb2 = 1,
+wc1 =
+dist(c, c2)2
+dist(c, c2)2 + dist(c, c1)2 =
+(9 −4)2 + (6 −10)2
+(9 −4)2 + (6 −10)2 + (9 −3)2 + (6 −3)2
+=
+41
+41 + 45 = 41
+86 = 0.48
+Then use the simple method to calculate wc2 = 1 −0.48 = 0.52
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+64/77
+
+---PAGE---
+E-step in the 1st Iteration
+Take point d for another example:
+wd1 =
+dist(d, c2)2
+dist(d, c2)2 + dist(d, c1)2 =
+(14 −4)2 + (8 −10)2
+(14 −4)2 + (8 −10)2 + (14 −3)2 + (8 −3)2
+=
+104
+104 + 146 = 0.42
+Then use the simple method to calculate wd2 = 1 −0.42 = 0.58
+Similarly, we can calculate the other weights:
+we1 = 0.41, we2 = 1 −0.41 = 0.59
+wf1 = 0.47, wf2 = 1 −0.47 = 0.53
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+65/77
+
+---PAGE---
+Partition Matrix in the 1st Iteration
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+66/77
+
+---PAGE---
+Transposition Matrix in the 1st Iteration
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+67/77
+
+---PAGE---
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+68/77
+
+---PAGE---
+M-step in the 1st Iteration
+1st M-step: recalculate the centroids according to the partition matrix.
+cj =
+P
+each point o(w2
+o,cj ∗o)
+P
+each point o w2o,cj
+, for example, calculate c1:
+c1 =
+ P
+each point o(w2
+o,c1 ∗ox)
+P
+each point o w2o,c1
+,
+P
+each point o(w2
+o,c1 ∗oy)
+P
+each point o w2o,c1
+!
+c1 =
+ 12 ∗3 + 02 ∗4 + 0.482 ∗9 + 0.422 ∗14 + 0.412 ∗18 + 0.472 ∗21
+12 + 02 + 0.482 + 0.422 + 0.412 + 0.472
+,
+12 ∗3 + 02 ∗10 + 0.482 ∗6 + 0.422 ∗8 + 0.412 ∗11 + 0.472 ∗7
+12 + 02 + 0.482 + 0.422 + 0.412 + 0.472
+
+= (8.47, 5.12)
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+69/77
+
+---PAGE---
+M-step in the 1st Iteration
+1st M-step: recalculate the centroids for cluster 2.
+c2 =
+ P
+each point o(w2
+o,c2 ∗ox)
+P
+each point o w2o,c2
+,
+P
+each point o(w2
+o,c2 ∗oy)
+P
+each point o w2o,c2
+!
+c2 =
+ 02 ∗3 + 12 ∗4 + 0.522 ∗9 + 0.582 ∗14 + 0.592 ∗18 + 0.532 ∗21
+02 + 12 + 0.522 + 0.582 + 0.592 + 0.532
+,
+02 ∗3 + 12 ∗10 + 0.522 ∗6 + 0.582 ∗8 + 0.592 ∗11 + 0.532 ∗7
+02 + 12 + 0.522 + 0.582 + 0.592 + 0.532
+
+= (10.42, 8.99)
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+70/77
+
+---PAGE---
+The 1st Iteration Result
+Now the first iteration is over, we should repeat the same process.
+Go to the 2nd E-step: assign objects to new clusters: c1 and c2
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+71/77
+
+---PAGE---
+Now is E-step in the 2nd Iteration
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+72/77
+
+---PAGE---
+M-step in the 2nd Iteration
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+73/77
+
+---PAGE---
+M-step in the 2nd Iteration
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+74/77
+
+---PAGE---
+The 2nd Iteration Result
+Now the second iteration is over, but the centers do not converge, so we need
+to repeat the same process.
+Go to the 3rd E-step: assign objects to new clusters: c1 and c2
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+75/77
+
+---PAGE---
+The 3rd Iteration Result
+Now the third iteration is over.
+But it looks like the result is still not good because the cluster centers do not
+converge.
+So we need to continue repeating again, until the cluster centers converge or
+the change is small enough.
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+76/77
+
+---PAGE---
+Summary
+Provides degree of cluster membership
+Similar strengths and weakness as K-means
+More computational expensive
+Prof. Yuan Yixuan
+ENGG 5202 Pattern Recognition
+77/77
+
+---PAGE---

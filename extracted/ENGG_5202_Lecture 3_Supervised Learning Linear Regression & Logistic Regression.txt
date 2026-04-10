@@ -1,0 +1,1711 @@
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+ELEG 5760: Machine Learning for Multimedia Applications
+Supervised Learning: Linear Regression & Logistic Regression
+Prof. Yuan Yixuan
+Office: SHB 311
+e-mail: yxyuan@ee.cuhk.edu.hk
+web: https://blackboard.cuhk.edu.hk
+Department of Electronic Engineering
+The Chinese University of Hong Kong
+Jan. 2026
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+1/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Tentative Schedules
+Week
+Date
+Topics
+1
+Jan.6 & 7
+Background
+2
+Jan.13 & 14
+Trees, TA (Jan. 14)
+3
+Jan.20 & 21
+Supervised learning: Linear Regression & Logistic Regression
+4
+Jan.27 & 28
+Supervised learning: SVM (HW out)
+5
+Feb. 3 & 4
+Supervised Learning: Naive Bayes (HW due)
+6
+Feb. 10 & 11
+Midterm (Feb. 10) and more examples (Feb. 11)
+7
+Feb. 24 & 25
+Unsupervised Learning: Clustering & EM, Meanshift
+8
+Mar. 3 & 4
+Principal Component Analysis & Linear discriminant analysis
+9
+Mar. 10 & 11
+Non-linear Dimension Reduction
+10
+Mar. 17 & 18
+Hidden-Markov-Models
+11
+Mar. 24 & 25
+Ensemble
+12
+Mar. 31 & Apr. 1
+Project presentation
+13
+Apr. 7 & Apr. 8
+Neural Networks (report submission)
+14
+Apr. 14 & Apr. 15
+Final examination (Apr. 14)
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+2/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Outline
+1
+Supervised Learning
+2
+Linear Regression
+3
+Logistic Classification
+4
+kNN Classifier
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+3/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+1
+Supervised Learning
+2
+Linear Regression
+3
+Logistic Classification
+4
+kNN Classifier
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+4/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Example: blood fat content prediction
+Example: we have a dataset of age and blood fat content
+Age (years old)
+Blood fat content
+46
+354
+20
+190
+52
+405
+...
+...
+30
+263
+We can plot the data
+20
+25
+30
+35
+40
+45
+50
+55
+60
+150
+200
+250
+300
+350
+400
+450
+500
+Age
+Blood fat content
+Blodd fat content prediction
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+5/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Supervised learning
+Problem: how can we predict a person’s blood fat content given his/her
+age?
+This is a supervised learning task, where pairs of training inputs and
+outputs are given
+Supervised learning: given input-output pairs, learn a function to map
+inputs to desired outputs
+Function inputs: features x(i) (“age” ∈R in this example, x(i) ∈Rn for
+general problems)
+Function outputs: target outputs y(i) ∈R (“blood fat content” in this
+example)
+One training sample: (x(i), y(i))
+Training set of m samples: {(x(1), y(1)), (x(2), y(2)), · · · , (x(m), y(m))}
+Hypothesis h : Rn →R: the function to be learned to map a general input
+x to expected output y
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+6/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Training and testing
+The parametric form of h is fixed (for example, a linear function)
+Training: find the optimal parameters θ of function h based on the
+training set {(x(1), y(1)), (x(2), y(2)), · · · , (x(m), y(m))}, usually by
+minimizing some cost function (loss funciton, energy function, objective
+function, etc.)
+Testing: fix the found optimal parameters θ, given the input features of
+one unseen example x, predict the output value y
+Learning 
+algorithm  
+Training set 
+h 
+Training inputs 
+Training outputs 
+h 
+Testing input 
+Testing output 
+Training Stage
+Testing Stage
+If target variables y are continuous, the learning is a regression problem
+If target variables y can only take a small number of discrete values
+(classes), it is a classification problem
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+7/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Overview of supervised learning
+Supervised learning aims to learn a function that maps input feature
+vectors to expected output values
+A Learned 
+Function h 
+Input 
+(Feature Vector) 
+Expected Output 
+(Continous/Discrete)
+Process map for supervised learning
+Define the 
+problem 
+Define Inputs 
+& Outputs 
+Choose a 
+function 
+parametric form 
+• Choose function 
+parametric form 
+• Linear Regr. 
+• Logistic Regr. 
+Choose a 
+cost function 
+• MSE cost 
+• Cross-entropy 
+cost 
+Optimize the 
+cost function 
+w.r.t. params. 
+• Learn the params. 
+by optimizing cost 
+function 
+Fix params. 
+Test unseen 
+samples 
+• Apply the learned 
+function in actual 
+scenarios 
+Training set with 
+paired inputs & 
+outputs 
+Unseen 
+samples’ 
+feature vectors 
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+8/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+1
+Supervised Learning
+2
+Linear Regression
+3
+Logistic Classification
+4
+kNN Classifier
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+9/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+The blood fact content example
+We enrich the example
+Weight (kilograms)
+Age (years)
+Blood fat content
+84
+46
+354
+73
+20
+190
+65
+52
+405
+...
+...
+...
+70
+30
+263
+Input features of each sample would be x(i) = [x(i)
+1 , x(i)
+2 ]T ∈R2,
+two-dimensional vectors
+x(i)
+1
+is the weight of the ith person in the training set
+x(i)
+2
+is the age of the ith person
+Linear regression
+Approximate y as a linear function of feature vectors x = [x1, x2]T ∈R2
+y = h(x) = θ0 + θ1x1 + θ2x2
+For more general n-dimensional feature vectors x ∈Rn+1, we assume
+x0 = 1 is a constant for conciseness of the formula
+y = h(x) = θ0 + θ1x1 + · · · θnxn =
+n
+X
+i=0
+θixi = θT x
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+10/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Linear regression
+θ = [θ0, · · · , θn]T ∈Rn+1 are the parameters (or weights) for learning
+Given a training set, how do we pick, or learn, the parameters θ?
+Given the training set, make h(x) = θT x close to ideal/desired ground
+truth y in the training set as much as possible
+How to measure the closeness of h(x)’s prediction?
+Use a cost function or (loss function or just denoted as loss). Note that
+here we don’t normalize w.r.t. the number of samples m for simplicity.
+The actual loss generally have a normalization term 1/m
+J(θ) = 1
+2
+m
+X
+i=1
+(h(x(i)) −y(i))2
+This function is called Mean Squared Error (MSE) / L2 cost function
+Our goal is to learn θ to minimize the cost function
+min
+θ
+J(θ) = 1
+2
+m
+X
+i=1
+(h(x(i)) −y(i))2
+This specific minimization problem (when m > n) with MSE cost function
+is called ordinary least squares problem
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+11/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Optimization
+If a function J(θ) has global minimum or maximum, the minimal or
+maximal point ˆθ must be reached when
+∇θJ(ˆθ) = 0
+Then ˆθ must be a the global minimum or maximum
+For local minima and minima, we cannot simply find optimal ˆθ by setting
+the gradient to 0
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+12/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Re-formulate the cost function
+Given the cost function
+J(θ) = 1
+2
+m
+X
+i=1
+(h(x(i)) −y(i))2 = 1
+2
+m
+X
+i=1
+(θT x(i) −y(i))2
+Rewrite the training inputs {x(1), x(2), · · · , x(m)} and target outputs
+{y(1), y(2), · · · , y(m)} in matrix and vector forms
+Since h(x(i)) = θT x(i) = (x(i))T θ, we can verify that
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+13/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Re-formulate the cost function
+For a vector z, it can be easily verified that zT z = P
+i z2
+i
+Our cost function can be rewritten as
+The least squares optimization problem is usually written as
+1
+2 min
+θ
+∥Xθ −
+→y ∥2
+2
+Expand the cost function
+1
+2∥Xθ −
+→y ∥2
+2 = 1
+2(Xθ −
+→y )T (Xθ −
+→y )
+Set the gradient to 0
+1
+2 ∇θ
+
+θT XT Xθ −2
+→y
+T Xθ +
+→y
+T →y
+
+= 1
+2
+
+∇θθT XT Xθ −∇θ2
+→y
+T Xθ + ∇θ
+→y
+T →y
+
+= XT Xθ −XT →y = 0
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+14/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Solution for linear regression
+Solving the equation yields
+XT Xθ = XT →y
+θ = (XT X)−1XT →y
+NOTE: This problem can be optimized by setting the gradient to 0. This
+is because J(θ) = ∥Xθ −
+→y ∥2
+2 is a convex quadratic function and has a
+global minimum
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+15/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Gradient descent for optimization
+Use a search algorithm that starts with some “initial guess” for θ and that
+iteratively changes θ to make J(θ) smaller
+To recover local minimum, we could utilize the gradient descent algorithm
+with initial parameter θ(0) (superscript (0) here denotes the iteration
+number)
+Gradient descent algorithm
+For iteration k = 1, 2, 3, · · ·
+For parameter θj, where j = 1, 2, · · · , n
+θj := θj −α ∂
+∂θj J(θ),
+Terminate if k is large enough or ∥∇θJ(θ)∥is small enough
+α is called the learning rate (or step size), which is manually set, and
+−∇J(θi) is the negative gradient direction
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+16/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Gradient descent for linear regression
+When we only have one training sample (x(i), y(i)),
+For a single training sample (x(i), y(i)), we have
+θj := θj + α(y(i) −h(x(i)))x(i)
+j
+For the whole training set, we have the following batch gradient descent
+algorithm
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+17/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Learning rates for gradient descent
+Because the least squares problem has a global minimum, the gradient
+descent with a proper learning rate α could reach the same minimum
+(within a small range) as setting the gradient of cost function to 0
+A general strategy is to gradually decrease learning rate α
+Step strategy for decreasing learning rates
+Initialize learning rate α
+While iteratively performing gradient descent
+For every p iterations
+α := 1
+10 α
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+18/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Linear regression for 1D features
+Solving for our blood fat content prediction problem with only one input
+feature “age” yields θ0 = 102.5751 and θ1 = 5.32
+20
+25
+30
+35
+40
+45
+50
+55
+60
+150
+200
+250
+300
+350
+400
+450
+500
+Blood fat content prediction
+Age
+Blood fat content
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+19/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Gradient descent for linear regression
+One key disadvantage remains, at each parameter update iteration, we
+need to sum over all training samples
+This could be very time-consuming, when the number of samples is very
+large (for example, m > 1 million)
+Stochastic gradient descent: at each parameter update iteration, sample
+only 1 training sample to accelerate the parameter updating
+Stochastic gradient descent for linear regression
+For iteration k = 1, 2, 3, · · ·
+Randomly (or sequentially) sample one training sample from the training set
+(x(i), y(i))
+θj := θj + α(y(i) −h(x(i)))x(i)
+j
+(for every j)
+Terminate if k is large enough or ∥∇θJ(θ)∥is small enough
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+20/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Stochastic gradient descent for linear regression
+Often, stochastic gradient descent gets θ “close” to the minimum much
+faster than batch gradient descent
+However, it may never “converge” to the minimum, and the parameters θ
+will keep oscillating around the minimum of J(θ)
+In practice most of the values near the minimum will be reasonably good
+approximations to the true minimum
+Trade-off between gradient descent and stochastic gradient descent?
+Mini-batch gradient descent!
+Mini-batch stochastic gradient descent for linear regression
+For iteration k = 1, 2, 3, · · ·
+Randomly (or sequentially) sample a mini-batch of training samples P from
+the training set (x(i), y(i))
+θj := θj +
+X
+for i in P
+α(y(i) −h(x(i)))x(i)
+j
+(for every j)
+Terminate if k is large enough or ∥∇θJ(θ)∥is small enough
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+21/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Mini-batches and epochs
+The datasets are usually randomly shuffled and then divided into
+mini-batches with a batch size N (a hyperparameter)
+There are a total of m/N mini-batches in a dataset and mini-batch
+gradient descent needs m/N iterations to go over the entire dataset once
+Training the model and going over the entire dataset once (m/N
+iterations) is called 1 epoch
+Before beginning a new epoch, an optional operation is to re-shuffle the
+dataset again
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+22/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Guidelines to form mini-batches
+General guideline for forming mini-batches: maximize the variations of
+data (both instance-wise and class-wise) as much as possible
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+23/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Mini-batch stochastic gradient descent
+Mini-batch stochastic gradient descent is between gradient descent and
+stochastic gradient descent
+Much faster than gradient descent
+More stable than stochastic gradient descent
+NOTE: those gradient descent algorithms are also utilized to optimize
+other machine learning models (e.g., deep neural networks)
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+24/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Extend to higher-order polynomial regression
+What if we would like to use higher-order polynomial as the parametric
+form of the function h?
+Example: quadratic function for blood fat content prediction with
+two-dimensional feature vectors
+y = h(x) = θ0 + θ1x1 + θ2x2 + θ3x2
+1 + θ4x2
+2
+Convert two-dimensional feature vectors x ∈R2 to
+x(i) =
+h
+x(i)
+1 , x(i)
+2
+iT
+−→
+
+x(i)
+1 , x(i)
+2 ,
+
+x(i)
+1
+2
+,
+
+x(i)
+2
+2T
+θ = [θ0, θ1, θ2]T −→[θ0, θ1, θ2, θ3, θ4]T
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+25/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+General Feature Pre-processing
+In the previous example, the raw feature values are not pre-processed
+before feeding into the classifier
+Generally, raw features need to be pre-processed after feature encoding to
+ensure each feature dimension has similar magnitude and contribution to
+the final classification/regression
+If the feature dimensions of a dataset are NOT correlated or are not
+strongly correlated. For instance, “weight” and “age” are mostly
+uncorrelated.
+Calculate mean and standard deviation of each feature dimension
+Subtract mean from each feature dimension to make the feature dimensions
+have zero means
+Divide each dimension by standard deviation of each dimension to make
+each feature dimension has unit (1) standard deviation
+If the feature dimensions of a dataset are correlated. For instance, R, G, B
+values of pixel values of an input image.
+Calculate mean and standard deviation of each feature dimension
+Subtract mean from each feature dimension to make the feature dimensions
+have zero means
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+26/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Ridge regression
+Generally, for linear regression, the number of training samples m greatly
+exceeds the number of input features n, i.e., m ≫n
+Motivation
+Sometimes (very occasionally), the number of training samples m is smaller
+than the number of input features n, m < n
+Least squares (LS) regression estimator may not uniquely exist
+Because the LS estimates depend upon (XT X)−1, there would be
+problems in computing the inverse of XT X, if XT X would be singular or
+nearly singular
+In those cases, small changes to elements of X lead to large change in
+(XT X)−1
+The least square estimator may provide a good fit to the training data, but
+it will not fit sufficiently well to the test data (overfitting!)
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+27/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Ridge regression
+Ridge regression adds a regularization term on the cost function of linear
+regression
+min
+θ
+J(θ) = 1
+2
+m
+X
+i=1
+
+θT x(i) −y(i)2
++ λ
+2 ∥θ∥2
+2
+λ is the relative weight between the two terms
+By convention (very important):
+Each dimension of input feature vectors xj for every j is assumed to be
+standardized (zero mean)
+θ is also assumed to be centered
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+28/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Ridge regression
+The closed-form solution for ridge regression is given by
+ˆθridge
+λ
+=
+
+XT X + λI
+−1
+XT →y
+Gradient descent for one training sample
+θj := θj + α
+
+y(i) −h(x(i))
+
+x(i)
+j
+−λαθj
+At each iteration, also gradually decrease the parameters
+Intuitive explanation:
+Ridge regression prevents the model from overfitting. It does not only
+focuses on minimizing training errors but also encourages the model to
+converge to a simpler solution. Among all the solutions that have the same
+error, ridge regression favors the solution that has the parameters that are
+most close to zeros.
+The magnitude of the parameters are as small as possible. If there are small
+fluctuations of the feature values, the predicted values by the hypothesis are
+less unlikely to change
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+29/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+1
+Supervised Learning
+2
+Linear Regression
+3
+Logistic Classification
+4
+kNN Classifier
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+30/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Binary classification
+We first look at the binary classification problem with linear model
+Outputs y of the learned function h:
+0 – negative class
+1 – positive class
+Naturally, the possible range of values that h could output must be {0, 1}
+We could first relax the discrete constraints of the outputs to be in the
+continuous range [0, 1]
+We choose the following form for hypothesis h
+h(x) = g(θT x) =
+1
+1 + e−θT x
+where
+g(z) =
+1
+1 + e−z
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+31/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Logistic regression
+θT x is a linear function. Its range of possible values is in [−∞, ∞]
+g(z) is called logistic function or sigmoid function
+g(z) maps [−∞, ∞] →[0, 1]
+g(z) →1 when z →∞, and g(z) →0 when z →−∞
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+32/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Derivative of the sigmoid function
+Derivative of the sigmoid function g(z) is easy to compute
+NOTE: We could view the continuous value h(θT x) as confidence (or
+probability) that x belongs to the positive class
+Given a series of training samples (x(1), 0), (x(2), 1), · · · , (x(m), 0), how
+can we fit the parameters θ for the linear model θT x?
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+33/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Probabilistic modeling of binary classification
+Based on our probabilistic view on the continuous value h(θT x), we
+assume that
+P(y = 1|x; θ) = h(x) = g(θT x)
+P(y = 0|x; θ) = 1 −h(x) = 1 −g(θT x)
+Given the input features x, it has the probability P(y = 1|x; θ) that x
+belongs to positive class; it has the probability P(y = 0|x; θ) that x
+belongs to negative class
+Since y = 0 or y = 1, we could write the formula for a single training
+sample in a compact way
+p(y|x; θ) = (h(x))y(1 −h(x))1−y
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+34/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Probabilistic modeling of binary classification
+We are interested in maximizing the joint probability (likelihood) over the
+entire training set X = {x(1), · · · , x(m)} and
+→y = {y(1), · · · , y(m)}
+max
+θ
+L(θ) = p(
+→y |X; θ)
+=
+m
+Y
+i=1
+p(y(i)|x(i); θ) (assumption of i.i.d. samples)
+=
+m
+Y
+i=1
+(h(x(i)))y(i)(1 −h(x(i)))1−y(i)
+Convert the production to summation by taking log function over the
+likelihood L to obtain log likelihood ℓ(achieve the maximum value with L
+function at the same θ)
+ℓ(θ) = log L(θ)
+=
+m
+X
+i=1
+y(i) log h(x(i)) + (1 −y(i)) log(1 −h(x(i)))
+NOTE: log is a monotonically increasing function. θ and log L(θ) would
+all reach their maximum values at the same parameters θ
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+35/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Gradient ascent for maximizing log likelihood
+Similar to our optimization scheme for linear regression, we could use
+gradient ascent to maximize the log likelihood ℓ
+θ := θ + α∇θℓ(θ)
+Consider a single and general training sample (x, y) (without the
+superscript (i))
+∂
+∂θj ℓ(θ) =
+
+y
+1
+g (θT x) −(1 −y)
+1
+1 −g (θT x)
+ ∂
+∂θj g
+
+θT x
+
+=
+
+y
+1
+g (θT x) −(1 −y)
+1
+1 −g (θT x)
+
+g
+
+θT x
+ 
+1 −g
+
+θT x
+ ∂
+∂θj θT x
+(Using the fact that g′(z) = g(z)(1 −g(z)))
+=
+
+y
+
+1 −g
+
+θT x
+
+−(1 −y)g
+
+θT x
+
+xj
+= (y −hθ(x)) xj
+Mini-batch stochastic gradient ascent for logistic regression
+θj := θj + α
+X
+i∈B
+(y(i) −h(x(i)))x(i)
+j
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+36/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Comparison of linear regression and logistic regression
+The update rule looks exactly the same as that for linear regression.
+However, the hypothesis h for logistic regression is completely different.
+h(x) = g(θT x) is for logistic regression; h(x) = θT x is for linear regression
+They have different cost functions:
+Linear regression: Mean Squared Error (MSE) cost function
+MSE(θ) =
+1
+2m
+m
+X
+i=1
+∥h(x(i)) −y(i)∥2
+2
+Logistic regression: Binary Cross-entropy (BCE) cost function
+H(θ) = −ℓ(θ) = −1
+m
+" m
+X
+i=1
+y(i) log h(x(i)) + (1 −y(i)) log(1 −h(x(i)))
+#
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+37/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Comparison of linear regression and logistic regression
+Avoid using linear regression with CE loss for classification problems
+The labels are 0-1 binary numbers, even for correctly predicted samples,
+there still might be unwanted penalties
+−2
+−1.5
+−1
+−0.5
+0
+0.5
+1
+1.5
+2
+−0.4
+−0.2
+0
+0.2
+0.4
+0.6
+0.8
+1
+1.2
+1.4
+1.6
+−2
+−1.5
+−1
+−0.5
+0
+0.5
+1
+1.5
+2
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+Also avoid using MSE loss with logistic (sigmoid) function
+Gradient descent of MSE loss:
+∂
+∂θj
+MSE(θ) = (h(x) −y))xjg′(θT x)
+Gradient descent of cross-entropy loss:
+∂
+∂θj
+H(θ) = (h(x) −y))xj
+g′(θT x) = g(θT x)(1 −g(θT x)): this term becomes very small when
+g(θT x) is close to 0 or 1, which makes the learning difficult when outputs
+are closer to the targets
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+38/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Logistic regression with different parameters
+Logistic regression function with different parameters
+−2
+−1.5
+−1
+−0.5
+0
+0.5
+1
+1.5
+2
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+ 
+ 
+θ0 = 0, θ1 = 1
+θ0 = 0, θ1 = 2
+θ0 = 0, θ1 = 5
+θ0 = 0, θ1 = 10
+θ0 = 0, θ1 = 20
+Logistic regression with linearly non-separable cases
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+39/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Classifier function response vs. decision boundary of a classifier
+It is important not to confuse classifier (function) response with the
+decision boundary
+For logistic classification, the decision boundary separating the two classes
+corresponds to a pre-defined classifier function (threshold) value over the
+entire feature space
+Linear models: decision boundaries by the models are linear
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+40/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Other g choices: perceptron learning algorithm
+Linear regression fails to handle classification problem because its outputs
+are not bounded
+Logistic regression utilizes a “soft” bounding function (sigmoid function)
+to map the values into the range [0, 1]
+Perceptron learning: use the following g(z) to bound the outputs of θT x
+g(z) =
+(
+1
+if z ≥0
+0
+if z < 0
+The hypothesis would then be h(x) = g(θT x)
+The hypothesis h is not differentiable. Specific parameter updating
+scheme needs to be used
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+41/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Softmax classification for multi-class classification
+The outputs are expected to be of one of the k pre-defined classes
+For each class i, a conditional probability ϕi = p(y = i|x; Θ) of the input
+feature vector x belonging to class y = i is estimated, which satisfies
+k
+X
+j=1
+ϕj = 1
+For the ith class, a linear model is first utilized to calculate the linear
+mapping ΘT
+i x, where ΘT
+i ∈Rn+1 and can stored as rows in a matrix
+Θ ∈Rk×(n+1)
+The conditional probabilities of each class is then calculated as
+p(y = i|x; Θ) = ϕi =
+eΘT
+i x
+Pk
+j=1 eΘT
+j x or p(y = i|x; Θ) =
+k
+Y
+l=1
+
+
+eΘT
+l x
+Pk
+j=1 eΘT
+j x
+
+
+1(l=i)
+This function involving confidences of multiple classes is called softmax
+function. It can be easily check that Pk
+j=1 ϕj = 1
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+42/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Softmax classification for multi-class classification
+The hypothesis h for softmax classification outputs a k-dimensional vector
+hΘ(x) =
+
+
+ϕ1
+ϕ2
+...
+ϕk
+
+=
+
+
+exp(ΘT
+1 x)
+Pk
+j=1 exp(ΘT
+j x)
+exp(ΘT
+2 x)
+Pk
+j=1 exp(ΘT
+j x)
+...
+exp(ΘT
+k x)
+Pk
+j=1 exp(ΘT
+j x)
+
+
+The ideal outputs for different classes are one-hot vectors
+
+
+1
+0
+0
+...
+0
+
+
+,
+
+
+0
+1
+0
+...
+0
+
+
+,
+
+
+0
+0
+1
+...
+0
+
+
+, · · · ,
+
+
+0
+0
+0
+...
+1
+
+
+.
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+43/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Cost function of softmax classification
+We use (multi-class) cross-entropy cost function for softmax classification
+H(Θ) = −ℓ(Θ) = −
+m
+X
+i=1
+log p(y = y(i)|x(i); Θ)
+= −
+m
+X
+i=1
+log
+k
+Y
+l=1
+ 
+exp(ΘT
+l x(i))
+Pk
+j=1 exp(ΘT
+j x(i))
+!1{y(i)=l}
+= −
+m
+X
+i=1
+k
+X
+l=1
+1{y(i) = l} log
+ 
+exp(ΘT
+l x(i))
+Pk
+j=1 exp(ΘT
+j x(i))
+!
+Gradients for softmax classification, considering one training sample
+(x(i), y(i)), would be
+∇ΘjH(θ) = −∇Θj log
+ 
+exp(ΘT
+y(i)x(i))
+Pk
+l=1 exp(ΘT
+l x(i))
+!
+= −∇Θj
+
+ΘT
+y(i)x(i)
++ ∇Θj log
+ k
+X
+l=1
+exp(ΘT
+l x(i))
+!
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+44/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Gradient descent for softmax classification
+If j = y(i), the gradients with respect to Θy(i):
+∇Θj = −x(i) +
+exp(ΘT
+j x(i))
+Pk
+l=1 exp(ΘT
+l x(i))x(i) = −
+
+1 −
+exp(ΘT
+j x(i))
+Pk
+l=1 exp(ΘT
+l x(i))
+
+x(i)
+If j ̸= y(i), the gradients with respect to Θj:
+∇Θj =
+exp(ΘT
+j x(i))
+Pk
+l=1 exp(ΘT
+l x(i))x(i)
+The parameters could be updated via gradient descent
+Θj := Θj −α∇Θj
+NOTE: Even for a single sample of a class, parameters of all classes would
+be updated
+The weights of the ground-truth class Θy(i) would approach the input
+features x(i). If the confidence ΘT
+y(i)x(i) is high, the approaching would be
+small
+The weights of other classes Θj would be pushed away from the input
+features x(i). If the confidence ΘT
+j x(i) is high, i.e., the magnitude of
+pushing away would be high
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+45/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Relation to logistic classification
+In the special case k = 2, one can show that softmax classification reduces
+to logistic classification
+h(x) =
+1
+exp(ΘT
+1 x) + exp(ΘT
+2 x)
+ exp(ΘT
+1 x)
+exp(ΘT
+2 x)
+
+NOTE: This hypothesis is overparameterized. We can subtract Θ1 from
+each parameter (equivalent to multiplying the same value exp
+ −ΘT
+1
+
+to
+both classes)
+h(x) =
+1
+exp(0T x) + exp((Θ2 −Θ1)T x)
+
+exp(0T x)
+exp((Θ2 −Θ1)T x)
+
+=
+
+
+1
+1 + exp((Θ2 −Θ1)T x)
+exp((Θ2 −Θ1)T x)
+1 + exp((Θ2 −Θ1)T x)
+
+=
+
+
+1
+1 + exp((Θ2 −Θ1)T x)
+1 −
+1
+1 + exp((Θ2 −Θ1)T x)
+
+
+Substitute Θ2 −Θ1 with a single parameter vector −θ, gives us the same
+formula as logistic classification
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+46/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Softmax classification and logistic classification for multi-class classification
+To use a k-class softmax classifier or to use k separate binary classifiers
+with logistic classification?
+The answer depends on different problems
+When the classes are mutually exclusive, use k-class softmax classifier
+Example: classification of different animals: dog, cat, bird, tiger, etc.
+When the classes are not mutually exclusive, use k binary classifiers
+Example: attributes of persons: have hat, have beard, smiling, etc.
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+47/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+1
+Supervised Learning
+2
+Linear Regression
+3
+Logistic Classification
+4
+kNN Classifier
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+48/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+kNN Classifier
+Parametric models vs. non-parametric models
+In kNN classifier, nearest neighbors determines the decision boundary
+locally
+The kNN classifier is very inefficient in terms of both computational and
+memory efficiency
+Memory: it needs to store all training samples during testing
+Computation: it needs to compare with all training samples during testing
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+49/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Nearest Neighbor Classifiers
+Basic idea:
+If it walks like a duck, quacks like a duck, then it’s probably a duck
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+50/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Nearest-Neighbor Classifiers
+Requires three things
+The set of labeled records
+Distance Metric to compute
+distance between records
+The value of k, the number of
+nearest neighbors to retrieve
+To classify an unknown record:
+Compute distance to other
+training records
+Identify k nearest neighbors
+Use class labels of nearest
+neighbors to determine the class
+label of unknown record (e.g., by
+taking majority vote)
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+51/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Definition of Nearest Neighbor
+K-nearest neighbors of a record x are data points that have the k smallest
+distances to x
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+52/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+1 nearest-neighbor
+Voronoi Diagram:
+Blue dots: seeds. Around each
+seed is a cell. Inside the cell for
+a seed, any point in the Cell
+(e.g. the red) is closer to its
+seed than to other points.
+Voronoi Diagram GIF - Wikipedia
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+53/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Nearest Neighbor Classification
+Compute distance between two points:
+Euclidean distance
+d(p, q) =
+sX
+i
+(pi −qi)2
+Example: p = (2, 3), q = (2, 0), d =?
+Hamming distance
+Example: the Hamming distance between ”cat” and ”bat” is 1. Same
+length, Hamming distance = the positions of mismatches
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+54/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Nearest Neighbor Classification
+Determine the class from nearest neighbor list:
+Take the majority vote of class labels among the k-nearest neighbors
+Weigh the vote according to distance
+weight factor, w = 1/d2
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+55/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Nearest Neighbor Classification...
+Choosing the value of k:
+If k is too small, sensitive to noise points
+If k is too large, neighborhood may include points from other classes
+In-class exercise, problem 1:
+Describe a method to decide the value of k.
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+56/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Nearest Neighbor Classification...
+Scaling issues:
+Attributes may have to be scaled to prevent distance measures from being
+dominated by one of the attributes
+Example:
+height of a person may vary from 1.5m to 1.8m
+weight of a person may vary from 90lb to 300lb
+income of a person may vary from $10K to $1M
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+57/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Example: image classification
+Slides based on cs231n by Fei-Fei Li & Andrej Karpathy & Justin Johnson
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+58/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+How do we compare the images?
+Slides based on cs231n by Fei-Fei Li & Andrej Karpathy & Justin Johnson
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+59/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Nearest neighbor Classification...
+k-NN classifiers are lazy learners since they do not build models explicitly
+Classifying unknown records are relatively expensive
+Can produce arbitrarily shaped decision boundaries
+Easy to handle variable interactions since the decisions are based on local
+information
+Selection of right proximity measure is essential
+Superfluous or redundant attributes can create problems
+Missing attributes are hard to handle
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+60/61
+
+---PAGE---
+Supervised Learning
+Linear Regression
+Logistic Classification
+kNN Classifier
+Decision boundary for different k values
+Prof. Yuan Yixuan
+ELEG 5760: Machine Learning for Multimedia Applications
+61/61
+
+---PAGE---

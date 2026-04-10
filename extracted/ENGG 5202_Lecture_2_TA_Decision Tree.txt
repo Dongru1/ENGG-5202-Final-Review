@@ -1,0 +1,420 @@
+Decision Trees
+ENGG 5202: Pattern Recognition
+Supervised Learning: Decision Trees
+Prof. Yixuan Yuan
+Department of Electronic Engineering 
+The Chinese University of Hong Kong
+Jan. 2026
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Decision Trees
+Tree data structure
+A tree is a special type of graph. It is a data structure made of a collection
+of nodes and edges organized in a hierarchical fashion
+We only consider binary tree in the lectures
+Decision tree
+One can think of trying to solve a complex problem by running a series of
+simple binary tests
+For a given input object, a decision tree estimates an unknown property of
+the object by asking successive questions about its known properties
+Which question to ask next depends on the answer of the previous question
+and this relationship is represented graphically as a path through the tree
+which the object follows
+The decision is made based on the terminal node reached by the input
+sample
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Training and Testing the Decision Tree
+A d-dimensional feature vector of a general sample can be denoted as
+v = {x1, x2, · · · , xd}
+Training a decision tree involves sending the entire training set S0 into the
+tree and optimizing the parameters of the split nodes so as to optimize a
+chosen energy function
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Split Function (Weak Learner)
+A decision tree is a set of tests that are hierarchically organized
+Each split node is associated with a test modeled by a function, and each
+split node has different function
+We use the terms “split function”, “test function” and “weak learner”
+interchangeably to denote the function
+For node j, the split function parameterized by θj is formulated as
+h (v, θj) : Rd →{0, 1}
+where 0 and 1 can be interpreted as “false”/“true”,
+“negative”/“positive”, “left / right”
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Randomly Trained Decision Trees
+Tree testing
+The node tests have been selected during training (explained later) and
+remain fixed during testing
+Depending on the result of the binary tests, the data point v is sent to the
+left or right child at each split node until it reaches a leaf node
+Tree training
+The split functions associated at split nodes are determined by the training
+set
+The training phase takes care of selecting the type and parameters of the
+test function h(v, θj) associated with each split node (indexed by j) by
+optimizing a chosen objective function
+The optimization of the split functions proceeds in a greedy manner
+At each node j, depending on the subset of the incoming training set Sj we
+learn the function that “best” splits SL
+j and SR
+j
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Training Decision Trees
+Algorithms for constructing decision trees usually work top-down, by
+choosing a variable at each step that best splits the set of items
+Different algorithms use different metrics for measuring “best”
+It is formulated as the maximization of an objective function I at the jth
+split node
+θ∗= arg max
+θ∈T
+I (Sj, θ)
+Given the set Sj and the split parameters θ, the corresponding left and
+right sets are uniquely determined as
+SL
+j (Sj, θ∗) = {(v, y) ∈Sj|h(v, θ∗) = 0}
+SR
+j (Sj, θ∗) = {(v, y) ∈Sj|h(v, θ∗) = 1}
+Tree structure: The structure of the tree depends on how and when we
+decide to stop growing various branches of the tree. Diverse stopping
+criteria can be applied
+Stop the tree when a maximum number of levels D has been reached
+Impose a minimum value of the metric (information gain or gini gain) at the
+node
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Tree Growing with split functions
+At node j, given a general feature vector v, the filter ϕ(v) selects 1-2
+possible feature dimensions out of the entire vector v
+ψ defines the geometric primitive used to separate the data
+τ parameters capture thresholds for the inequalities used in the binary test
+Linear separation model:
+h(v, θ) = 1 [τ1 > ϕ(v) · ψ > τ2]
+Non-linear separation model:
+h(v, θ) = 1
+h
+τ1 > ϕ⊤(v)ψϕ(v) > τ2
+i
+Figure: ϕ(v) = [x1, x2, 1]T . (a) ψ = [1, 0, ψ3]T or ψ = [0, 1, ψ3]T . (b) ψ ∈R3
+denotes a generic line in homogeneous coordinates
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Objective Function I
+The basic building blocks of the training objective function are the
+concepts of entropy and information gain
+Information gain is commonly defined as
+I = H(S) −
+X
+i∈{L,R}
+Si
+|S| H
+
+Si
+Information gain for classification: For discrete probability distributions
+we use the Shannon entropy:
+H(S) = −
+X
+c∈C
+p(c) log(p(c))
+where S is the train set, C is the set of all classes, and p(c) indicates the
+empirical distribution extracted from the training samples in S
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Examples on Shannon Entropy Calculation
+Given three classes {1, 2, 3}
+p(c) = [1, 0, 0]T or p(c) = [0, 1, 0]T
+H(S) = −
+X
+c={1,2,3}
+p(c) log p(c) = −p(1) log p(1) −p(2) log p(2) −p(3) log p(3)
+= −1 · log 1 −0 · log 0 −0 · log 0 = 0
+p(c) = [0.7, 0.3, 0]T or p(c) = [0, 0.7, 0.3]T or p(c) = [0.3, 0, 0.7]T
+H(S) = −
+X
+c={1,2,3}
+p(c) log p(c) = −p(1) log p(1) −p(2) log p(2) −p(3) log p(3)
+= −0.3 · log 0.3 −0.7 · log 0.7 −0 log 0 = 0.6109
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Examples on Shannon Entropy Calculation
+Given three classes {1, 2, 3}
+p(c) =
+1
+2, 1
+2, 0
+T
+or p(c) =
+
+0, 1
+2, 1
+2
+T
+or p(c) =
+1
+2, 0, 1
+2
+T
+H(S) = −
+X
+c={1,2,3}
+p(c) log p(c) = −p(1) log p(1) −p(2) log p(2) −p(3) log p(3)
+= −0.5 · log 0.5 −0.5 · log 0.5 −0 · log 0 = 0.6931
+p(c) =
+1
+3, 1
+3, 1
+3
+T
+H(S) = −
+X
+c={1,2,3}
+p(c) log p(c) = −p(1) log p(1) −p(2) log p(2) −p(3) log p(3)
+= −3 · 1
+3 · log 1
+3 = 1.0986
+Observation: If the empirical class distributions are more equally
+distributed, the splitting is worse. The Shannon entropy is larger and the
+information gain is smaller.
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Objective Function II
+Another choice of training objective function for the splitting function is
+the Gini impurity
+G(SL
+j ) =
+X
+c∈C
+p(c) (1 −p(c)) = 1 −
+X
+c∈C
+p(c)2
+G(Sj) = |SL
+j |
+|Sj| G(SL
+j ) + |SR
+j |
+|Sj| G(SR
+j )
+Impurity gain
+I = G(Sj) −G(Sj+1)
+Higher impurity Gain = Better Split
+How to optimize the objective functions
+If the filter ϕ(v) only selects 1-dimensional feature, the “best” splitting
+function can be searched by selecting all samples’ feature values as the
+splitting threshold
+If the filter ϕ(v) select more than 1 feature, we randomly sample k splitting
+functions and pick the best one with objective function (metric) value
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Example of Gini impurity calculation
+Left branch has only blues, so its Gini impurity is
+G(SL
+j ) = 1 × (1 −1) + 0 × (1 −0) = 0
+Right branch has only greens, so its Gini impurity is
+G(SR
+j ) = 0 × (1 −0) + 1 × (1 −1) = 0
+G(Sj) = 5
+10G(SL
+j ) + 5
+10G(SR
+j ) = 0
+Before splitting, the Gini impurity is
+G(S) = 0.5 × (1 −0.5) + 0.5 × (1 −0.5) = 0.5
+Gini gain = 0.5 −0 = 0.5
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Example of Gini impurity calculation
+Left branch has only blues, so its Gini impurity is
+G(SL
+j ) = 1 × (1 −1) + 0 × (1 −0) = 0
+Right branch has greens and one blue, so its Gini impurity is
+G(SR
+j ) = 1
+6 × (1 −1
+6) + 5
+6 × (1 −5
+6) = 5
+18 = 0.278
+G(Sj) = 4
+10I(SL
+j ) + 6
+10I(SR
+j ) = 0.4 × 0 + 0.6 × 0.278 = 0.167
+Before splitting, the Gini impurity is
+G(S) = 0.5 × (1 −0.5) + 0.5 × (1 −0.5) = 0.5
+Gini gain = 0.5 −0.167 = 0.333. It’s better to perform the splitting in the
+previous way
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Leaf Prediction Models for Classification
+In the classification case, after training, each leaf node remains associated
+with a subset of (labeled) training data
+Since the split nodes act on features, the input test sample is likely to end
+up in a leaf associated with training points which are all similar to itself
+Thus, it is reasonable to assume that the associated label must also be
+similar to that of the training points in that leaf
+The leaf statistics can be captured using the conditional distributions
+p(c|v)
+or
+p(y|v)
+where c and y represent the categorical and continuous labels, respectively
+A Maximum A-Posteriori (MAP) estimate may be obtained as
+c∗= arg max
+c
+p(c|v)
+or
+y∗= arg max
+y
+p(y|v)
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Decision tree for regression
+A regression tree works similarly to decision trees but with different node
+splitting objective function
+At each node, the split function also splits the current set S into two
+portions, SL, SR, with a simple split function mentioned previously
+Training criterion: Information gain/Gini gain →standard deviation
+reduction
+R = σ(S) −
+X
+i∈{L,R}
+Si
+|S| σ
+
+Si
+Mean and standard deviation
+¯y(S) = 1
+|S|
+X
+(v(i),y(i))∈S
+y(i)
+σ(S) =
+sP
+(v(i),y(i))(y(i) −¯y)2
+|S|
+Leaf prediction model
+p(y|v) = N
+
+¯y(Sleaf), σ2(Sleaf)
+
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Toy example on decision tree for regression
+Green line in the following toy example
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Avoid Overfitting via Complexity Control
+If the tree is too large, it might overfit the training data
+If the tree is too small, we might miss patterns in the data (underfitting)
+We can limit the max depth of tree
+Can require all leaf nodes contain a minimum of points
+Can do backward pruning – CART (Breiman et al., 1984)
+Build a large tree first. Keep splitting nodes until every node either has
+Zero error OR
+Node has C or fewer examples (typically C = 5 or C = 1) OR
+All inputs in node are identical (and thus we cannot split more)
+Pruning the tree
+Consider an internal node n
+To prune the sub-tree rooted at n
+Eliminate all descendants of n
+n becomes a terminal node
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Empirical Risk and Tree Complexity
+Suppose we want to prune a large tree T0
+Let ˆR(T) be the empirical risk of T (e.g. square error on training)
+For any subtree T ⊂T0, ˆR(T) ≥ˆR(T0)
+Let |T| be the number of terminal nodes in T
+|T| is our measure of complexity for a tree
+Definitions
+The cost complexity criterion with parameter α is
+Cα(T) = ˆR(T) + α|T|
+We consider the trade off between empirical risk and complexity of tree
+Cost complexity pruning
+For each α, find the subtree T ⊂T0 minimizing Cα(T) (on training data)
+Use cross validation to find the right choice of α
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---
+Decision Trees
+Cost Complexity Greedy Pruning Algorithm
+Find a proper subtree T1 ⊂T0 that minimizes ˆR(T1) −ˆR(T0)
+Can get T1 by removing a single pair of leaf nodes, and their internal node
+parent becomes a leaf node. This T1 will have 1 fewer internal node than
+T0
+Then find proper subtree T2 ⊂T1 that minimizes ˆR(T2) −ˆR(T1)
+Repeat until we have removed all internal nodes are left with just a single
+node (a leaf node)
+If Nint is the number of internal nodes of T0, then we end up with a
+nested sequence of trees
+T =
+
+T0 ⊃T1 ⊃T2 ⊃· · · ⊃T|Nint|
+	
+Breiman et al. (1984) proved that this tree is all you need to search
+
+arg min
+T ⊂T0
+Cα(T) | α ⩾0
+
+⊂J
+Only need to evaluate Nint trees
+Prof. Yixuan Yuan
+ENGG 5202: Pattern Recognition
+
+---PAGE---

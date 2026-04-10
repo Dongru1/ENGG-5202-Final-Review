@@ -1,0 +1,720 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{booktabs}
+\usepackage{array}
+
+\hypersetup{colorlinks=true, linkcolor=blue}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{ENGG 5202: Pattern Recognition}
+\fancyhead[R]{Final Review Bullet Points}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\section}{\large\bfseries\color{blue!70!black}}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{black!80}}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\small\bfseries}{\thesubsubsection.}{0.4em}{}
+
+\setlist[itemize]{leftmargin=1.5em, itemsep=1pt, parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=1pt, parsep=0pt}
+
+\title{\textbf{ENGG 5202: Pattern Recognition}\\Final Exam Review -- Bullet Points}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%% ============================================================
+\section{Introduction \& Background (Lecture 1)}
+%% ============================================================
+
+\subsection{Core Concepts}
+\begin{itemize}
+  \item \textbf{Pattern Recognition}: learn a mapping function or probability distribution from training data.
+  \item \textbf{Function estimation}: given a fixed parametric form, estimate parameter vector $\theta$ from the training set.
+  \item \textbf{Supervised learning}: labelled data $(x^{(i)}, y^{(i)})$; \textbf{Unsupervised learning}: unlabelled data $\{x^{(i)}\}$.
+\end{itemize}
+
+\subsection{Model Capacity \& Generalisation}
+\begin{itemize}
+  \item \textbf{Underfitting}: model too simple $\Rightarrow$ high training error.
+  \item \textbf{Overfitting}: model too complex $\Rightarrow$ low training error but high test error.
+  \item Goal: find the optimal capacity that minimises generalisation error.
+  \item \textbf{Curse of dimensionality}: as the number of features grows, the required number of samples grows exponentially; most cells in high-dimensional space are empty.
+\end{itemize}
+
+\subsection{Evaluation Metrics}
+\begin{itemize}
+  \item Confusion matrix: TP, FP, TN, FN.
+  \item Precision $P = \dfrac{TP}{TP+FP}$, \quad Recall $R = \dfrac{TP}{TP+FN}$.
+  \item $F_1 = \dfrac{2PR}{P+R}$.
+  \item ROC curve (TPR vs.\ FPR); AUC $\in [0,1]$, larger is better.
+\end{itemize}
+
+\subsection{Linear Algebra Review}
+\begin{itemize}
+  \item Inner product: $\mathbf{x}^T\mathbf{y} = \sum_i x_i y_i$ (measures similarity).
+  \item Matrix--vector product: $\mathbf{y} = A\mathbf{x}$, where $y_i = \mathbf{a}_i^T\mathbf{x}$.
+  \item Eigenvalue decomposition: $A\mathbf{v} = \lambda\mathbf{v}$.
+\end{itemize}
+
+\subsection{Probability Review}
+\begin{itemize}
+  \item Bayes' theorem:
+    $P(A|B) = \dfrac{P(B|A)\,P(A)}{P(B)}$.
+  \item Multivariate Gaussian:
+    $p(\mathbf{x}) = \dfrac{1}{\sqrt{(2\pi)^d|\Sigma|}}\exp\!\bigl(-\tfrac{1}{2}(\mathbf{x}-\boldsymbol\mu)^T\Sigma^{-1}(\mathbf{x}-\boldsymbol\mu)\bigr)$.
+\end{itemize}
+
+\subsection{Parameter Estimation}
+\begin{itemize}
+  \item \textbf{MLE}: $\theta^* = \arg\max_\theta \prod_{i=1}^{m} p(x^{(i)}|\theta)$.
+  \item \textbf{MAP}: $\theta^* = \arg\max_\theta P(\theta|X) \propto P(X|\theta)\,P(\theta)$.
+  \item MAP = MLE + prior; with uniform prior, MAP $\equiv$ MLE.
+\end{itemize}
+
+%% ============================================================
+\section{Decision Trees (Lecture 2)}
+%% ============================================================
+
+\subsection{Hunt's Algorithm}
+\begin{enumerate}
+  \item If all samples in a node belong to the same class, mark as leaf.
+  \item Otherwise, choose the best attribute to split.
+  \item Recursively apply to each child subset.
+\end{enumerate}
+
+\subsection{Impurity Measures}
+
+\subsubsection{Gini Index (used by CART)}
+\[
+  \mathrm{GINI}(t) = 1 - \sum_{j} [p(j|t)]^2
+\]
+\begin{itemize}
+  \item $= 0$ when all samples belong to one class (pure).
+  \item Maximum $= 1 - 1/n_c$ when classes are uniformly distributed.
+\end{itemize}
+
+\subsubsection{Entropy (used by ID3, C4.5)}
+\[
+  \mathrm{Entropy}(t) = -\sum_{j} p(j|t)\log_2 p(j|t)
+\]
+
+\subsubsection{Information Gain}
+\[
+  \mathrm{Gain}_{\mathrm{split}} = \mathrm{Entropy}(\text{parent}) - \sum_{i=1}^{k}\frac{n_i}{n}\,\mathrm{Entropy}(i)
+\]
+\begin{itemize}
+  \item Favours attributes with many values $\Rightarrow$ bias.
+\end{itemize}
+
+\subsubsection{Gain Ratio (C4.5)}
+\[
+  \mathrm{GainRatio} = \frac{\mathrm{Gain}_{\mathrm{split}}}{\mathrm{SplitINFO}},\quad
+  \mathrm{SplitINFO} = -\sum_{i=1}^{k}\frac{n_i}{n}\log_2\frac{n_i}{n}
+\]
+\begin{itemize}
+  \item Penalises splits with many branches.
+\end{itemize}
+
+\subsection{Splitting Continuous Attributes}
+\begin{itemize}
+  \item Sort values; consider split points between consecutive distinct values.
+  \item Binary decision: $A < v$ or $A \ge v$; choose $v$ maximising the impurity reduction.
+\end{itemize}
+
+\subsection{Regression Tree}
+\begin{itemize}
+  \item Split criterion: reduction in standard deviation:
+    $R = \sigma(S) - \sum_{i\in\{L,R\}} \frac{|S_i|}{|S|}\,\sigma(S_i)$.
+  \item Leaf prediction: mean of samples in the leaf.
+\end{itemize}
+
+\subsection{Pruning}
+\begin{itemize}
+  \item \textbf{Cost-complexity pruning}: $C_\alpha(T) = \hat{R}(T) + \alpha\,|T|$, where $|T|$ is the number of terminal nodes.
+  \item Select optimal $\alpha$ via cross-validation.
+  \item Pre-pruning: stop early; Post-pruning: grow full tree then cut back.
+\end{itemize}
+
+%% ============================================================
+\section{Linear Regression \& Logistic Regression (Lecture 3)}
+%% ============================================================
+
+\subsection{Linear Regression}
+
+\subsubsection{Model}
+\[
+  h(\mathbf{x}) = \boldsymbol\theta^T\mathbf{x} = \theta_0 + \theta_1 x_1 + \cdots + \theta_n x_n
+\]
+
+\subsubsection{Cost Function (MSE)}
+\[
+  J(\boldsymbol\theta) = \frac{1}{2m}\sum_{i=1}^{m}\bigl(h(\mathbf{x}^{(i)}) - y^{(i)}\bigr)^2
+\]
+
+\subsubsection{Closed-form Solution}
+\[
+  \boldsymbol\theta^* = (X^TX)^{-1}X^T\vec{y}
+\]
+
+\subsubsection{Gradient Descent}
+\[
+  \theta_j := \theta_j - \alpha\,\frac{\partial J}{\partial\theta_j}
+  = \theta_j + \alpha\,(y^{(i)} - h(\mathbf{x}^{(i)}))\,x_j^{(i)}
+\]
+\begin{itemize}
+  \item \textbf{Batch GD}: use all samples per step.
+  \item \textbf{SGD}: use one sample per step.
+  \item \textbf{Mini-batch GD}: use a small batch per step.
+\end{itemize}
+
+\subsection{Ridge Regression (L2 Regularisation)}
+\[
+  J(\boldsymbol\theta) = \frac{1}{2m}\sum_{i=1}^{m}(h(\mathbf{x}^{(i)})-y^{(i)})^2 + \frac{\lambda}{2}\|\boldsymbol\theta\|_2^2
+\]
+\[
+  \boldsymbol\theta^* = (X^TX + \lambda I)^{-1}X^T\vec{y}
+\]
+\begin{itemize}
+  \item Prevents overfitting; shrinks parameters towards zero.
+\end{itemize}
+
+\subsection{Logistic Regression}
+
+\subsubsection{Sigmoid Function}
+\[
+  \sigma(z) = \frac{1}{1+e^{-z}},\quad \sigma'(z)=\sigma(z)(1-\sigma(z))
+\]
+
+\subsubsection{Model}
+\[
+  P(y=1|\mathbf{x};\boldsymbol\theta) = h(\mathbf{x}) = \sigma(\boldsymbol\theta^T\mathbf{x})
+\]
+\[
+  p(y|\mathbf{x};\boldsymbol\theta) = h(\mathbf{x})^y\,(1-h(\mathbf{x}))^{1-y}
+\]
+
+\subsubsection{Log-likelihood \& Cross-Entropy Loss}
+\[
+  \ell(\boldsymbol\theta) = \sum_{i=1}^{m}\bigl[y^{(i)}\log h(\mathbf{x}^{(i)}) + (1-y^{(i)})\log(1-h(\mathbf{x}^{(i)}))\bigr]
+\]
+\[
+  J(\boldsymbol\theta) = -\frac{1}{m}\,\ell(\boldsymbol\theta) \quad\text{(Binary Cross-Entropy)}
+\]
+
+\subsubsection{Gradient}
+\[
+  \frac{\partial\ell}{\partial\theta_j} = (y - h(\mathbf{x}))\,x_j
+\]
+Same form as linear regression gradient, but $h$ is now the sigmoid.
+
+\subsection{Multi-class: Softmax Regression}
+\[
+  p_k = \frac{e^{\boldsymbol\theta_k^T\mathbf{x}}}{\sum_{j=1}^{K}e^{\boldsymbol\theta_j^T\mathbf{x}}}
+\]
+\[
+  J(\Theta) = -\sum_{i=1}^{m}\log p_{y^{(i)}} \quad\text{(Multi-class Cross-Entropy)}
+\]
+
+%% ============================================================
+\section{Support Vector Machines (Lectures 4A \& 4B)}
+%% ============================================================
+
+\subsection{Margins}
+\begin{itemize}
+  \item \textbf{Functional margin}: $\hat\gamma^{(i)} = y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)$. Not scale-invariant.
+  \item \textbf{Geometric margin}: $\gamma^{(i)} = y^{(i)}\dfrac{\mathbf{w}^T\mathbf{x}^{(i)}+b}{\|\mathbf{w}\|_2}$. Actual distance to hyperplane; scale-invariant.
+\end{itemize}
+
+\subsection{Hard-Margin SVM (Linearly Separable)}
+\[
+  \min_{\mathbf{w},b}\;\frac{1}{2}\|\mathbf{w}\|_2^2
+  \quad\text{s.t.}\quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\ge 1,\;\forall i
+\]
+
+\subsection{Lagrangian Dual}
+\[
+  L(\mathbf{w},b,\boldsymbol\alpha) = \frac{1}{2}\|\mathbf{w}\|_2^2 - \sum_{i=1}^{m}\alpha_i\bigl[y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)-1\bigr]
+\]
+
+Dual problem:
+\[
+  \max_{\boldsymbol\alpha}\;\sum_{i=1}^{m}\alpha_i - \frac{1}{2}\sum_{i,j}y^{(i)}y^{(j)}\alpha_i\alpha_j\langle\mathbf{x}^{(i)},\mathbf{x}^{(j)}\rangle
+\]
+\[
+  \text{s.t.}\quad \alpha_i\ge 0,\quad \sum_{i}\alpha_i y^{(i)}=0
+\]
+
+\subsection{KKT Conditions \& Support Vectors}
+\begin{itemize}
+  \item Complementary slackness: $\alpha_i^*\bigl[y^{(i)}(\mathbf{w}^{*T}\mathbf{x}^{(i)}+b^*)-1\bigr]=0$.
+  \item \textbf{Support vectors}: samples with $\alpha_i>0$ (lie on the margin boundary).
+\end{itemize}
+
+\subsection{Kernel Methods (Non-linear SVM)}
+\begin{itemize}
+  \item Kernel function: $k(\mathbf{x},\mathbf{z})=\langle\phi(\mathbf{x}),\phi(\mathbf{z})\rangle$. Compute inner product in high-dim feature space without explicit mapping.
+  \item \textbf{Polynomial kernel}: $k(\mathbf{x},\mathbf{z})=(\mathbf{x}^T\mathbf{z}+c)^d$.
+  \item \textbf{RBF (Gaussian) kernel}: $k(\mathbf{x},\mathbf{z})=\exp\!\bigl(-\frac{\|\mathbf{x}-\mathbf{z}\|^2}{2\sigma^2}\bigr)$. Maps to infinite-dimensional space.
+  \item \textbf{Mercer's theorem}: $k$ is a valid kernel iff the kernel matrix $K$ is symmetric positive semi-definite for any finite dataset.
+\end{itemize}
+
+\subsection{Soft-Margin SVM (Non-separable)}
+\[
+  \min_{\mathbf{w},b,\boldsymbol\xi}\;\frac{1}{2}\|\mathbf{w}\|_2^2 + C\sum_{i=1}^{m}\xi_i
+  \quad\text{s.t.}\quad y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\ge 1-\xi_i,\;\xi_i\ge 0
+\]
+\begin{itemize}
+  \item Dual constraint: $0\le\alpha_i\le C$.
+  \item Large $C$: fewer misclassifications, tighter margin.
+  \item Small $C$: more misclassifications allowed, wider margin.
+\end{itemize}
+
+\subsection{Hinge Loss Interpretation}
+\[
+  \min_{\mathbf{w},b}\;\frac{1}{2}\|\mathbf{w}\|_2^2 + C\sum_{i=1}^{m}\max\!\bigl\{0,\;1-y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\bigr\}
+\]
+
+%% ============================================================
+\section{Na\"ive Bayes (Lecture 5)}
+%% ============================================================
+
+\subsection{Generative vs.\ Discriminative Models}
+\begin{itemize}
+  \item \textbf{Discriminative}: model $p(y|\mathbf{x})$ directly (e.g.\ logistic regression, SVM).
+  \item \textbf{Generative}: model $p(\mathbf{x}|y)$ and $p(y)$; use Bayes' theorem to get $p(y|\mathbf{x})$ (e.g.\ Na\"ive Bayes, GDA).
+\end{itemize}
+
+\subsection{Bayes Classification}
+\[
+  p(y|\mathbf{x}) = \frac{p(\mathbf{x}|y)\,p(y)}{p(\mathbf{x})}
+\]
+\[
+  y^* = \arg\max_y\; p(\mathbf{x}|y)\,p(y)
+\]
+
+\subsection{Na\"ive Bayes Assumption}
+Conditional independence of features given the class:
+\[
+  p(x_1,x_2,\ldots,x_d|y) = \prod_{j=1}^{d}p(x_j|y)
+\]
+\[
+  y = \arg\max_y\; p(y)\prod_{j=1}^{d}p(x_j|y)
+\]
+
+\subsection{Parameter Estimation}
+\begin{itemize}
+  \item Class prior: $p(y=k) = \dfrac{\#\{y^{(i)}=k\}}{m}$.
+  \item Conditional (binary feature): $p(x_j=1|y=k) = \dfrac{\#\{y^{(i)}=k \wedge x_j^{(i)}=1\}}{\#\{y^{(i)}=k\}}$.
+  \item \textbf{Laplace smoothing}: $p(x_j=1|y=k) = \dfrac{\#\{y^{(i)}=k \wedge x_j^{(i)}=1\}+1}{\#\{y^{(i)}=k\}+2}$. Avoids zero probabilities.
+\end{itemize}
+
+\subsection{Gaussian Discriminant Analysis (GDA)}
+\begin{itemize}
+  \item $y\sim\mathrm{Bernoulli}(\phi)$, \quad $\mathbf{x}|y=k \sim \mathcal{N}(\boldsymbol\mu_k,\Sigma)$.
+  \item MLE estimates:
+    \begin{align*}
+      \phi &= \frac{1}{m}\sum_{i}\mathbb{1}\{y^{(i)}=1\}, \\
+      \boldsymbol\mu_k &= \frac{\sum_{i:y^{(i)}=k}\mathbf{x}^{(i)}}{\sum_{i}\mathbb{1}\{y^{(i)}=k\}}, \\
+      \Sigma &= \frac{1}{m}\sum_{i}(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}})(\mathbf{x}^{(i)}-\boldsymbol\mu_{y^{(i)}})^T.
+    \end{align*}
+  \item Shared $\Sigma$ $\Rightarrow$ linear decision boundary; different $\Sigma_k$ $\Rightarrow$ quadratic boundary (QDA).
+\end{itemize}
+
+%% ============================================================
+\section{Clustering (Lectures 7A, 7B, 7C) {\small\color{red}[CALC]}}
+%% ============================================================
+
+\subsection{k-Means}
+
+\subsubsection{Objective}
+\[
+  J = \sum_{i=1}^{k}\sum_{\mathbf{x}\in C_i}\|\mathbf{x}-\boldsymbol\mu_i\|_2^2
+\]
+
+\subsubsection{Algorithm}
+\begin{enumerate}
+  \item Randomly initialise $k$ cluster centres $\boldsymbol\mu_1,\ldots,\boldsymbol\mu_k$.
+  \item \textbf{E-step}: assign each point to the nearest centre.
+  \item \textbf{M-step}: update centres: $\boldsymbol\mu_i = \frac{1}{|C_i|}\sum_{\mathbf{x}\in C_i}\mathbf{x}$.
+  \item Repeat until convergence.
+\end{enumerate}
+\begin{itemize}
+  \item $J$ is non-increasing at each iteration; convergence guaranteed in finite steps.
+  \item Sensitive to initialisation; commonly use $k$-means++ or multiple restarts.
+  \item \textbf{Calc tip}: given points and initial centres, compute distances, assign, recompute centres, repeat.
+\end{itemize}
+
+\subsection{k-Medoids \& PAM}
+\begin{itemize}
+  \item Centre must be an \emph{actual} data point $\Rightarrow$ more robust to outliers than $k$-means.
+  \item \textbf{PAM}: Build phase (select initial medoids) $+$ Swap phase (try replacing each medoid with a non-medoid; accept if cost decreases).
+  \item \textbf{CLARA}: sample $+$ PAM on sample; \textbf{CLARANS}: dynamic neighbourhood sampling.
+\end{itemize}
+
+\subsection{Hierarchical Clustering}
+\begin{itemize}
+  \item \textbf{Agglomerative} (bottom-up): start with $n$ singletons; merge the closest pair; repeat.
+  \item Linkage criteria:
+    \begin{itemize}
+      \item \textbf{Single (MIN)}: $d(C_i,C_j)=\min_{x\in C_i,y\in C_j}d(x,y)$ --- prone to chaining.
+      \item \textbf{Complete (MAX)}: $d(C_i,C_j)=\max_{x\in C_i,y\in C_j}d(x,y)$ --- tends to break large clusters.
+      \item \textbf{Average}: $d(C_i,C_j)=\frac{1}{|C_i||C_j|}\sum_{x,y}d(x,y)$ --- compromise.
+    \end{itemize}
+  \item Produces a dendrogram; cut at desired level to get $k$ clusters.
+\end{itemize}
+
+\subsection{DBSCAN (Density-Based)}
+\begin{itemize}
+  \item \textbf{$\varepsilon$-neighbourhood}: $N_\varepsilon(p) = \{q : d(p,q)\le\varepsilon\}$.
+  \item \textbf{Core point}: $|N_\varepsilon(p)|\ge\mathrm{MinPts}$.
+  \item \textbf{Border point}: not core but in the $\varepsilon$-neighbourhood of a core point.
+  \item \textbf{Noise point}: neither core nor border.
+  \item \textbf{Density reachability}: chain of core points $p_1\to p_2\to\cdots\to p_n=q$.
+  \item \emph{Advantages}: discovers arbitrary-shaped clusters; automatically detects outliers; no need to pre-specify $k$.
+  \item \emph{Disadvantages}: sensitive to $\varepsilon$ and MinPts; struggles with varying densities.
+  \item \textbf{Calc tip}: list $N_\varepsilon(p)$ for each point $\to$ classify core/border/noise $\to$ find density-connected components.
+\end{itemize}
+
+\subsection{Fuzzy C-Means}
+\[
+  \mathrm{SSE} = \sum_{j=1}^{k}\sum_{i=1}^{m}w_{ij}^p\,d(\mathbf{x}_i,\mathbf{c}_j)^2,\quad \sum_j w_{ij}=1
+\]
+\begin{itemize}
+  \item $w_{ij}\in[0,1]$: membership degree; $p>1$: fuzziness exponent.
+  \item Centre update: $\mathbf{c}_j = \dfrac{\sum_i w_{ij}^p\,\mathbf{x}_i}{\sum_i w_{ij}^p}$.
+  \item Weight update: $w_{ij} = \dfrac{(1/d(\mathbf{x}_i,\mathbf{c}_j)^2)^{1/(p-1)}}{\sum_k(1/d(\mathbf{x}_i,\mathbf{c}_k)^2)^{1/(p-1)}}$.
+  \item \textbf{Calc tip}: when $p=2$, exponent $=1$; if $d=0$ for one cluster, membership $=1$ for that cluster.
+\end{itemize}
+
+\subsection{Mean Shift}
+\begin{itemize}
+  \item Kernel density estimate: $\hat{P}(\mathbf{x}) = \frac{1}{m}\sum_{i=1}^{m}K(\mathbf{x}-\mathbf{x}^{(i)};h)$.
+  \item Mean shift vector:
+    $\mathbf{m}(\mathbf{x}) = \dfrac{\sum_i K(\mathbf{x}-\mathbf{x}^{(i)})\,\mathbf{x}^{(i)}}{\sum_i K(\mathbf{x}-\mathbf{x}^{(i)})} - \mathbf{x}$.
+  \item Algorithm: initialise window; shift towards mean; repeat until convergence.
+  \item \emph{Pros}: non-parametric; automatically determines number of clusters.
+  \item \emph{Cons}: high computational cost; sensitive to bandwidth $h$; poor in high dimensions.
+\end{itemize}
+
+%% ============================================================
+\section{Dimension Reduction: PCA \& LDA (Lecture 8) {\small\color{red}[CALC]}}
+%% ============================================================
+
+\subsection{Principal Component Analysis (PCA)}
+\begin{itemize}
+  \item \textbf{Goal}: find directions that maximise variance of projected data.
+  \item Problem: $\boldsymbol\alpha_1 = \arg\max_{\|\boldsymbol\alpha\|=1}\mathrm{var}(\boldsymbol\alpha^T X)$.
+  \item Variance: $\mathrm{var}(\boldsymbol\alpha^T X) = \boldsymbol\alpha^T C\,\boldsymbol\alpha$, where $C=\frac{1}{m}XX^T$ is the covariance matrix.
+  \item \textbf{Solution}: $\boldsymbol\alpha_1$ is the eigenvector of $C$ corresponding to the largest eigenvalue.
+  \item Dimensionality reduction: keep the top-$k$ eigenvectors.
+  \item \textbf{Unsupervised}; optimal in the reconstruction (MSE) sense.
+  \item \textbf{Steps}: (1) centre data ($\bar x$), (2) covariance $C=\frac{1}{n}\tilde X\tilde X^T$, (3) eigendecompose, (4) project onto top-$k$ eigenvectors.
+  \item Variance explained: $\frac{\sum_{i=1}^k\lambda_i}{\sum_{j=1}^d\lambda_j}$.
+\end{itemize}
+
+\subsection{Linear Discriminant Analysis (LDA)}
+\begin{itemize}
+  \item \textbf{Goal}: maximise between-class scatter while minimising within-class scatter (\textbf{supervised}).
+  \item Between-class scatter: $S_B = \sum_i N_i(\boldsymbol\mu_i-\boldsymbol\mu)(\boldsymbol\mu_i-\boldsymbol\mu)^T$.
+  \item Within-class scatter: $S_W = \sum_i\sum_{\mathbf{x}\in C_i}(\mathbf{x}-\boldsymbol\mu_i)(\mathbf{x}-\boldsymbol\mu_i)^T$.
+  \item \textbf{Fisher criterion}: $\max_{\mathbf{w}}\;\dfrac{\mathbf{w}^T S_B\,\mathbf{w}}{\mathbf{w}^T S_W\,\mathbf{w}}$.
+  \item Solution: generalised eigenvalue problem $S_W^{-1}S_B\,\mathbf{w}=\lambda\,\mathbf{w}$.
+  \item For $K$ classes, at most $K-1$ discriminant directions.
+  \item \textbf{Two-class shortcut}: $\mathbf{w}^*=S_W^{-1}(\boldsymbol\mu_1-\boldsymbol\mu_2)$ --- no eigendecomposition needed.
+\end{itemize}
+
+\subsection{PCA vs.\ LDA}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & \textbf{PCA} & \textbf{LDA} \\
+\midrule
+Objective & Maximise variance & Maximise class separability \\
+Supervision & Unsupervised & Supervised \\
+Optimality & Best for reconstruction & Best for classification \\
+Max components & $\min(m,d)$ & $K-1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%% ============================================================
+\section{Non-linear Dimension Reduction (Lecture 9) {\small\color{red}[CALC]}}
+%% ============================================================
+
+\subsection{Multidimensional Scaling (MDS)}
+\begin{itemize}
+  \item Preserve pairwise distances: $\arg\min_Y \sum_{i,j}(d_{ij}-d'_{ij})^2$.
+  \item Classical MDS uses eigendecomposition of the double-centred distance matrix.
+\end{itemize}
+
+\subsection{ISOMAP}
+\begin{enumerate}
+  \item Build a $k$-nearest-neighbour graph with Euclidean edge weights.
+  \item Compute geodesic distances via shortest paths (Dijkstra / Floyd--Warshall).
+  \item Apply classical MDS on the geodesic distance matrix.
+\end{enumerate}
+\begin{itemize}
+  \item Advantage: captures global non-linear structure via geodesic distances.
+  \item Limitation: sensitive to short-circuit edges (noise); requires connected graph.
+\end{itemize}
+
+\subsection{Locally Linear Embedding (LLE)}
+\begin{enumerate}
+  \item For each point, find $k$ nearest neighbours.
+  \item Compute reconstruction weights $W$ by minimising
+    $\sum_i\bigl\|\mathbf{x}_i - \sum_j W_{ij}\mathbf{x}_j\bigr\|^2$ subject to $\sum_j W_{ij}=1$.
+  \item Find low-dimensional embedding $Y$ minimising
+    $\sum_i\bigl\|\mathbf{y}_i - \sum_j W_{ij}\mathbf{y}_j\bigr\|^2$.
+\end{enumerate}
+\begin{itemize}
+  \item Preserves local linear structure; solved by sparse eigenvalue problem.
+\end{itemize}
+
+\subsection{Laplacian Eigenmaps}
+\begin{itemize}
+  \item Build similarity graph: $W_{ij}=\exp(-\|\mathbf{x}_i-\mathbf{x}_j\|^2/2\sigma^2)$ if neighbours, else $0$.
+  \item Graph Laplacian: $L=D-W$, where $D_{ii}=\sum_j W_{ij}$.
+  \item Solve: $L\mathbf{y}=\lambda D\mathbf{y}$; use eigenvectors for the smallest non-zero eigenvalues.
+  \item Preserves local neighbourhood structure.
+\end{itemize}
+
+\subsection{t-SNE}
+\begin{itemize}
+  \item High-dimensional similarity (Gaussian):
+    $p_{j|i} = \dfrac{\exp(-\|\mathbf{x}_i-\mathbf{x}_j\|^2/2\sigma_i^2)}{\sum_{k\ne i}\exp(-\|\mathbf{x}_i-\mathbf{x}_k\|^2/2\sigma_i^2)}$,
+    \quad $p_{ij}=\frac{p_{j|i}+p_{i|j}}{2n}$.
+  \item Low-dimensional similarity (Student-$t$ with 1 d.f.):
+    $q_{ij} = \dfrac{(1+\|\mathbf{y}_i-\mathbf{y}_j\|^2)^{-1}}{\sum_{k\ne l}(1+\|\mathbf{y}_k-\mathbf{y}_l\|^2)^{-1}}$.
+  \item Minimise KL divergence:
+    $\mathrm{KL}(P\|Q) = \sum_{i\ne j}p_{ij}\log\frac{p_{ij}}{q_{ij}}$.
+  \item Heavy-tailed $t$-distribution alleviates the crowding problem.
+  \item t-SNE is mainly for \textbf{visualisation} (2D/3D); non-parametric, no out-of-sample extension.
+\end{itemize}
+
+%% ============================================================
+\section{Hidden Markov Models (Lecture 10) {\small\color{red}[CALC]}}
+%% ============================================================
+
+\subsection{Markov Chains}
+\begin{itemize}
+  \item First-order Markov property: $P(S_t|S_{t-1},\ldots,S_1)=P(S_t|S_{t-1})$.
+  \item Transition matrix: $A=[a_{ij}]$, $a_{ij}=P(S_t=j|S_{t-1}=i)$, $\sum_j a_{ij}=1$.
+\end{itemize}
+
+\subsection{HMM Definition}
+\begin{itemize}
+  \item Parameters $\lambda=(\boldsymbol\pi, A, B)$:
+    \begin{itemize}
+      \item $\boldsymbol\pi$: initial state distribution, $\pi_i=P(q_1=i)$.
+      \item $A=\{a_{ij}\}$: state transition probabilities.
+      \item $B=\{b_j(k)\}$: emission probabilities, $b_j(k)=P(o_t=k|q_t=j)$.
+    \end{itemize}
+\end{itemize}
+
+\subsection{Three Fundamental Problems}
+
+\subsubsection{Problem 1: Evaluation --- Forward Algorithm}
+Given $\lambda$ and observation sequence $O=(o_1,\ldots,o_T)$, compute $P(O|\lambda)$.
+\begin{itemize}
+  \item Forward variable: $\alpha_t(j)=P(o_1,\ldots,o_t,\;q_t=j|\lambda)$.
+  \item Initialisation: $\alpha_1(j)=\pi_j\,b_j(o_1)$.
+  \item Recursion: $\alpha_{t+1}(j)=\Bigl[\sum_i\alpha_t(i)\,a_{ij}\Bigr]\,b_j(o_{t+1})$.
+  \item Termination: $P(O|\lambda)=\sum_j\alpha_T(j)$.
+  \item Complexity: $O(N^2 T)$ vs.\ brute-force $O(N^T)$.
+  \item \textbf{Calc tip}: build $\alpha$ table column by column; each cell $=$ (sum of prev\_col $\times$ transition) $\times$ emission.
+\end{itemize}
+
+\subsubsection{Problem 2: Decoding --- Viterbi Algorithm}
+Given $\lambda$ and $O$, find the most likely state sequence $Q^*$.
+\begin{itemize}
+  \item $\delta_t(j)=\max_{q_1,\ldots,q_{t-1}}P(q_1,\ldots,q_{t-1},q_t=j,o_1,\ldots,o_t|\lambda)$.
+  \item Initialisation: $\delta_1(j)=\pi_j\,b_j(o_1)$.
+  \item Recursion: $\delta_{t+1}(j)=\bigl[\max_i\delta_t(i)\,a_{ij}\bigr]\,b_j(o_{t+1})$; record $\psi_{t+1}(j)=\arg\max_i\delta_t(i)\,a_{ij}$.
+  \item Termination: $q_T^*=\arg\max_j\delta_T(j)$; backtrack using $\psi$.
+  \item \textbf{Key}: Viterbi uses $\max$ where Forward uses $\sum$; must record $\psi$ for backtracking.
+\end{itemize}
+
+\subsubsection{Problem 3: Learning --- Baum--Welch (EM)}
+Given $O$, estimate $\lambda$ that maximises $P(O|\lambda)$.
+\begin{itemize}
+  \item Backward variable: $\beta_t(i)=P(o_{t+1},\ldots,o_T|q_t=i,\lambda)$.
+    \begin{itemize}
+      \item $\beta_T(i)=1$; \quad $\beta_t(i)=\sum_j a_{ij}\,b_j(o_{t+1})\,\beta_{t+1}(j)$.
+    \end{itemize}
+  \item Posterior: $\gamma_t(i)=\dfrac{\alpha_t(i)\,\beta_t(i)}{P(O|\lambda)}$.
+  \item Transition posterior: $\xi_t(i,j)=\dfrac{\alpha_t(i)\,a_{ij}\,b_j(o_{t+1})\,\beta_{t+1}(j)}{P(O|\lambda)}$.
+  \item \textbf{Re-estimation}:
+    \begin{align*}
+      \hat\pi_i &= \gamma_1(i),\\
+      \hat a_{ij} &= \frac{\sum_{t=1}^{T-1}\xi_t(i,j)}{\sum_{t=1}^{T-1}\gamma_t(i)},\\
+      \hat b_j(k) &= \frac{\sum_{t:o_t=k}\gamma_t(j)}{\sum_{t=1}^{T}\gamma_t(j)}.
+    \end{align*}
+  \item Iterate E-step and M-step until convergence.
+\end{itemize}
+
+%% ============================================================
+\section{Ensemble Methods (Lecture 11) {\small\color{red}[CALC]}}
+%% ============================================================
+
+\subsection{Why Ensembles Work}
+\begin{itemize}
+  \item Three conditions for ensemble to outperform individuals:
+    \begin{enumerate}
+      \item Base classifiers are \textbf{independent}.
+      \item Each base classifier is \textbf{better than random guessing} (error $<0.5$ for binary).
+      \item Works best with \textbf{unstable} (high-variance) base learners.
+    \end{enumerate}
+\end{itemize}
+
+\subsection{Bagging (Bootstrap Aggregating)}
+\begin{enumerate}
+  \item Draw $M$ bootstrap samples $\tilde D_1,\ldots,\tilde D_M$ (with replacement, size $N$).
+  \item Train base model $h_m$ on each $\tilde D_m$.
+  \item Aggregate: classification by majority vote; regression by averaging.
+\end{enumerate}
+\begin{itemize}
+  \item Each bootstrap sample contains $\approx 63.2\%$ unique training points (since $(1-1/n)^n\approx e^{-1}\approx 0.368$).
+  \item Reduces \textbf{variance}, not bias.
+\end{itemize}
+
+\subsection{Random Forest}
+\begin{itemize}
+  \item Bagging $+$ random feature selection at each split: choose best among $\sqrt{d}$ random features.
+  \item Decorrelates the trees $\Rightarrow$ further variance reduction.
+  \item Robust; rarely overfits; easy to parallelise.
+\end{itemize}
+
+\subsection{Boosting --- AdaBoost}
+\begin{enumerate}
+  \item Initialise sample weights: $w_j^{(1)}=\frac{1}{n}$.
+  \item For round $t=1,\ldots,T$:
+    \begin{enumerate}
+      \item Train classifier $C_t$ with weights $\{w_j^{(t)}\}$.
+      \item Compute weighted error: $\varepsilon_t = \sum_{j:C_t(x_j)\ne y_j}w_j^{(t)}$.
+      \item Classifier weight: $\alpha_t = \frac{1}{2}\ln\frac{1-\varepsilon_t}{\varepsilon_t}$.
+      \item Update sample weights:
+        $w_j^{(t+1)} = \frac{w_j^{(t)}}{Z_t}\times
+        \begin{cases} e^{-\alpha_t} & C_t(x_j)=y_j \\ e^{\alpha_t} & C_t(x_j)\ne y_j \end{cases}$
+        \\where $Z_t$ is a normalisation constant.
+    \end{enumerate}
+  \item Final classifier: $C^*(x) = \arg\max_y \sum_{t=1}^{T}\alpha_t\,\mathbb{1}[C_t(x)=y]$.
+\end{enumerate}
+\begin{itemize}
+  \item Focuses on hard-to-classify samples.
+  \item Reduces \textbf{bias} (and also variance).
+  \item Sensitive to noisy data and outliers.
+  \item \textbf{Calc tip}: track $w_j$, $\varepsilon_t$, $\alpha_t$ round by round; normalise after each.
+\end{itemize}
+
+\subsection{Gradient Boosting}
+\begin{enumerate}
+  \item Initialise: $F(\mathbf{x})=\bar{y}$.
+  \item For round $t=1,\ldots,T$:
+    \begin{enumerate}
+      \item Compute pseudo-residuals: $r^{(i)} = -\frac{\partial L(y^{(i)},F(\mathbf{x}^{(i)}))}{\partial F(\mathbf{x}^{(i)})}$.
+      \item Fit regression tree $h_t$ to $\{(\mathbf{x}^{(i)},r^{(i)})\}$.
+      \item Update: $F(\mathbf{x}) := F(\mathbf{x}) + \eta\,h_t(\mathbf{x})$ ($\eta$: learning rate).
+    \end{enumerate}
+\end{enumerate}
+\begin{itemize}
+  \item For MSE loss: pseudo-residual $= y-F(\mathbf{x})$.
+  \item For classification: use cross-entropy loss with sigmoid/softmax.
+  \item \textbf{Binary}: pseudo-residual $r^{(i)}=y^{(i)}-p^{(i)}$; leaf $\gamma=\frac{\sum(y-p)}{\sum p(1-p)}$.
+  \item \textbf{Multi-class} ($K$ classes): $K$ trees per round; $p_c=\frac{e^{F_c}}{\sum_j e^{F_j}}$.
+\end{itemize}
+
+\subsection{Bagging vs.\ Boosting}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+  & \textbf{Bagging} & \textbf{Boosting} \\
+\midrule
+Training      & Parallel (independent) & Sequential (dependent) \\
+Reduces       & Variance & Bias (and variance) \\
+Sensitivity   & Robust to noise & Sensitive to noise/outliers \\
+Base learners & High-variance models   & Weak learners (e.g.\ stumps) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%% ============================================================
+\section{Neural Networks (Lecture 13) {\small\color{red}[CALC]}}
+%% ============================================================
+
+\subsection{Fully-Connected Layer}
+\begin{itemize}
+  \item Forward: $\mathbf{y}=W\mathbf{x}+\mathbf{b}$.
+  \item Backpropagation (chain rule):
+    $\frac{\partial J}{\partial\mathbf{x}}=W^T\frac{\partial J}{\partial\mathbf{y}}$,\quad
+    $\frac{\partial J}{\partial W}=\frac{\partial J}{\partial\mathbf{y}}\,\mathbf{x}^T$,\quad
+    $\frac{\partial J}{\partial\mathbf{b}}=\frac{\partial J}{\partial\mathbf{y}}$.
+\end{itemize}
+
+\subsection{Activation Functions}
+\begin{itemize}
+  \item \textbf{Sigmoid}: $\sigma(z)=\frac{1}{1+e^{-z}}$, range $[0,1]$. Problem: vanishing gradient.
+  \item \textbf{Tanh}: $\tanh(z)=\frac{e^z-e^{-z}}{e^z+e^{-z}}$, range $[-1,1]$. Still saturates.
+  \item \textbf{ReLU}: $\max(0,z)$. Fast convergence. Problem: dead neurons.
+  \item \textbf{Leaky ReLU}: $\max(\alpha z,z)$ for small $\alpha>0$. Fixes dead ReLU.
+  \item \textbf{Key}: without non-linearity, stacked FCs collapse to a single linear transform.
+\end{itemize}
+
+\subsection{Loss Functions}
+\begin{itemize}
+  \item Regression (MSE): $J=\frac{1}{2m}\sum_i(z^{(i)}-\hat z^{(i)})^2$.
+  \item Classification (Cross-Entropy): $J=-\frac{1}{m}\sum_i \hat y^{(i)}\log p^{(i)}$.
+\end{itemize}
+
+\subsection{Softmax Layer}
+\begin{itemize}
+  \item $p_k=\frac{e^{y_k}}{\sum_j e^{y_j}}$; cross-entropy loss $J=-\sum_k\hat y_k\log p_k$.
+  \item Combined gradient: $\frac{\partial J}{\partial y_k}=p_k-\hat y_k$ (very clean for backprop).
+\end{itemize}
+
+\subsection{Multi-Layer Perceptron (MLP)}
+\begin{itemize}
+  \item Architecture: alternating FC layers $+$ activations.
+  \item Deep networks represent complex functions with fewer parameters than shallow ones.
+  \item Hierarchical features: low level $\to$ generic; high level $\to$ task-specific.
+  \item \textbf{Calc tip}: forward pass layer by layer, then backprop using chain rule; compute $\frac{\partial J}{\partial W}=\frac{\partial J}{\partial y}x^T$.
+\end{itemize}
+
+\subsection{Batch Normalisation}
+\[
+  \hat x = \frac{x-\mu_B}{\sqrt{\sigma_B^2+\epsilon}},\quad y=\gamma\hat x+\beta
+\]
+\begin{itemize}
+  \item $\gamma,\beta$: learnable scale and shift parameters.
+  \item Benefits: faster convergence, allows higher learning rates, less sensitive to initialisation.
+  \item At test time: use running mean/variance.
+\end{itemize}
+
+\subsection{Dropout}
+\[
+  y = \begin{cases} z/(1-p) & \text{with probability } 1-p \\ 0 & \text{with probability } p \end{cases}
+\]
+\begin{itemize}
+  \item Regularisation technique: randomly zero out neurons during training.
+  \item At test time: scale activations (or use inverted dropout).
+\end{itemize}
+
+\subsection{Autoencoder}
+\begin{itemize}
+  \item Unsupervised: encoder maps $\mathbf{x}\to\mathbf{z}$ (low-dim); decoder reconstructs $\mathbf{z}\to\tilde{\mathbf{x}}$.
+  \item Loss: $J=\frac{1}{2N}\sum_i\|\mathbf{x}^{(i)}-\tilde{\mathbf{x}}^{(i)}\|_2^2$.
+  \item Learns compressed representations; can be used for pre-training or denoising.
+\end{itemize}
+
+\end{document}
