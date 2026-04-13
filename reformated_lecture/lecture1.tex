@@ -1,0 +1,434 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{longtable}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 1: Introduction}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+This lecture serves as the introduction to the course \textit{Pattern Recognition}.
+Unlike later lectures that focus on mathematical models and algorithms, Lecture 1 mainly explains:
+\begin{itemize}
+    \item course logistics,
+    \item teaching team,
+    \item classroom rules,
+    \item assessment methods,
+    \item tentative schedule,
+    \item expectations on academic honesty,
+    \item how students should prepare for the rest of the semester.
+\end{itemize}
+
+Therefore, Lecture 1 should be understood as the \textbf{map of the whole course}.
+It tells us what we will learn, how we will be assessed, and how to organize our study.
+
+\section{Course Information}
+
+\subsection{Course Title and Nature}
+
+The course is \textbf{ENGG 5202 Pattern Recognition}.
+This is a core machine learning / pattern recognition course that covers both:
+\begin{itemize}
+    \item classical supervised learning methods,
+    \item unsupervised learning and dimension reduction methods,
+    \item sequential models and ensemble methods,
+    \item neural networks toward the end of the course.
+\end{itemize}
+
+From the official tentative schedule, the course starts from background material, then moves to decision trees, linear/logistic models, SVM, Naive Bayes, clustering, PCA/LDA, non-linear dimension reduction, HMM, ensemble learning, project presentation, and neural networks. [[4]][doc_4][[2]][doc_2]
+
+\subsection{Teaching Team}
+
+Lecture 1 introduces the teaching team, including:
+\begin{itemize}
+    \item course instructor,
+    \item tutors / TAs,
+    \item office / contact information,
+    \item lecture venues and office hour arrangements.
+\end{itemize}
+
+For students, this information is important because it tells you:
+\begin{itemize}
+    \item whom to contact for administrative issues,
+    \item whom to ask for technical questions,
+    \item where and when support is available.
+\end{itemize}
+
+\section{Classroom Rules and Expectations}
+
+Lecture 1 also emphasizes classroom rules and student responsibility.
+
+Typical key points include:
+\begin{itemize}
+    \item attendance may not be compulsory,
+    \item but students remain responsible for all announcements and materials,
+    \item students should avoid talking during lectures,
+    \item classroom discipline should be maintained,
+    \item mobile phone / food / temporary leaving rules should be respected.
+\end{itemize}
+
+The underlying message is simple:
+\begin{quote}
+Even if attendance is flexible, learning responsibility is not optional.
+\end{quote}
+
+That means:
+\begin{itemize}
+    \item you need to follow Blackboard or course announcements carefully,
+    \item you should not rely only on classmates for updates,
+    \item you should prepare before falling behind.
+\end{itemize}
+
+\section{Tentative Course Schedule}
+
+\subsection{Why the Schedule Matters}
+
+The schedule shown in Lecture 1 is extremely important.
+It tells students the order of knowledge and also indicates the logic of the course design.
+
+The first half of the course focuses more on classical pattern recognition models,
+while the second half gradually expands to broader topics such as dimension reduction,
+HMM, ensemble methods, and neural networks. 
+
+\subsection{Main Weekly Topics}
+
+A simplified study roadmap is:
+
+\begin{longtable}{p{1.5cm} p{3cm} p{8.5cm}}
+\toprule
+\textbf{Week} & \textbf{Date} & \textbf{Topic} \\
+\midrule
+1 & Jan. 6 \& 7 & Background / Introduction \\
+2 & Jan. 13 \& 14 & Trees, TA session \\
+3 & Jan. 20 \& 21 & Supervised learning: Linear Regression \& Logistic Regression \\
+4 & Jan. 27 \& 28 & Supervised learning: SVM \\
+5 & Feb. 3 \& 4 & Supervised learning: Naive Bayes \\
+6 & Feb. 10 \& 11 & Midterm and examples \\
+7 & Feb. 24 \& 25 & Unsupervised learning: Clustering, EM, Meanshift \\
+8 & Mar. 3 \& 4 & PCA and LDA \\
+9 & Mar. 10 \& 11 & Non-linear dimension reduction \\
+10 & Mar. 17 \& 18 & Hidden Markov Models \\
+11 & Mar. 24 \& 25 & Ensemble \\
+12 & Mar. 31 \& Apr. 1 & Project presentation \\
+13 & Apr. 7 \& 8 & Neural Networks \\
+14 & Apr. 14 \& 15 & Final examination \\
+\bottomrule
+\end{longtable}
+
+This weekly order is repeatedly reflected in the lecture documents. [[4]][doc_4][[2]][doc_2][[5]][doc_5]
+
+\subsection{Interpretation of the Schedule}
+
+This schedule reveals a very standard machine learning progression:
+
+\begin{enumerate}
+    \item \textbf{Start with foundations}:
+    what pattern recognition is, how classification/regression problems are defined.
+    
+    \item \textbf{Learn classical supervised models}:
+    decision trees, linear regression, logistic regression, SVM, Naive Bayes.
+    
+    \item \textbf{Move to unsupervised learning and representation learning}:
+    clustering, PCA, LDA, non-linear dimension reduction.
+    
+    \item \textbf{Study structured and ensemble models}:
+    HMM and ensemble methods.
+    
+    \item \textbf{End with neural networks and project presentation}:
+    applying the full course knowledge in practice.
+\end{enumerate}
+
+So Lecture 1 is not “just administration”; it actually provides the conceptual roadmap of the whole semester.
+
+\section{Assessment Structure}
+
+Lecture 1 explains how the course grade is formed.
+
+According to the course introduction, the assessment includes:
+\begin{itemize}
+    \item Midterm: 20\%
+    \item Final exam: 50\%
+    \item Homework: 10\%
+    \item Project: 20\%
+\end{itemize}
+
+This grading structure immediately tells us an important strategy:
+\begin{quote}
+The course is exam-heavy, but project and homework still matter.
+\end{quote}
+
+\subsection{What This Means for Students}
+
+\begin{itemize}
+    \item Since the \textbf{final exam carries 50\%}, systematic review is essential.
+    \item Since the \textbf{midterm carries 20\%}, you should not postpone all revision to the end.
+    \item Since the \textbf{project is 20\%}, practical understanding and presentation ability are also important.
+    \item Homework, while only 10\%, is often the best way to internalize formulas and concepts.
+\end{itemize}
+
+\section{Midterm and Final Exam Format}
+
+Lecture 1 introduces general exam policies, and the later lecture notes provide more concrete information for the midterm.
+
+From the course notes:
+\begin{itemize}
+    \item Midterm: 1.5 hours,
+    \item Final exam: 2.0 hours,
+    \item closed-book,
+    \item closed-notes,
+    \item formulas will be provided,
+    \item regular calculator is allowed,
+    \item no coding part.
+\end{itemize}
+
+The midterm note further specifies that the midterm is on \textbf{Feb. 10, 16:30--18:00}, covers all lecture notes up to that point, includes multiple-choice and calculation questions, and allows one A4 double-sided cheat sheet. [[2]][doc_2]
+
+\subsection{Study Implication}
+
+This exam style suggests:
+\begin{itemize}
+    \item understanding is more important than memorizing long derivations,
+    \item but you must still remember the meaning of key formulas,
+    \item calculation-based questions are likely,
+    \item concise summary sheets are very useful.
+\end{itemize}
+
+So from Lecture 1 onward, students should build their own:
+\begin{itemize}
+    \item formula sheet,
+    \item topic summary,
+    \item list of common derivations and problem types.
+\end{itemize}
+
+\section{Homework Policy}
+
+Lecture 1 emphasizes that assignments are not just for grading, but for helping students understand course concepts and theories.
+
+Important practical points include:
+\begin{itemize}
+    \item late submission beyond the allowed grace period will not be graded,
+    \item students are responsible for ensuring successful upload,
+    \item submission errors are the student's own responsibility.
+\end{itemize}
+
+This means homework should be treated as both:
+\begin{itemize}
+    \item a learning tool,
+    \item a deadline management task.
+\end{itemize}
+
+\section{Project Component}
+
+The later course notes indicate that the project should be related to course content, such as supervised learning, unsupervised learning, or dimension reduction, and ideally also related to the student's own research direction. [[5]][doc_5]
+
+The project is not just a report-writing task.
+Its purpose is to help students learn how to use course models to solve practical problems. [[5]][doc_5]
+
+The project-related notes also mention:
+\begin{itemize}
+    \item report writing in IEEE format,
+    \item page limit requirement,
+    \item short group presentation,
+    \item Q\&A and peer grading during presentation.
+\end{itemize}
+These arrangements are further described in the project presentation notes. [[5]][doc_5][[1]][doc_1]
+
+\subsection{How to Think About the Project}
+
+A good project topic should satisfy at least one of the following:
+\begin{itemize}
+    \item directly apply a method taught in class,
+    \item compare multiple methods from the course,
+    \item connect the course with a real application domain,
+    \item relate machine learning models to your own research topic.
+\end{itemize}
+
+So from Lecture 1, you should already start thinking:
+\begin{quote}
+Which topic can I realistically explain, implement, compare, and present?
+\end{quote}
+
+\section{Academic Honesty}
+
+Lecture 1 strongly emphasizes cheating and plagiarism policies.
+
+Key message:
+\begin{itemize}
+    \item copying assignments is a very serious offense,
+    \item students should not let others copy their work,
+    \item penalties can be severe.
+\end{itemize}
+
+This part is not merely administrative.
+In pattern recognition / machine learning courses, collaboration boundaries can sometimes become blurry, especially for:
+\begin{itemize}
+    \item homework discussions,
+    \item project implementation,
+    \item report writing,
+    \item shared code.
+\end{itemize}
+
+So the safe principle is:
+\begin{quote}
+Discuss ideas if allowed, but write and submit your own final work independently unless group work is explicitly required.
+\end{quote}
+
+\section{How Lecture 1 Connects to Later Lectures}
+
+Lecture 1 is valuable because it explains the \textbf{big picture}.
+
+For example:
+\begin{itemize}
+    \item Week 2 introduces \textbf{Decision Trees}, one of the earliest and most interpretable classifiers. [[6]][doc_6]
+    \item Week 3 introduces \textbf{Linear Regression and Logistic Regression}, which establish the basic language of supervised learning. [[4]][doc_4]
+    \item Later topics such as \textbf{PCA, LDA, HMM, Ensemble, and Neural Networks} show how pattern recognition expands from simple models to more advanced representations and systems. [[4]][doc_4][[5]][doc_5]
+\end{itemize}
+
+In other words, Lecture 1 answers:
+\begin{quote}
+What am I going to learn, and in what order?
+\end{quote}
+
+That question is crucial because good revision depends on understanding how topics are connected.
+
+\section{Recommended Way to Study This Course}
+
+Based on the structure revealed in Lecture 1, a practical strategy is:
+
+\subsection{Stage 1: Follow the Weekly Logic}
+
+Do not study each lecture as an isolated PDF.
+Instead, follow the course chain:
+\[
+\text{Intro}
+\rightarrow
+\text{Trees}
+\rightarrow
+\text{Linear / Logistic}
+\rightarrow
+\text{SVM}
+\rightarrow
+\text{Naive Bayes}
+\rightarrow
+\text{Clustering / PCA / LDA}
+\rightarrow
+\text{HMM / Ensemble / NN}
+\]
+
+This sequence is exactly how the course is organized. [[4]][doc_4][[2]][doc_2]
+
+\subsection{Stage 2: Separate Topics Into Three Types}
+
+You can classify lectures into three categories:
+
+\begin{itemize}
+    \item \textbf{Model-building lectures}: Trees, Logistic Regression, SVM, Naive Bayes
+    \item \textbf{Representation-learning lectures}: PCA, LDA, non-linear dimension reduction
+    \item \textbf{System / extension lectures}: HMM, Ensemble, Neural Networks
+\end{itemize}
+
+This helps avoid confusion when revising.
+
+\subsection{Stage 3: Build an Exam Sheet Early}
+
+Since the exams are closed-book and formula-oriented, you should gradually build:
+\begin{itemize}
+    \item key formulas,
+    \item assumptions of each model,
+    \item loss/objective functions,
+    \item main derivations,
+    \item strengths / weaknesses of each method.
+\end{itemize}
+
+\subsection{Stage 4: Use Homework and Project as Revision Tools}
+
+Homework helps reinforce technical details.
+Project helps reinforce practical understanding.
+Together they reduce the burden before the final exam.
+
+\section{What to Extract from Lecture 1 for Exam Preparation}
+
+Although Lecture 1 contains fewer formulas, it still gives several exam-relevant meta-level insights:
+
+\begin{enumerate}
+    \item The course is broad, so topic organization matters.
+    \item The exam format rewards conceptual clarity plus formula familiarity.
+    \item The project is linked to course methods, so later lectures are not purely theoretical.
+    \item Important milestones are visible early: midterm, project, final exam. [[2]][doc_2][[5]][doc_5]
+\end{enumerate}
+
+Thus, the main value of Lecture 1 is strategic rather than computational.
+
+\section{Compact Summary}
+
+\subsection*{What Lecture 1 is about}
+\begin{itemize}
+    \item Course introduction
+    \item Teaching team and logistics
+    \item Rules and expectations
+    \item Assessment structure
+    \item Weekly topic roadmap
+    \item Academic honesty
+\end{itemize}
+
+\subsection*{What students should learn from it}
+\begin{itemize}
+    \item Understand the structure of the whole course
+    \item Know how the grade is formed
+    \item Know the exam style
+    \item Start planning revision early
+    \item Treat homework and project as part of learning
+\end{itemize}
+
+\subsection*{Most important practical dates}
+\begin{itemize}
+    \item Week 1: Introduction / Background
+    \item Feb. 10: Midterm
+    \item Mar. 31 \& Apr. 1: Project presentation
+    \item Apr. 14: Final examination
+\end{itemize}
+
+\section{Final Summary}
+
+Lecture 1 should not be ignored just because it contains little mathematics.
+It gives the \textbf{global structure} of ENGG 5202.
+
+Its real function is to answer four questions:
+\begin{enumerate}
+    \item What will this course teach?
+    \item How will students be evaluated?
+    \item What major milestones should students prepare for?
+    \item How should students organize their learning across the semester?
+\end{enumerate}
+
+So if Lecture 2 and Lecture 3 teach you \textit{models},
+Lecture 1 teaches you \textit{how to navigate the whole course}.
+That is why it is worth整理成一份独立的 printable note.
+
+\end{document}

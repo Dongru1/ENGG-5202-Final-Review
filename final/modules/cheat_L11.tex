@@ -1,0 +1,109 @@
+\section{Lecture 11: Ensemble}
+
+\subsection{Core Principle}
+Combine diverse base learners so complementary errors cancel. Works best when learners are unstable, somewhat accurate, and not too correlated.
+
+\subsection{Bagging}
+Bootstrap aggregating: sample with replacement, train $M$ models independently, aggregate by vote / average.
+\[
+h(x)=\frac{1}{M}\sum_{m=1}^M h_m(x)
+\]
+for regression.
+Bootstrap coverage per sample:
+\[
+1-\left(1-\frac{1}{N}\right)^N\approx 0.632.
+\]
+Main effect: variance reduction.
+
+\subsection{Bootstrap Solve Template}
+For one sample, compute "not selected" probability in one draw as $1-1/N$, raise it to $N$ draws, then subtract from 1 to get inclusion probability. This gives the standard $0.632$ result.
+
+\subsection{Random Forest}
+Bagging + random feature subsampling at each split. For $D$ features, often test about $\sqrt D$ features per split. Reduced tree correlation improves averaging.
+
+\subsection{Boosting}
+Sequentially add weak learners that focus on current mistakes. Later models depend on earlier rounds. Can reduce both bias and variance, but is more noise-sensitive than bagging.
+
+\subsection{AdaBoost}
+Initialize $w_j^{(1)}=1/N$.
+Weighted error at round $i$:
+\[
+\varepsilon_i=\sum_{j=1}^N w_j^{(i)}\mathbf{1}(C_i(x_j)\ne y_j).
+\]
+Classifier weight:
+\[
+\alpha_i=\frac{1}{2}\ln\frac{1-\varepsilon_i}{\varepsilon_i}.
+\]
+If $\varepsilon_i>0.5$, reset / retrain.
+Weight update:
+\[
+w_j^{(i+1)}=\frac{w_j^{(i)}}{Z_i}
+\begin{cases}
+e^{-\alpha_i}, & C_i(x_j)=y_j,\\
+e^{\alpha_i}, & C_i(x_j)\ne y_j.
+\end{cases}
+\]
+Final vote:
+\[
+H(x)=\mathrm{sign}\left(\sum_{i=1}^T \alpha_i h_i(x)\right).
+\]
+
+\subsection{AdaBoost Solve Template}
+Round by round:
+\begin{enumerate}[nosep,leftmargin=1.5em]
+\item Sum the weights of misclassified samples to get $\varepsilon_i$.
+\item Compute $\alpha_i=\tfrac12\ln\frac{1-\varepsilon_i}{\varepsilon_i}$.
+\item Multiply correct samples by $e^{-\alpha_i}$ and wrong samples by $e^{\alpha_i}$.
+\item Normalize all new weights by $Z_i$.
+\item Final prediction is the sign of the weighted vote.
+\end{enumerate}
+
+\subsection{Gradient Boosting}
+Additive model:
+\[
+F_T(x)=\sum_{t=1}^T \alpha_t h_t(x).
+\]
+Each stage fits a learner to negative gradients of the loss.
+
+\subsection{Regression Boosting}
+Squared loss init:
+\[
+F_0(x)=\frac{1}{m}\sum_{i=1}^m y^{(i)}.
+\]
+Residuals:
+\[
+r_i=y^{(i)}-F_{t-1}(x^{(i)}),
+\]
+which equal negative gradients for squared loss. Update:
+\[
+F_t(x)=F_{t-1}(x)+\alpha h_t(x).
+\]
+Absolute loss uses $\mathrm{sign}(y-F)$; Huber is robust to outliers.
+
+\subsection{Gradient Boosting Solve Template}
+For squared loss, compute residuals $r_i=y_i-F_{t-1}(x_i)$, fit $h_t$ to those residuals, then update $F_t=F_{t-1}+\alpha h_t$. For logistic loss, replace residuals by pseudo-residuals $y-p$.
+
+\subsection{Binary Gradient Boosting}
+Score $F(x)$ with probability $p=1/(1+e^{-F(x)})$.
+Cross-entropy gradient:
+\[
+\frac{\partial L}{\partial F}=p-y,
+\qquad
+\text{pseudo-residual}=y-p.
+\]
+Fit weak learner to pseudo-residuals.
+
+\subsection{Multi-Class Gradient Boosting}
+Use one score function $F_c(x)$ per class.
+\[
+p_c(x)=\frac{e^{F_c(x)}}{\sum_{r=1}^k e^{F_r(x)}},
+\qquad
+-g_c(x^{(i)})=y_c^{(i)}-p_c(x^{(i)}).
+\]
+Fit one learner per class per round.
+
+\subsection{Bagging vs Boosting}
+Bagging: parallel, bootstrap, mainly variance reduction, robust. Boosting: sequential, reweight / gradient fit, stronger but more sensitive to noise.
+
+\subsection{Exam Pitfalls}
+Bagging does not reduce bias much; boosting is not parallel; AdaBoost needs $\varepsilon_i<0.5$; residuals equal gradients only for squared loss; smaller learning rate usually needs more rounds but can improve generalization; random forest gain comes from both resampling and feature randomness.

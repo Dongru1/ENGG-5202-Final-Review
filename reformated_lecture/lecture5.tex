@@ -1,0 +1,1001 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{longtable}
+\usepackage{multirow}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 5: Naive Bayes}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+This lecture introduces \textbf{generative models}, with a particular focus on the \textbf{Naive Bayes classifier}.
+It also covers:
+\begin{itemize}
+    \item the distinction between discriminative and generative learning,
+    \item maximum a posteriori (MAP) classification,
+    \item parameter estimation for Naive Bayes,
+    \item Laplace smoothing,
+    \item Gaussian Discriminant Analysis (GDA),
+    \item evaluation metrics for classification, especially under class imbalance.
+\end{itemize}
+
+Naive Bayes is one of the most important classical classifiers because:
+\begin{itemize}
+    \item it is probabilistic,
+    \item it is simple to train,
+    \item it often performs surprisingly well,
+    \item it is especially useful in text classification and high-dimensional sparse data.
+\end{itemize}
+
+\section{Discriminative Models vs. Generative Models}
+
+\subsection{Discriminative Models}
+
+Suppose
+\[
+x \in \mathbb{R}^d
+\]
+is the feature vector and
+\[
+y \in \{0,1\}
+\quad\text{or more generally}\quad
+y \in \{1,2,\dots,C\}
+\]
+is the class label.
+
+A \textbf{discriminative model} directly models the conditional distribution
+\[
+p(y\mid x;\theta).
+\]
+
+Examples include:
+\begin{itemize}
+    \item logistic regression,
+    \item softmax regression,
+    \item support vector machines (not probabilistic in the same way, but still discriminative in spirit).
+\end{itemize}
+
+The main goal is to directly separate classes.
+
+\subsection{Generative Models}
+
+A \textbf{generative model} instead models:
+\[
+p(x\mid y)
+\quad\text{and}\quad
+p(y).
+\]
+
+Then it uses Bayes' theorem to recover
+\[
+p(y\mid x).
+\]
+
+So the modeling route is:
+\[
+p(x\mid y),\ p(y)
+\quad \Longrightarrow \quad
+p(y\mid x).
+\]
+
+The intuition is:
+\begin{itemize}
+    \item \(p(y)\): how likely each class is before seeing the feature,
+    \item \(p(x\mid y)\): how the feature is generated within each class.
+\end{itemize}
+
+\section{Bayes Theorem and Bayes Classifier}
+
+\subsection{Bayes Theorem}
+
+Bayes theorem states:
+\[
+P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}.
+\]
+
+In classification form:
+\[
+p(y\mid x)=\frac{p(x\mid y)p(y)}{p(x)}.
+\]
+
+Here:
+\begin{itemize}
+    \item \(p(y)\) is the \textbf{prior probability},
+    \item \(p(x\mid y)\) is the \textbf{class-conditional distribution},
+    \item \(p(x)\) is the evidence or normalization term.
+\end{itemize}
+
+\subsection{MAP Classification}
+
+When making predictions, we choose the class that maximizes the posterior:
+\[
+\hat{y}=\arg\max_y p(y\mid x).
+\]
+
+Using Bayes theorem:
+\[
+\hat{y}
+=
+\arg\max_y \frac{p(x\mid y)p(y)}{p(x)}.
+\]
+
+Since \(p(x)\) does not depend on \(y\), it can be ignored during argmax:
+\[
+\hat{y}
+=
+\arg\max_y p(x\mid y)p(y).
+\]
+
+This is called \textbf{maximum a posteriori} (MAP) classification.
+
+\subsection{Binary-Class Denominator}
+
+For binary classification with \(y\in\{0,1\}\),
+\[
+p(x)=p(x\mid y=1)p(y=1)+p(x\mid y=0)p(y=0).
+\]
+
+This is useful when we want actual posterior probabilities, but not necessary if we only want the predicted class.
+
+\section{A Simple Bayes Theorem Example}
+
+Suppose:
+\begin{itemize}
+    \item meningitis causes stiff neck \(50\%\) of the time,
+    \item prior probability of meningitis is \(1/50000\),
+    \item prior probability of stiff neck is \(1/20\).
+\end{itemize}
+
+Let:
+\[
+M=\text{event of meningitis},\qquad
+S=\text{event of stiff neck}.
+\]
+
+Then:
+\[
+P(M\mid S)=\frac{P(S\mid M)P(M)}{P(S)}
+= \frac{0.5\times \frac{1}{50000}}{\frac{1}{20}}
+=0.0002.
+\]
+
+This example illustrates a very important idea:
+
+\medskip
+Even if a symptom is strongly associated with a disease, the posterior probability of the disease may still be very small when the disease itself is very rare.
+
+\section{Using Bayes Theorem for Classification}
+
+Suppose an instance has attributes:
+\[
+(X_1,X_2,\dots,X_d),
+\]
+and we want to predict its class \(Y\).
+
+Ideally, we want to compute:
+\[
+P(Y\mid X_1,X_2,\dots,X_d).
+\]
+
+Using Bayes theorem:
+\[
+P(Y\mid X_1,\dots,X_d)
+=
+\frac{P(X_1,\dots,X_d\mid Y)P(Y)}{P(X_1,\dots,X_d)}.
+\]
+
+Hence MAP chooses:
+\[
+\hat{Y}
+=
+\arg\max_Y P(X_1,\dots,X_d\mid Y)P(Y).
+\]
+
+The difficulty is therefore:
+
+\medskip
+\textbf{How do we estimate \(P(X_1,\dots,X_d\mid Y)\)?}
+
+\section{Naive Bayes Assumption}
+
+\subsection{Conditional Independence Assumption}
+
+Naive Bayes makes the key assumption that all features are conditionally independent given the class:
+\[
+p(x_1,x_2,\dots,x_d\mid y)
+=
+\prod_{i=1}^d p(x_i\mid y).
+\]
+
+This is the ``naive'' assumption.
+
+It is often not exactly true in real data, but it makes the model tractable and effective.
+
+\subsection{Posterior Under Naive Bayes}
+
+Substituting this assumption into Bayes theorem:
+\[
+p(y\mid x_1,\dots,x_d)
+\propto
+p(y)\prod_{i=1}^d p(x_i\mid y).
+\]
+
+So the prediction rule becomes:
+\[
+\hat{y}
+=
+\arg\max_y
+p(y)\prod_{i=1}^d p(x_i\mid y).
+\]
+
+This is the standard Naive Bayes decision rule.
+
+\subsection{Why This Helps}
+
+Without independence, we would need to estimate the full joint distribution
+\[
+p(x_1,\dots,x_d\mid y),
+\]
+which becomes prohibitively complicated in high dimensions.
+
+With Naive Bayes, we only need to estimate \(d\) one-dimensional conditional distributions:
+\[
+p(x_1\mid y),\dots,p(x_d\mid y).
+\]
+
+That is the main reason Naive Bayes is computationally practical.
+
+\section{Learning Naive Bayes by Maximum Likelihood}
+
+\subsection{Training Set}
+
+Assume the training set is
+\[
+\{(x^{(1)},y^{(1)}), (x^{(2)},y^{(2)}), \dots, (x^{(m)},y^{(m)})\}.
+\]
+
+Under the Naive Bayes assumption:
+\[
+p(x^{(i)},y^{(i)})
+=
+p(y^{(i)})\prod_{j=1}^d p(x_j^{(i)}\mid y^{(i)}).
+\]
+
+\subsection{Likelihood and Log-Likelihood}
+
+Assuming samples are independent, the likelihood of the whole dataset is
+\[
+\prod_{i=1}^m p(x^{(i)},y^{(i)}).
+\]
+
+The log-likelihood is
+\[
+L(\theta)
+=
+\sum_{i=1}^m \log p(x^{(i)},y^{(i)})
+=
+\sum_{i=1}^m \log p(y^{(i)})
++
+\sum_{i=1}^m \sum_{j=1}^d \log p(x_j^{(i)}\mid y^{(i)}).
+\]
+
+This decomposition is very convenient:
+\begin{itemize}
+    \item priors \(p(y)\) can be estimated separately,
+    \item conditionals \(p(x_j\mid y)\) can also be estimated separately.
+\end{itemize}
+
+\section{Naive Bayes with Binary Features}
+
+\subsection{Bernoulli Feature Model}
+
+Suppose each feature \(x_j\in\{0,1\}\).
+
+Then:
+\begin{itemize}
+    \item \(p(y)\) can be modeled by a categorical distribution,
+    \item \(p(x_j\mid y)\) can be modeled by a Bernoulli distribution.
+\end{itemize}
+
+\subsection{MLE of Class Prior}
+
+For class \(k\),
+\[
+p(y=k)
+=
+\frac{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k)}{m}.
+\]
+
+This is simply the fraction of training samples in class \(k\).
+
+\subsection{MLE of Bernoulli Conditional Probabilities}
+
+For binary feature \(x_j\),
+\[
+p(x_j=1\mid y=k)
+=
+\frac{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k \ \text{and}\ x_j^{(i)}=1)}
+{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k)}.
+\]
+
+Then
+\[
+p(x_j=0\mid y=k)=1-p(x_j=1\mid y=k).
+\]
+
+So for a new feature vector \(x\), the class score is
+\[
+p(y=k)\prod_{j=1}^d p(x_j\mid y=k).
+\]
+
+\section{Spam Classification Example}
+
+\subsection{Feature Representation}
+
+A classical application of Naive Bayes is \textbf{spam classification}.
+
+We build a vocabulary of words.
+Then each email is represented by a binary vector:
+\[
+x\in\{0,1\}^d,
+\]
+where:
+\[
+x_j=
+\begin{cases}
+1, & \text{if the email contains the \(j\)-th vocabulary word},\\
+0, & \text{otherwise}.
+\end{cases}
+\]
+
+If the vocabulary contains \(50{,}000\) words, then:
+\[
+x\in\{0,1\}^{50000}.
+\]
+
+\subsection{Why Independence is Necessary}
+
+Without the Naive Bayes assumption, the number of possible binary vectors is
+\[
+2^{50000},
+\]
+which is astronomically large.
+Modeling the full distribution \(p(x\mid y)\) directly would be impossible.
+
+Naive Bayes avoids this by assuming each word occurrence is conditionally independent given the class label.
+
+\subsection{Posterior for Spam Classification}
+
+Let:
+\[
+y=1 \text{ for spam},\qquad y=0 \text{ for non-spam}.
+\]
+
+Then:
+\[
+p(y=1\mid x)
+=
+\frac{p(x\mid y=1)p(y=1)}
+{p(x\mid y=1)p(y=1)+p(x\mid y=0)p(y=0)}.
+\]
+
+Under Naive Bayes:
+\[
+p(x\mid y=k)=\prod_{i=1}^d p(x_i\mid y=k).
+\]
+
+\section{Zero Probability Problem and Laplace Smoothing}
+
+\subsection{The Problem}
+
+Suppose for some class \(k\), a feature value never appears in the training set.
+Then the estimated probability becomes zero.
+
+For example:
+\[
+p(x_j=1\mid y=k)=0.
+\]
+
+If this term appears in the product
+\[
+p(y)\prod_{i=1}^d p(x_i\mid y),
+\]
+then the entire product becomes zero.
+
+This is a serious issue in Naive Bayes.
+
+\subsection{Laplace Smoothing}
+
+To prevent zero probabilities, we use \textbf{Laplace smoothing}.
+
+For binary features:
+\[
+p(x_j=1\mid y=k)
+=
+\frac{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k \text{ and } x_j^{(i)}=1)+1}
+{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k)+2}.
+\]
+
+The idea is:
+\begin{itemize}
+    \item add \(1\) to the count of each possible outcome,
+    \item add the number of possible outcomes to the denominator.
+\end{itemize}
+
+Since a Bernoulli variable has two possible outcomes (\(0\) and \(1\)), the denominator adds \(2\).
+
+\subsection{General Smoothing Formulas}
+
+The lecture also mentions other smoothed estimators:
+
+\paragraph{Original estimate}
+\[
+P(A_i\mid C)=\frac{N_{ic}}{N_c}.
+\]
+
+\paragraph{Laplace estimate}
+\[
+P(A_i\mid C)=\frac{N_{ic}+1}{N_c+c}.
+\]
+
+\paragraph{m-estimate}
+\[
+P(A_i\mid C)=\frac{N_{ic}+mp}{N_c+m}.
+\]
+
+Here:
+\begin{itemize}
+    \item \(N_c\): number of training samples in class \(c\),
+    \item \(N_{ic}\): number of samples in class \(c\) with attribute value \(A_i\),
+    \item \(p\): prior estimate,
+    \item \(m\): smoothing strength.
+\end{itemize}
+
+\section{Continuous Features and Probability Density Estimation}
+
+\subsection{Why Bernoulli is Not Enough}
+
+In many datasets, features are not binary.
+For example:
+\begin{itemize}
+    \item petal length,
+    \item petal width,
+    \item sepal length,
+    \item sepal width.
+\end{itemize}
+
+These are continuous values.
+
+So for continuous features, we need another way to model
+\[
+p(x_i\mid y).
+\]
+
+\subsection{Two Common Strategies}
+
+\paragraph{1. Discretization}
+Partition continuous values into bins and convert them into ordinal or categorical values.
+
+\paragraph{2. Probability density estimation}
+Assume a parametric density such as a Gaussian distribution and estimate its parameters from data.
+
+The second approach leads naturally to Gaussian-based generative classifiers.
+
+\section{Gaussian Discriminant Analysis (GDA)}
+
+\subsection{Model Assumption}
+
+For binary classification, GDA assumes:
+\[
+y\sim \text{Bernoulli}(\phi),
+\]
+\[
+x\mid y=0 \sim \mathcal{N}(\mu_0,\Sigma),
+\]
+\[
+x\mid y=1 \sim \mathcal{N}(\mu_1,\Sigma).
+\]
+
+So:
+\begin{itemize}
+    \item the two classes have different means,
+    \item but they share the same covariance matrix \(\Sigma\).
+\end{itemize}
+
+\subsection{Class Prior}
+
+The class prior is:
+\[
+p(y)=\phi^y(1-\phi)^{1-y}.
+\]
+
+\subsection{Gaussian Class-Conditional Densities}
+
+For \(x\in\mathbb{R}^n\):
+\[
+p(x\mid y=0)
+=
+\frac{1}{(2\pi)^{n/2}|\Sigma|^{1/2}}
+\exp\left(
+-\frac{1}{2}(x-\mu_0)^T\Sigma^{-1}(x-\mu_0)
+\right),
+\]
+\[
+p(x\mid y=1)
+=
+\frac{1}{(2\pi)^{n/2}|\Sigma|^{1/2}}
+\exp\left(
+-\frac{1}{2}(x-\mu_1)^T\Sigma^{-1}(x-\mu_1)
+\right).
+\]
+
+\subsection{MLE of Parameters}
+
+The maximum likelihood estimates are:
+\[
+\phi
+=
+\frac{1}{m}\sum_{i=1}^m \mathbf{1}(y^{(i)}=1),
+\]
+\[
+\mu_0
+=
+\frac{\sum_{i=1}^m \mathbf{1}(y^{(i)}=0)x^{(i)}}
+{\sum_{i=1}^m \mathbf{1}(y^{(i)}=0)},
+\]
+\[
+\mu_1
+=
+\frac{\sum_{i=1}^m \mathbf{1}(y^{(i)}=1)x^{(i)}}
+{\sum_{i=1}^m \mathbf{1}(y^{(i)}=1)},
+\]
+\[
+\Sigma
+=
+\frac{1}{m}\sum_{i=1}^m
+\left(x^{(i)}-\mu_{y^{(i)}}\right)
+\left(x^{(i)}-\mu_{y^{(i)}}\right)^T.
+\]
+
+\subsection{Decision Boundary of GDA}
+
+Because both classes share the same covariance matrix \(\Sigma\), the decision boundary is \textbf{linear}.
+
+That is why GDA often has a linear decision boundary even though it is derived from probabilistic Gaussian modeling.
+
+\subsection{Relation to Naive Bayes}
+
+Naive Bayes and GDA are both generative methods, but they use different modeling assumptions:
+
+\begin{itemize}
+    \item Naive Bayes assumes conditional independence of features,
+    \item GDA models the entire feature vector jointly with a multivariate Gaussian.
+\end{itemize}
+
+If, in addition, the covariance matrix is diagonal, then the Gaussian model behaves much more like Gaussian Naive Bayes.
+
+\section{Summary of Naive Bayes}
+
+The lecture summarizes Naive Bayes with several key points:
+
+\begin{itemize}
+    \item Bayes rule lets us do inference using class priors and class-conditional probabilities.
+    \item Naive Bayes assumes all features are independent given the class label.
+    \item It can be trained efficiently from data.
+    \item It is robust to isolated noisy points.
+    \item It is robust to irrelevant attributes.
+\end{itemize}
+
+\medskip
+In practice, Naive Bayes often works well even when the independence assumption is not exactly true.
+
+\section{Classification Evaluation}
+
+\subsection{Why Evaluation Matters}
+
+A classifier is not only about training; we also need to measure its performance carefully.
+
+This is especially important for \textbf{imbalanced classification problems}, where one class is much rarer than the other.
+
+Examples:
+\begin{itemize}
+    \item credit card fraud detection,
+    \item intrusion detection,
+    \item defective product detection,
+    \item disease screening.
+\end{itemize}
+
+\subsection{Class Imbalance Problem}
+
+Suppose:
+\[
+\text{NO class: } 990,\qquad
+\text{YES class: } 10.
+\]
+
+If a model predicts every sample as NO, then:
+\[
+\text{accuracy}=\frac{990}{1000}=99\%.
+\]
+
+This sounds excellent, but in reality the model completely fails to detect the rare YES class.
+
+Therefore:
+\[
+\text{accuracy can be misleading for imbalanced data}.
+\]
+
+\section{Confusion Matrix}
+
+For binary classification, the confusion matrix contains:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c|cc}
+ & Predicted Positive & Predicted Negative \\
+\hline
+Actual Positive & TP & FN \\
+Actual Negative & FP & TN \\
+\end{tabular}
+\end{center}
+
+where:
+\begin{itemize}
+    \item TP = true positives,
+    \item FP = false positives,
+    \item TN = true negatives,
+    \item FN = false negatives.
+\end{itemize}
+
+\section{Basic Evaluation Metrics}
+
+\subsection{Accuracy}
+
+\[
+\text{Accuracy}
+=
+\frac{TP+TN}{TP+TN+FP+FN}.
+\]
+
+It measures overall correctness, but is often not sufficient under class imbalance.
+
+\subsection{Precision}
+
+\[
+\text{Precision}
+=
+\frac{TP}{TP+FP}.
+\]
+
+Interpretation:
+Among all samples predicted as positive, how many are truly positive?
+
+\subsection{Recall / True Positive Rate}
+
+\[
+\text{Recall}
+=
+\frac{TP}{TP+FN}.
+\]
+
+Interpretation:
+Among all truly positive samples, how many are correctly detected?
+
+This is also called:
+\[
+\text{TPR}=\text{True Positive Rate}.
+\]
+
+\subsection{False Positive Rate}
+
+\[
+\text{FPR}
+=
+\frac{FP}{FP+TN}.
+\]
+
+Interpretation:
+Among all truly negative samples, how many are incorrectly predicted as positive?
+
+\subsection{Specificity}
+
+\[
+\text{Specificity}
+=
+\frac{TN}{TN+FP}
+=
+1-\text{FPR}.
+\]
+
+\subsection{F1 Score}
+
+The F1 score balances precision and recall:
+\[
+F_1
+=
+\frac{2\cdot \text{Precision}\cdot \text{Recall}}
+{\text{Precision}+\text{Recall}}.
+\]
+
+This is often useful when positive-class detection matters.
+
+\section{ROC Curve}
+
+\subsection{Definition}
+
+ROC stands for \textbf{Receiver Operating Characteristic}.
+
+An ROC curve plots:
+\[
+\text{TPR} \quad \text{vs.} \quad \text{FPR}.
+\]
+
+It describes the trade-off between detecting positives and making false alarms.
+
+\subsection{Interpretation of Important Points}
+
+\begin{itemize}
+    \item \((0,0)\): predict everything as negative,
+    \item \((1,1)\): predict everything as positive,
+    \item \((1,0)\): ideal classifier,
+    \item diagonal line: random guessing,
+    \item below diagonal: worse than random, often meaning predictions are effectively reversed.
+\end{itemize}
+
+\subsection{Thresholding View}
+
+To draw an ROC curve, the classifier should output a continuous-valued score, such as:
+\begin{itemize}
+    \item posterior probability,
+    \item confidence score,
+    \item margin.
+\end{itemize}
+
+Changing the threshold changes the predicted labels, and therefore changes the point \((\text{TPR},\text{FPR})\).
+
+Connecting these points gives the ROC curve.
+
+\subsection{AUC}
+
+A common summary measure is the \textbf{Area Under the ROC Curve (AUC)}.
+
+\[
+\text{Ideal model: AUC}=1,
+\qquad
+\text{Random guessing: AUC}=0.5.
+\]
+
+Larger AUC usually indicates better ranking ability.
+
+\section{How to Construct an ROC Curve}
+
+Suppose each test instance has:
+\begin{itemize}
+    \item a classifier score,
+    \item a true class label.
+\end{itemize}
+
+Procedure:
+\begin{enumerate}
+    \item Sort instances in descending order by score.
+    \item Use each unique score as a threshold.
+    \item For each threshold, compute TP, FP, TN, FN.
+    \item Compute
+    \[
+    \text{TPR}=\frac{TP}{TP+FN},\qquad
+    \text{FPR}=\frac{FP}{FP+TN}.
+    \]
+    \item Plot TPR against FPR.
+\end{enumerate}
+
+This is the standard ROC construction process.
+
+\section{Exam-Style Questions Appearing at the End of the Lecture}
+
+At the end of the lecture notes, several review questions are included.
+Although this lecture is titled ``Naive Bayes'', the review section also revisits earlier supervised learning topics.
+
+\subsection{Question Type 1: Logistic Regression with MSE}
+
+One question asks to prove:
+\[
+\frac{\partial}{\partial \theta_j}\text{MSE}(\theta)
+=
+(h(x)-y)x_j g'(\theta^Tx),
+\]
+where:
+\begin{itemize}
+    \item \(h(x)=g(\theta^Tx)\),
+    \item \(g\) is the sigmoid function,
+    \item \(x_j\) is the \(j\)-th feature.
+\end{itemize}
+
+The derivation is a direct application of the chain rule:
+\[
+\text{MSE}(\theta)=\frac12(h(x)-y)^2.
+\]
+
+\subsection{Question Type 2 and 3: SVM Derivations}
+
+The review also includes:
+\begin{itemize}
+    \item how to recover \(b^*\) from support vectors,
+    \item how to derive the SVM dual optimization problem with slack variables.
+\end{itemize}
+
+These are review materials for previous lectures.
+
+\subsection{Question Type 4: Softmax Regression Update}
+
+Another question asks to compute:
+\begin{itemize}
+    \item softmax probabilities,
+    \item cross-entropy loss,
+    \item one-step gradient descent update,
+    \item updated loss value.
+\end{itemize}
+
+This is also useful as general exam revision.
+
+\medskip
+So in terms of revision strategy, this lecture note is not only about Naive Bayes itself, but also includes some \textbf{integrated supervised learning review problems}.
+
+\section{Comparison Table}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{3.3cm} m{4.5cm} m{6.0cm}}
+\toprule
+Method & What is modeled & Key assumption / property \\
+\midrule
+Logistic Regression & \(p(y\mid x)\) & Discriminative, directly learns decision boundary \\
+\addlinespace
+Naive Bayes & \(p(y)\), \(p(x_i\mid y)\) & Conditional independence of features given class \\
+\addlinespace
+Gaussian Discriminant Analysis & \(p(y)\), \(p(x\mid y)\) & Class-conditional Gaussian, shared covariance \\
+\addlinespace
+Bayes Classifier & \(p(y\mid x)\) via Bayes theorem & Choose class with largest posterior probability \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Common Exam Points}
+
+For this lecture, the most likely exam or quiz points include:
+\begin{itemize}
+    \item explaining the difference between discriminative and generative models,
+    \item writing Bayes theorem in classification form,
+    \item deriving the MAP decision rule,
+    \item writing the Naive Bayes posterior under conditional independence,
+    \item estimating \(p(y)\) and \(p(x_j\mid y)\) by MLE,
+    \item explaining why Laplace smoothing is needed,
+    \item modeling continuous features with Gaussian distributions,
+    \item writing the MLE formulas of GDA parameters,
+    \item explaining why accuracy is misleading for imbalanced data,
+    \item computing precision, recall, TPR, FPR, and interpreting ROC curves.
+\end{itemize}
+
+\section{A Compact Formula Sheet}
+
+\subsection*{Bayes theorem}
+\[
+p(y\mid x)=\frac{p(x\mid y)p(y)}{p(x)}.
+\]
+
+\subsection*{MAP rule}
+\[
+\hat{y}=\arg\max_y p(x\mid y)p(y).
+\]
+
+\subsection*{Naive Bayes assumption}
+\[
+p(x\mid y)=\prod_{i=1}^d p(x_i\mid y).
+\]
+
+\subsection*{Naive Bayes prediction}
+\[
+\hat{y}
+=
+\arg\max_y p(y)\prod_{i=1}^d p(x_i\mid y).
+\]
+
+\subsection*{Class prior MLE}
+\[
+p(y=k)=\frac{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k)}{m}.
+\]
+
+\subsection*{Binary feature conditional MLE}
+\[
+p(x_j=1\mid y=k)
+=
+\frac{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k,\ x_j^{(i)}=1)}
+{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k)}.
+\]
+
+\subsection*{Laplace smoothing}
+\[
+p(x_j=1\mid y=k)
+=
+\frac{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k,\ x_j^{(i)}=1)+1}
+{\sum_{i=1}^m \mathbf{1}(y^{(i)}=k)+2}.
+\]
+
+\subsection*{Accuracy}
+\[
+\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN}.
+\]
+
+\subsection*{Precision}
+\[
+\text{Precision}=\frac{TP}{TP+FP}.
+\]
+
+\subsection*{Recall / TPR}
+\[
+\text{Recall}=\text{TPR}=\frac{TP}{TP+FN}.
+\]
+
+\subsection*{FPR}
+\[
+\text{FPR}=\frac{FP}{FP+TN}.
+\]
+
+\subsection*{F1}
+\[
+F_1=\frac{2PR}{P+R}.
+\]
+
+\section{Final Summary}
+
+This lecture builds the foundation of \textbf{generative classification}.
+
+\begin{itemize}
+    \item Discriminative methods model \(p(y\mid x)\), while generative methods model \(p(x\mid y)\) and \(p(y)\).
+    \item Bayes theorem converts generative quantities into posterior class probabilities.
+    \item Naive Bayes assumes conditional independence of features given the label.
+    \item This assumption makes learning feasible even in very high dimensions.
+    \item Laplace smoothing prevents zero-probability failure.
+    \item Continuous features can be modeled with Gaussian densities, leading to GDA.
+    \item For imbalanced classification, accuracy alone is not reliable; ROC and other metrics are necessary.
+\end{itemize}
+
+Conceptually, the lecture connects:
+\[
+\text{Bayes theorem}
+\rightarrow
+\text{generative modeling}
+\rightarrow
+\text{Naive Bayes / GDA}
+\rightarrow
+\text{proper evaluation of classifiers}.
+\]
+
+\end{document}

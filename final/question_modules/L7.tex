@@ -1,0 +1,204 @@
+\section{Lecture 7: Clustering}
+\subsection{Basic Workflow Calculations}
+\question{Q1. Calculation: Given points $(1,2)$, $(3,4)$, $(5,6)$ in one cluster, compute the centroid.}
+\begin{itemize}
+\item \textbf{Answer:} $(3,4)$
+\item \textbf{Rationale:} The centroid is the coordinate-wise mean.
+\end{itemize}
+\question{Q2. Calculation: Compute the Euclidean distance between $(1,2)$ and $(4,6)$.}
+\begin{itemize}
+\item \textbf{Answer:} $5$
+\item \textbf{Rationale:} $\sqrt{(4-1)^2+(6-2)^2}=\sqrt{9+16}=5$.
+\end{itemize}
+\question{Q3. Multi-Select: In standard K-means, which statements about the assignment step are correct?}
+\begin{itemize}
+\item A. Each point is assigned to the nearest centroid under the chosen distance metric.
+\item B. Under Euclidean K-means, this is equivalent to minimizing that point's contribution to SSE.
+\item C. The point is assigned to the cluster with the most members.
+\item D. The assignment uses the current centroids before the centroid-update step.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A and B describe the standard K-means assignment rule, and D is correct because assignments are computed using the current centroids before they are recomputed. C is false because cluster size does not directly determine assignment.
+\end{itemize}
+\question{Q4. Calculation: Cluster $C_1$ contains $(0,0)$, $(1,1)$, $(2,2)$ with centroid $(1,1)$. Compute its SSE.}
+\begin{itemize}
+\item \textbf{Answer:} $4$
+\item \textbf{Rationale:} Squared distances are $2,0,2$, so total SSE is $4$.
+\end{itemize}
+\question{Q5. True or False: K-means is guaranteed to converge to the global minimum of the objective.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} It converges to a local optimum and depends on initialization.
+\end{itemize}
+\question{Q6. Calculation: For clusters $A=\{0,1\}$ and $B=\{8,10\}$ on the real line, compute single-link distance.}
+\begin{itemize}
+\item \textbf{Answer:} $7$
+\item \textbf{Rationale:} The closest pair is $1$ and $8$.
+\end{itemize}
+\question{Q7. Calculation: For the same clusters in Q6, compute complete-link distance.}
+\begin{itemize}
+\item \textbf{Answer:} $10$
+\item \textbf{Rationale:} The farthest pair is $0$ and $10$.
+\end{itemize}
+\question{Q8. Calculation: For clusters $A=\{0,2\}$ and $B=\{5\}$ on the real line, compute average linkage distance.}
+\begin{itemize}
+\item \textbf{Answer:} $4$
+\item \textbf{Rationale:} Average distance is $\frac{|0-5|+|2-5|}{2}=\frac{5+3}{2}=4$.
+\end{itemize}
+\question{Q9. True or False: A medoid must be one of the original data points.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} That is the defining property of K-medoids.
+\end{itemize}
+\question{Q10. Calculation: In DBSCAN with $\varepsilon=1.5$ and $\mathrm{MinPts}=4$, a point has neighborhood size 4 including itself. Is it a core point?}
+\begin{itemize}
+\item \textbf{Answer:} Yes.
+\item \textbf{Rationale:} Core-point criterion is met when neighborhood size is at least MinPts.
+\end{itemize}
+\subsection{Advanced Derivation / Procedure}
+\question{Q11. Derivation: Show why the centroid update in K-means is the arithmetic mean of the assigned points.}
+\begin{itemize}
+\item \textbf{Answer:} Set the derivative of $\sum_{x\in C_i}\|x-\mu_i\|_2^2$ with respect to $\mu_i$ to zero, giving $\mu_i=\frac{1}{|C_i|}\sum_{x\in C_i}x$.
+\item \textbf{Rationale:} The cluster SSE is convex in the centroid.
+\end{itemize}
+\question{Q12. Calculation: Two centroids are $\mu_1=(0,0)$ and $\mu_2=(4,0)$. For point $x=(1,0)$, what is its K-means assignment?}
+\begin{itemize}
+\item \textbf{Answer:} Cluster 1.
+\item \textbf{Rationale:} Distances are 1 and 3.
+\end{itemize}
+\question{Q13. Multi-Select: Which hierarchical linkage methods were emphasized in this lecture?}
+\begin{itemize}
+\item A. Single linkage
+\item B. Complete linkage
+\item C. Group average
+\item D. Ward's method
+\item \textbf{Answer:} A, B, C, D
+\item \textbf{Rationale:} All four are relevant for lecture-level comparison.
+\end{itemize}
+\question{Q14. True or False: Single linkage is prone to the chaining effect.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} One short bridge may merge otherwise separated clusters.
+\end{itemize}
+\question{Q15. True or False: Complete linkage tends to produce more compact clusters than single linkage.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} It is controlled by the farthest cross-cluster pair.
+\end{itemize}
+\question{Q16. Calculation: A point has fuzzy memberships $(0.2,0.3,0.5)$ to three clusters. Verify whether the partition constraint is satisfied.}
+\begin{itemize}
+\item \textbf{Answer:} Yes.
+\item \textbf{Rationale:} Memberships sum to 1.
+\end{itemize}
+\question{Q17. Calculation: In fuzzy C-means, if $d_{i1}=1$ and $d_{i2}=2$ with $p=2$, compute $w_{i1}$ for two clusters.}
+\begin{itemize}
+\item \textbf{Answer:} $0.8$
+\item \textbf{Rationale:} For two clusters and $p=2$, $w_{i1}=\frac{d_{i2}^2}{d_{i1}^2+d_{i2}^2}=\frac{4}{1+4}=0.8$.
+\end{itemize}
+\question{Q18. Calculation: In fuzzy C-means, if weights to cluster 1 are $0.5$ and $0.5$ for points $0$ and $4$ with $p=2$, compute the updated center $c_1$.}
+\begin{itemize}
+\item \textbf{Answer:} $2$
+\item \textbf{Rationale:} $c_1=\frac{0.5^2\cdot0+0.5^2\cdot4}{0.5^2+0.5^2}=2$.
+\end{itemize}
+\question{Q19. True or False: When $p\to1^+$ in fuzzy C-means, the clustering approaches hard assignment.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The fuzzifier controls how soft the memberships are.
+\end{itemize}
+\question{Q20. Calculation: Mean Shift starts at $x=3$ on 1D data $\{1,3,4,5,8\}$ with flat kernel bandwidth $h=2$. What is the first updated position?}
+\begin{itemize}
+\item \textbf{Answer:} $3.25$
+\item \textbf{Rationale:} The window $[1,5]$ includes $1,3,4,5$; their mean is $3.25$.
+\end{itemize}
+\subsection{Tricky Edge Cases}
+\question{Q21. True or False: DBSCAN requires the number of clusters to be specified in advance.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} That is a K-means requirement, not a DBSCAN requirement.
+\end{itemize}
+\question{Q22. Multi-Select: Which statements about a border point in DBSCAN are correct?}
+\begin{itemize}
+\item A. It can belong to a cluster while failing the core-point test itself.
+\item B. It does not normally expand the cluster the way a core point does.
+\item C. It lies within the $\varepsilon$-neighborhood of at least one core point.
+\item D. It must be labeled as noise.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are the defining properties of a border point: it is attached to a cluster through a core point but does not itself seed further expansion. D is false because noise points are neither core nor border.
+\end{itemize}
+\question{Q23. True or False: DBSCAN can struggle when different clusters have very different densities.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} A single global $\varepsilon$ and MinPts may not fit all density levels.
+\end{itemize}
+\question{Q24. Multi-Select: Which methods do not require presetting $K$ directly?}
+\begin{itemize}
+\item A. K-means
+\item B. Hierarchical clustering
+\item C. DBSCAN
+\item D. Mean Shift
+\item \textbf{Answer:} B, C, D
+\item \textbf{Rationale:} K-means requires $K$; the others can infer cluster structure differently.
+\end{itemize}
+\question{Q25. True or False: K-medoids is typically more robust to outliers than K-means.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The medoid is an actual sample and is less influenced by extreme values.
+\end{itemize}
+\question{Q26. Multi-Select: Which statements about the Mean Shift bandwidth $h$ are correct?}
+\begin{itemize}
+\item A. It directly controls the smoothing scale of the density estimate.
+\item B. A larger $h$ can merge nearby modes into fewer discovered clusters.
+\item C. A smaller $h$ can reveal more local modes or fragments.
+\item D. It is the same thing as the learning rate in gradient descent.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because bandwidth determines how local or global the density estimate is. D is false because Mean Shift bandwidth is a kernel-window parameter, not a gradient-descent step size.
+\end{itemize}
+\question{Q27. True or False: In Mean Shift, a larger bandwidth can merge nearby modes into one.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Stronger smoothing reduces small local peaks.
+\end{itemize}
+\question{Q28. Calculation: In K-means, if a cluster becomes empty after reassignment, is the standard centroid update directly defined?}
+\begin{itemize}
+\item \textbf{Answer:} No.
+\item \textbf{Rationale:} The mean of an empty set is undefined, so a repair strategy is needed.
+\end{itemize}
+\question{Q29. True or False: In fuzzy C-means, each cluster's center update uses weights raised to the fuzzifier power $p$.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The update is based on $w_{ij}^p$, not just $w_{ij}$.
+\end{itemize}
+\question{Q30. Multi-Select: Which statements best distinguish Mean Shift from K-means?}
+\begin{itemize}
+\item A. Mean Shift is a density-mode-seeking method rather than a fixed-$K$ centroid partitioning method.
+\item B. Mean Shift does not require presetting $K$ in the same way K-means does.
+\item C. Mean Shift updates points toward local weighted means rather than alternating only between hard assignment and centroid recomputation.
+\item D. Mean Shift requires labeled training data.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C capture the core distinctions between the two methods. D is false because Mean Shift is an unsupervised clustering method.
+\end{itemize}
+\subsection{Midterm-Style Calculation Drills}
+\question{Q31. Calculation: Run one full K-means iteration on points $(0,0),(0,2),(4,0),(4,2)$ with initial centroids $\mu_1=(0,0)$ and $\mu_2=(4,2)$. What are the updated centroids?}
+\begin{itemize}
+\item \textbf{Answer:} $\mu_1'=(0,1)$ and $\mu_2'=(4,1)$.
+\item \textbf{Rationale:} The first two points stay in cluster 1 and the last two stay in cluster 2, so each new centroid is the coordinate-wise mean of its cluster.
+\end{itemize}
+\question{Q32. Calculation: In the lecture DBSCAN example with $\varepsilon=1$ and $\mathrm{MinPts}=3$, point $x_4$ has neighborhood $\{x_4,x_8\}$ and point $x_8$ is a core point. Is $x_4$ a core point, border point, or noise?}
+\begin{itemize}
+\item \textbf{Answer:} Border point.
+\item \textbf{Rationale:} $x_4$ is not core because its neighborhood size is 2, but it lies in the neighborhood of core point $x_8$.
+\end{itemize}
+\question{Q33. Calculation: In that same DBSCAN example, what are the two clusters and the noise point?}
+\begin{itemize}
+\item \textbf{Answer:} $C_1=\{x_1,x_2,x_3,x_7\}$, $C_2=\{x_5,x_4,x_8,x_6\}$, and noise is $\{x_9\}$.
+\item \textbf{Rationale:} Density-connected core points form the two clusters, while $x_9$ is isolated.
+\end{itemize}
+\question{Q34. Calculation: In fuzzy C-means with two clusters and $p=2$, suppose a point has distances $d_1=1$ and $d_2=3$ to the two centers. Compute its memberships.}
+\begin{itemize}
+\item \textbf{Answer:} $w_1=0.9$ and $w_2=0.1$.
+\item \textbf{Rationale:} $w_1=\frac{d_2^2}{d_1^2+d_2^2}=\frac{9}{1+9}=0.9$, and $w_2=1-w_1$.
+\end{itemize}
+\question{Q35. Calculation: Mean Shift on 1D data $\{1,3,4,5,8\}$ uses a flat kernel with bandwidth $h=2$. Starting from $x^{(0)}=3$, what are the first two updates?}
+\begin{itemize}
+\item \textbf{Answer:} $x^{(1)}=3.25$ and $x^{(2)}=4$.
+\item \textbf{Rationale:} First window $[1,5]$ contains $\{1,3,4,5\}$ with mean $3.25$; second window $[1.25,5.25]$ contains $\{3,4,5\}$ with mean $4$.
+\end{itemize}

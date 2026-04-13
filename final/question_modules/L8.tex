@@ -1,0 +1,211 @@
+\section{Lecture 8: PCA and LDA}
+\subsection{Foundational Must-Know}
+\question{Q1. Multi-Select: Which statements about the goal of PCA are correct?}
+\begin{itemize}
+\item A. PCA seeks directions that preserve as much variance as possible.
+\item B. PCA is often used for compression and low-reconstruction-error representation.
+\item C. PCA directly optimizes class separation using labels.
+\item D. PCA finds orthogonal principal directions in the covariance structure.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A, B, and D are correct because PCA is an unsupervised variance-preserving projection method. C is false because class labels are not used in standard PCA.
+\end{itemize}
+\question{Q2. True or False: PCA uses class labels.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} PCA is an unsupervised method.
+\end{itemize}
+\question{Q3. True or False: The eigenvectors of the covariance matrix are orthogonal.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The covariance matrix is symmetric.
+\end{itemize}
+\question{Q4. Multi-Select: Which preprocessing statements are correct for covariance-based PCA?}
+\begin{itemize}
+\item A. Mean-centering is required before forming the standard covariance matrix.
+\item B. Using raw uncentered data can distort the principal directions.
+\item C. If feature scales differ greatly, additional scaling may also be important in practice.
+\item D. PCA covariance should be computed from class means only.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A and B are core PCA requirements, and C is often important when scale differences are large. D is false because PCA uses the sample cloud, not just the class means.
+\end{itemize}
+\question{Q5. Calculation: If eigenvalues are $5$, $2$, and $1$, how much variance is explained by the first principal component?}
+\begin{itemize}
+\item \textbf{Answer:} $5/8=62.5\%$
+\item \textbf{Rationale:} Explained variance is the eigenvalue divided by the total eigenvalue sum.
+\end{itemize}
+\question{Q6. True or False: LDA is supervised.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} LDA uses class labels through scatter matrices.
+\end{itemize}
+\question{Q7. Multi-Select: Which statements about the LDA objective are correct?}
+\begin{itemize}
+\item A. It maximizes the ratio of between-class scatter to within-class scatter.
+\item B. It seeks directions that improve class discrimination.
+\item C. It is supervised because class labels are used in $S_B$ and $S_W$.
+\item D. It minimizes ordinary regression SSE only.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct descriptions of Fisher's criterion. D is false because LDA is not ordinary least-squares regression.
+\end{itemize}
+\question{Q8. Multi-Select: For $c$ classes, which statements about the number of useful LDA directions are correct?}
+\begin{itemize}
+\item A. The maximum number of nontrivial discriminant directions is $c-1$.
+\item B. In a two-class problem, there is at most one useful LDA direction.
+\item C. This limit comes from the rank of the between-class scatter matrix.
+\item D. The number of useful LDA directions is unlimited once the feature dimension is high enough.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are standard LDA facts. D is false because the $c-1$ limit remains even in very high-dimensional spaces.
+\end{itemize}
+\question{Q9. Calculation: If class means are $\mu_1=(2,3)$ and $\mu_0=(0,1)$, compute $\mu_1-\mu_0$.}
+\begin{itemize}
+\item \textbf{Answer:} $(2,2)$
+\item \textbf{Rationale:} Subtract componentwise.
+\end{itemize}
+\question{Q10. True or False: PCA is usually preferred to LDA when the main goal is low-reconstruction-error compression.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} PCA is optimal for least-squares reconstruction.
+\end{itemize}
+\subsection{Advanced Understanding / Calculation}
+\question{Q11. Derivation: Why is the first PCA direction an eigenvector of the covariance matrix?}
+\begin{itemize}
+\item \textbf{Answer:} Maximizing $\alpha^TC\alpha$ subject to $\alpha^T\alpha=1$ gives the Lagrange condition $C\alpha=\lambda\alpha$.
+\item \textbf{Rationale:} The stationary points of the Rayleigh quotient are eigenvectors.
+\end{itemize}
+\question{Q12. Calculation: A dataset has covariance matrix $C=\begin{bmatrix}4&0\\0&1\end{bmatrix}$. What is the first principal direction?}
+\begin{itemize}
+\item \textbf{Answer:} $(1,0)^T$
+\item \textbf{Rationale:} The largest eigenvalue is 4, associated with the first coordinate axis.
+\end{itemize}
+\question{Q13. Calculation: If $U_k=[u_1,u_2]$ and centered point is $x=(3,1)^T$ with $u_1=(1,0)^T$, $u_2=(0,1)^T$, compute the projected coordinates.}
+\begin{itemize}
+\item \textbf{Answer:} $(3,1)^T$
+\item \textbf{Rationale:} The standard basis leaves coordinates unchanged.
+\end{itemize}
+\question{Q14. Calculation: If $\lambda_1=4.8585$ and $\lambda_2=0.1415$, what is the explained variance of PC1?}
+\begin{itemize}
+\item \textbf{Answer:} $4.8585/5=97.17\%$ approximately.
+\item \textbf{Rationale:} Divide the first eigenvalue by the total variance.
+\end{itemize}
+\question{Q15. True or False: The two-class LDA shortcut is $w^*=S_W^{-1}(\mu_1-\mu_0)$.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} This is the standard closed-form direction when $S_W$ is invertible.
+\end{itemize}
+\question{Q16. Calculation: If $S_W=2I$ and $\mu_1-\mu_0=(2,2)^T$, compute $w^*$.}
+\begin{itemize}
+\item \textbf{Answer:} $(1,1)^T$
+\item \textbf{Rationale:} $S_W^{-1}=\frac{1}{2}I$, so multiply by $(2,2)^T$.
+\end{itemize}
+\question{Q17. Conceptual: Why can PCA fail on classification tasks even if it preserves most variance?}
+\begin{itemize}
+\item \textbf{Answer:} The largest variance direction may represent within-class spread rather than between-class separation.
+\item \textbf{Rationale:} PCA optimizes reconstruction, not discrimination.
+\end{itemize}
+\question{Q18. True or False: LDA directions are always orthogonal in the original feature space.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Generalized eigenvectors are not guaranteed to be orthogonal in the standard Euclidean sense.
+\end{itemize}
+\question{Q19. Calculation: In a 3-class problem, how many nontrivial LDA dimensions can be retained at most?}
+\begin{itemize}
+\item \textbf{Answer:} 2
+\item \textbf{Rationale:} The limit is $c-1$.
+\end{itemize}
+\question{Q20. Conceptual: When can $S_W$ become singular?}
+\begin{itemize}
+\item \textbf{Answer:} When the sample size is too small relative to dimension or features are linearly dependent.
+\item \textbf{Rationale:} Then $S_W$ is not full-rank.
+\end{itemize}
+\subsection{Common Pitfalls / Trap Questions}
+\question{Q21. True or False: If a feature has larger numeric scale, PCA may be dominated by it.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Covariance is scale-sensitive.
+\end{itemize}
+\question{Q22. Multi-Select: A student computes PCA without centering the data. Which issues can result?}
+\begin{itemize}
+\item A. The covariance matrix no longer correctly represents variance around the sample mean.
+\item B. The leading direction may be influenced by the mean offset rather than true variance structure.
+\item C. The resulting principal directions can be misleading for dimensionality reduction.
+\item D. Eigenvectors become mathematically undefined.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are exactly why centering is standard in PCA. D is false because the eigenvectors still exist; the issue is that they represent the wrong quantity.
+\end{itemize}
+\question{Q23. True or False: Because LDA uses labels, it always outperforms PCA on classification.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} With small samples or singular scatter matrices, LDA can be unstable.
+\end{itemize}
+\question{Q24. Multi-Select: If the task is face compression rather than person discrimination, which statements are correct?}
+\begin{itemize}
+\item A. PCA is usually more appropriate than LDA.
+\item B. Reconstruction quality is more aligned with PCA's objective than with LDA's objective.
+\item C. LDA is more naturally aimed at class discrimination when labels matter.
+\item D. DBSCAN is the standard dimensionality-reduction solution for face compression.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because PCA is a reconstruction-oriented representation method, whereas LDA is discrimination-oriented. D is false because DBSCAN is a clustering algorithm, not a standard compression method.
+\end{itemize}
+\question{Q25. True or False: In LDA with 2 classes, trying to keep 2 discriminant dimensions is meaningful.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Only $c-1=1$ nontrivial LDA direction exists.
+\end{itemize}
+\question{Q26. Calculation: If eigenvalues are $(10,0.1,0.01)$, does keeping only PC1 guarantee best classification?}
+\begin{itemize}
+\item \textbf{Answer:} No.
+\item \textbf{Rationale:} High explained variance does not guarantee maximum class separability.
+\end{itemize}
+\question{Q27. True or False: PCA directions with larger eigenvalues correspond to larger projected variances.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} In PCA, each eigenvalue equals the variance along its eigenvector.
+\end{itemize}
+\question{Q28. Multi-Select: Which statements best separate PCA from LDA?}
+\begin{itemize}
+\item A. PCA is unsupervised, while LDA is supervised.
+\item B. PCA maximizes projected variance, while LDA emphasizes class separation.
+\item C. The two methods can produce very different projection directions on the same dataset.
+\item D. They become identical after centering the data.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct and summarize the core conceptual differences. D is false because centering alone does not make the two objectives equivalent.
+\end{itemize}
+\question{Q29. True or False: A high-variance direction is always a high-discrimination direction.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Variance and discrimination are different objectives.
+\end{itemize}
+\question{Q30. Conceptual: What is a common practical remedy when $S_W$ is singular in LDA?}
+\begin{itemize}
+\item \textbf{Answer:} Regularize it, use a pseudoinverse, or apply PCA first for dimension reduction.
+\item \textbf{Rationale:} These approaches stabilize the inverse step.
+\end{itemize}
+\subsection{Midterm-Style Calculation Drills}
+\question{Q31. Calculation: For the PCA example points $(1,1),(1,2),(3,2),(4,2),(6,3)$, compute the sample mean.}
+\begin{itemize}
+\item \textbf{Answer:} $\mu=(3,2)$.
+\item \textbf{Rationale:} Average each coordinate: $(15/5,10/5)=(3,2)$.
+\end{itemize}
+\question{Q32. Calculation: Using the same dataset, write the centered samples and covariance matrix.}
+\begin{itemize}
+\item \textbf{Answer:} Centered samples are $(-2,-1),(-2,0),(0,0),(1,0),(3,1)$ and
+\end{itemize}
+	$C=\begin{bmatrix}4.5 & 1.25 \\ 1.25 & 0.5\end{bmatrix}$.
+\begin{itemize}
+\item \textbf{Rationale:} Form $X_c$ from centered samples and compute $C=\frac{1}{4}X_cX_c^T$.
+\end{itemize}
+\question{Q33. Calculation: For $C=\begin{bmatrix}4.5 & 1.25 \\ 1.25 & 0.5\end{bmatrix}$, write the characteristic equation and give the dominant eigenvalue.}
+\begin{itemize}
+\item \textbf{Answer:} $\lambda^2-5\lambda+0.6875=0$ and $\lambda_1\approx4.8585$.
+\item \textbf{Rationale:} Compute $\det(C-\lambda I)=0$ and choose the larger root.
+\end{itemize}
+\question{Q34. Calculation: The leading PCA direction is proportional to $(1,0.29)$. Using the unit vector approximation $u_1\approx(0.9604,0.2787)$, project the centered point $(3,1)$ onto the first principal component.}
+\begin{itemize}
+\item \textbf{Answer:} About $3.160$.
+\item \textbf{Rationale:} The scalar coordinate is $u_1^T(3,1)=3(0.9604)+1(0.2787)\approx3.160$.
+\end{itemize}
+\question{Q35. Calculation: In two-class LDA, let $S_W=\begin{bmatrix}2&0\\0&1\end{bmatrix}$ and $\mu_1-\mu_0=\begin{bmatrix}4\\2\end{bmatrix}$. Compute $w^*=S_W^{-1}(\mu_1-\mu_0)$.}
+\begin{itemize}
+\item \textbf{Answer:} $w^*=\begin{bmatrix}2\\2\end{bmatrix}$.
+\item \textbf{Rationale:} $S_W^{-1}=\begin{bmatrix}1/2&0\\0&1\end{bmatrix}$, so multiplying by $(4,2)^T$ gives $(2,2)^T$.
+\end{itemize}

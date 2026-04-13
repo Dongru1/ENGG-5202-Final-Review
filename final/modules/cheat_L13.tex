@@ -1,0 +1,89 @@
+\section{Lecture 13: Neural Networks}
+
+\subsection{Core Setup}
+Neural networks are computational graphs trained by forward pass + backpropagation. Standard block: FC layer $\to$ activation $\to$ loss.
+
+\subsection{Fully Connected Layer}
+Forward:
+\[
+y=Wx+b.
+\]
+Backward given $\partial J/\partial y$:
+\[
+\frac{\partial J}{\partial x}=W^T\frac{\partial J}{\partial y},\qquad
+\frac{\partial J}{\partial W}=\frac{\partial J}{\partial y}x^T,\qquad
+\frac{\partial J}{\partial b}=\frac{\partial J}{\partial y}.
+\]
+Without nonlinearities, stacked FC layers collapse to one linear map.
+
+\subsection{FC Backprop Solve Template}
+For a numerical backprop question: do forward first to get $y$, compute the upstream gradient from the loss, then apply the three FC identities in order to get gradients for $x$, $W$, and $b$. Check dimensions: if $W\in\mathbb{R}^{C\times d}$, then $\partial J/\partial W\in\mathbb{R}^{C\times d}$.
+
+\subsection{Activations}
+Sigmoid:
+\[
+\sigma(z)=\frac{1}{1+e^{-z}},\qquad \sigma'(z)=\sigma(z)(1-\sigma(z)).
+\]
+Tanh:
+\[
+\tanh'(z)=1-\tanh^2(z).
+\]
+ReLU: $\max(0,z)$. Leaky ReLU: $\max(\alpha z,z)$ for small $\alpha>0$.
+
+\subsection{Losses}
+Binary cross-entropy:
+\[
+J=-\hat y\log p-(1-\hat y)\log(1-p).
+\]
+Multi-class cross-entropy:
+\[
+J=-\sum_k \hat y_k\log p_k.
+\]
+Softmax:
+\[
+p_k=\frac{e^{y_k}}{\sum_j e^{y_j}},\qquad \frac{\partial J}{\partial y_k}=p_k-\hat y_k
+\]
+when combined with cross-entropy.
+MSE:
+\[
+J=\frac{1}{2m}\sum_i(z^{(i)}-\hat z^{(i)})^2.
+\]
+$L_1$ loss is more robust to outliers.
+
+\subsection{Softmax Solve Template}
+Given logits $z$, first compute $p_k=e^{z_k}/\sum_j e^{z_j}$. For a one-hot target, the cross-entropy is $-\log p_{\text{true}}$, and the gradient w.r.t. each logit is $p_k-\hat y_k$.
+
+\subsection{Mini-Batch SGD}
+Mini-batch loss averages per-sample losses; gradients average over the batch. Trade-off: stable gradient estimate versus computational efficiency.
+
+\subsection{MLP}
+Deep MLPs compose nonlinear transformations hierarchically. Lower layers capture simple patterns; higher layers capture task-specific abstractions.
+
+\subsection{Batch Normalization}
+\[
+\tilde x=\frac{x-\mu_B}{\sqrt{\sigma_B^2+\varepsilon}},
+\qquad \mathrm{BN}(x)=\gamma\odot\tilde x+\beta.
+\]
+Training uses batch statistics; inference uses running mean / variance.
+
+\subsection{BN Solve Template}
+For exam arithmetic: compute batch mean, batch variance, normalize each activation, then apply scale $\gamma$ and shift $\beta$. At test time replace batch statistics by running statistics.
+
+\subsection{Dropout}
+Training: randomly zero a fraction $p$ of hidden activations. Test: disable dropout and use the matching scaling convention. Helps regularization, especially on smaller datasets.
+
+\subsection{Modern Block}
+Common pattern: FC $\to$ BN $\to$ ReLU or Leaky ReLU, optionally followed by dropout.
+
+\subsection{Autoencoder}
+Encoder maps $x\to h$, decoder reconstructs $h\to \tilde x$.
+\[
+J=\frac{1}{2N}\sum_i\|x^{(i)}-\tilde x^{(i)}\|_2^2.
+\]
+Linear autoencoders relate to PCA; nonlinear autoencoders learn nonlinear manifolds.
+
+\subsection{Parameter Counting Shortcut}
+For an FC layer with input dimension $d$ and output dimension $C$, parameter count is $Cd+C$. Sum layer by layer for MLP and autoencoder questions.
+
+\subsection{Exam Pitfalls}
+Softmax derivative only simplifies to $p-\hat y$ with cross-entropy; ReLU has zero gradient on negative side; batch norm uses batch stats in training but running stats at test time; dropout should not stay active during inference; nonlinearity is essential between FC layers.

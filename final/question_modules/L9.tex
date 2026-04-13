@@ -1,0 +1,182 @@
+\section{Lecture 9: Nonlinear Dimension Reduction}
+\subsection{Foundational Must-Know}
+\question{Q1. Short Answer: Why can PCA fail on nonlinear manifold data?}
+\begin{itemize}
+\item \textbf{Answer:} It preserves Euclidean structure rather than manifold geodesic structure.
+\item \textbf{Rationale:} Nonlinear manifolds are not well represented by global linear projections.
+\end{itemize}
+\question{Q2. True or False: Classical MDS is closely related to PCA under Euclidean distances.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Classical MDS reduces to PCA in the Euclidean setting.
+\end{itemize}
+\question{Q3. Short Answer: What are the three main steps of ISOMAP?}
+\begin{itemize}
+\item \textbf{Answer:} Build $k$-NN graph, compute shortest-path distances, then run MDS.
+\item \textbf{Rationale:} That is the standard ISOMAP pipeline.
+\end{itemize}
+\question{Q4. Short Answer: What does the constraint $\sum_j w_{ij}=1$ do in LLE?}
+\begin{itemize}
+\item \textbf{Answer:} It enforces translation invariance.
+\item \textbf{Rationale:} The local reconstruction weights should not depend on absolute location.
+\end{itemize}
+\question{Q5. True or False: The smallest eigenvalue in LLE's matrix $M=(I-W)^T(I-W)$ is associated with a trivial constant vector.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} This is why the lowest nontrivial eigenvectors are used for embedding.
+\end{itemize}
+\question{Q6. Short Answer: What matrix defines Laplacian Eigenmaps?}
+\begin{itemize}
+\item \textbf{Answer:} The graph Laplacian $L=D-W$.
+\item \textbf{Rationale:} It encodes local graph smoothness.
+\end{itemize}
+\question{Q7. Short Answer: What is perplexity in SNE / t-SNE?}
+\begin{itemize}
+\item \textbf{Answer:} A smooth measure of effective neighborhood size.
+\item \textbf{Rationale:} It behaves like a soft version of $k$ in nearest neighbors.
+\end{itemize}
+\question{Q8. Short Answer: What is the crowding problem?}
+\begin{itemize}
+\item \textbf{Answer:} Many high-dimensional neighbors cannot be faithfully packed into low-dimensional space.
+\item \textbf{Rationale:} This motivates t-SNE's heavy-tailed low-dimensional kernel.
+\end{itemize}
+\question{Q9. True or False: t-SNE uses a heavy-tailed Student-$t$ distribution in low dimension.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The heavy tail reduces crowding and increases repulsion for moderately distant points.
+\end{itemize}
+\question{Q10. Short Answer: Give one common failure mode of ISOMAP.}
+\begin{itemize}
+\item \textbf{Answer:} Shortcut edges or disconnected neighborhood graphs.
+\item \textbf{Rationale:} Both corrupt the geodesic distance estimate.
+\end{itemize}
+\subsection{Advanced Understanding / Calculation}
+\question{Q11. Formula: Write the matrix used in LLE's embedding step.}
+\begin{itemize}
+\item \textbf{Answer:} $M=(I-W)^T(I-W)$.
+\item \textbf{Rationale:} The embedding minimizes $Y^TMY$.
+\end{itemize}
+\question{Q12. Conceptual: Why do Laplacian Eigenmaps use the smallest nontrivial eigenvalues?}
+\begin{itemize}
+\item \textbf{Answer:} They minimize the Rayleigh quotient $f^TLf$ under normalization constraints.
+\item \textbf{Rationale:} Small eigenvalues correspond to smooth graph embeddings.
+\end{itemize}
+\question{Q13. Conceptual: Why is $p_{ij}$ symmetrized in SNE / t-SNE?}
+\begin{itemize}
+\item \textbf{Answer:} To create a balanced mutual-neighborhood similarity measure and simplify optimization.
+\item \textbf{Rationale:} Symmetry improves the objective's behavior.
+\end{itemize}
+\question{Q14. Calculation: In a 1D graph with edges $1-2$, $2-3$, $3-10$, is the graph connected?}
+\begin{itemize}
+\item \textbf{Answer:} Yes.
+\item \textbf{Rationale:} There is a path from every node to every other node.
+\end{itemize}
+\question{Q15. Conceptual: Why does t-SNE include $(1+\|y_i-y_j\|^2)^{-1}$ in its gradient?}
+\begin{itemize}
+\item \textbf{Answer:} To create heavier-tailed repulsion in low dimension.
+\item \textbf{Rationale:} This is what helps relieve crowding.
+\end{itemize}
+\question{Q16. Multi-Select: Which transformations leave LLE reconstruction weights essentially invariant locally?}
+\begin{itemize}
+\item A. Translation
+\item B. Rotation
+\item C. Uniform scaling
+\item D. Arbitrary label permutation
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} The weights encode local geometry, not labels.
+\end{itemize}
+\question{Q17. Conceptual: Why does denser sampling generally help ISOMAP?}
+\begin{itemize}
+\item \textbf{Answer:} Shortest paths on the neighborhood graph approximate manifold geodesics better.
+\item \textbf{Rationale:} More samples reduce coarse graph approximation error.
+\end{itemize}
+\question{Q18. Short Answer: What does LLE preserve that ISOMAP does not directly preserve?}
+\begin{itemize}
+\item \textbf{Answer:} Local linear reconstruction weights.
+\item \textbf{Rationale:} ISOMAP focuses on global geodesic distances instead.
+\end{itemize}
+\question{Q19. Formula: What does SNE minimize?}
+\begin{itemize}
+\item \textbf{Answer:} A KL divergence between high-dimensional and low-dimensional neighborhood probabilities.
+\item \textbf{Rationale:} The objective matches neighborhood distributions.
+\end{itemize}
+\question{Q20. True or False: Well-separated t-SNE clusters always imply reliable global distance information.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} t-SNE is good for local neighborhoods, not global metric interpretation.
+\end{itemize}
+\subsection{Common Pitfalls / Trap Questions}
+\question{Q21. True or False: A clean eigengap in ISOMAP always proves the intrinsic manifold dimension.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Graph artifacts can create misleading spectra.
+\end{itemize}
+\question{Q22. True or False: If the smallest LLE eigenvalue is $10^{-12}$ instead of exactly $0$, the method is necessarily wrong.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Small numerical error is normal in finite-precision eigendecomposition.
+\end{itemize}
+\question{Q23. True or False: Different t-SNE runs can produce different embeddings on the same data.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The optimization is stochastic and non-convex.
+\end{itemize}
+\question{Q24. True or False: Setting perplexity to a very large value always improves t-SNE.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Too-large perplexity blurs local structure and may destabilize optimization.
+\end{itemize}
+\question{Q25. Multi-Select: Which statements about preserving global distance information are correct?}
+\begin{itemize}
+\item A. ISOMAP most directly targets global manifold geometry through graph geodesic distances.
+\item B. ISOMAP follows shortest-path estimation with an MDS-style embedding step.
+\item C. t-SNE is mainly designed for faithful global metric preservation.
+\item D. LLE focuses more on preserving local reconstruction structure than global pairwise distances.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A and B explain why ISOMAP is the method most directly tied to global distance preservation, and D correctly contrasts LLE's local objective. C is false because t-SNE is mainly a local-neighborhood visualization method.
+\end{itemize}
+\question{Q26. Multi-Select: Which statements about the LLE reconstruction-weight constraint are correct?}
+\begin{itemize}
+\item A. The weights for each point satisfy $\sum_j w_{ij}=1$.
+\item B. This constraint helps make the reconstruction translation-invariant.
+\item C. The weights describe how a point is reconstructed from its local neighbors.
+\item D. The weights must be binary indicators.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are standard LLE facts. D is false because the weights are continuous reconstruction coefficients, not binary assignment flags.
+\end{itemize}
+\question{Q27. True or False: Sensitivity of Laplacian Eigenmaps to $\sigma$ or $\varepsilon$ is expected behavior, not necessarily a bug.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The graph construction itself changes with those hyperparameters.
+\end{itemize}
+\question{Q28. Conceptual: If $p_{ij}>q_{ij}$ in SNE, should the points attract or repel?}
+\begin{itemize}
+\item \textbf{Answer:} Attract.
+\item \textbf{Rationale:} They are too far apart in the low-dimensional embedding relative to the target similarity.
+\end{itemize}
+\question{Q29. True or False: t-SNE provides a simple parametric mapping for new points by default.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Standard t-SNE is nonparametric.
+\end{itemize}
+\question{Q30. Short Answer: Why are centering and covariance constraints needed in LLE embedding?}
+\begin{itemize}
+\item \textbf{Answer:} To avoid the trivial all-zero solution and fix translation / scale ambiguity.
+\item \textbf{Rationale:} Otherwise the minimization is degenerate.
+\end{itemize}
+\subsection{Midterm-Style Calculation Drills}
+\question{Q31. Calculation: In an ISOMAP neighborhood graph, the edges are $1\leftrightarrow2$ with length $1$ and $2\leftrightarrow3$ with length $1$, while there is no direct edge from $1$ to $3$. What geodesic distance does ISOMAP use between nodes $1$ and $3$?}
+\begin{itemize}
+\item \textbf{Answer:} $2$.
+\item \textbf{Rationale:} ISOMAP uses shortest-path distance on the graph, so $d_G(1,3)=1+1=2$.
+\end{itemize}
+\question{Q32. Calculation: In 1D LLE, a point $x_i=2$ has neighbors $1$ and $3$. Find reconstruction weights $w_{i1},w_{i2}$ such that $2=w_{i1}(1)+w_{i2}(3)$ and $w_{i1}+w_{i2}=1$.}
+\begin{itemize}
+\item \textbf{Answer:} $w_{i1}=0.5$ and $w_{i2}=0.5$.
+\item \textbf{Rationale:} Solving the two linear equations gives equal weights.
+\end{itemize}
+\question{Q33. Calculation: In t-SNE, if $p_{ij}=0.12$ and $q_{ij}=0.04$, should the pair $(i,j)$ attract or repel during gradient descent?}
+\begin{itemize}
+\item \textbf{Answer:} Attract.
+\item \textbf{Rationale:} Since $p_{ij}>q_{ij}$, the pair is too far apart in the embedding and the gradient pulls them together.
+\end{itemize}

@@ -1,0 +1,208 @@
+\section{Lecture 13: Neural Networks}
+\subsection{Foundational Must-Know}
+\question{Q1. True or False: Multiple fully connected layers without nonlinearities are equivalent to one linear layer.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Composition of linear maps is still linear.
+\end{itemize}
+\question{Q2. Calculation: If $W\in\mathbb{R}^{3\times4}$, what is the shape of $\partial J/\partial W$?}
+\begin{itemize}
+\item \textbf{Answer:} $3\times4$.
+\item \textbf{Rationale:} The weight gradient has the same shape as the weight matrix.
+\end{itemize}
+\question{Q3. Multi-Select: For softmax with cross-entropy, which statements about $\partial J/\partial y_k$ are correct?}
+\begin{itemize}
+\item A. The simplified gradient with respect to the logits is $p_k-\hat y_k$.
+\item B. The gradient vector has the same dimensionality as the logits vector.
+\item C. The class-wise gradient entries sum to zero across all classes.
+\item D. The gradient is simply $\log p_k$.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are standard properties of softmax plus cross-entropy. D is false because the derivative is not the log-probability itself.
+\end{itemize}
+\question{Q4. True or False: ReLU has nonzero gradient for every real input.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Its gradient is zero on the negative side.
+\end{itemize}
+\question{Q5. Calculation: Average the sample losses $2,3,1,4$.}
+\begin{itemize}
+\item \textbf{Answer:} $2.5$.
+\item \textbf{Rationale:} Mini-batch loss is the average of per-sample losses.
+\end{itemize}
+\question{Q6. Multi-Select: Which statements about batch normalization at test time are correct?}
+\begin{itemize}
+\item A. It uses running or moving estimates of mean and variance.
+\item B. Inference should be deterministic rather than dependent on the current test batch composition.
+\item C. The learned scale and shift parameters still apply at test time.
+\item D. It should recompute random statistics for each test sample.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because batch normalization inference uses the accumulated training statistics together with the learned affine parameters. D is false because inference should not depend on random batch statistics.
+\end{itemize}
+\question{Q7. True or False: Dropout usually lowers training loss directly.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} It makes training noisier but can improve generalization.
+\end{itemize}
+\question{Q8. Calculation: If upstream gradient is $2$ and local derivative is $3$, what is the backpropagated gradient?}
+\begin{itemize}
+\item \textbf{Answer:} $6$.
+\item \textbf{Rationale:} Apply the chain rule.
+\end{itemize}
+\question{Q9. Multi-Select: Which statements about outlier-robust losses are correct?}
+\begin{itemize}
+\item A. $L_1$ loss is generally more robust to large regression outliers than MSE.
+\item B. MSE penalizes large errors quadratically and is more sensitive to outliers.
+\item C. Huber-style losses are often introduced to balance smoothness and robustness.
+\item D. Softmax is itself an outlier-robust regression loss.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct statements about robust regression losses. D is false because softmax is an activation used in classification, not a robust regression loss by itself.
+\end{itemize}
+\question{Q10. True or False: Autoencoders require class labels.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} They are unsupervised reconstruction models.
+\end{itemize}
+\subsection{Advanced Understanding / Calculation}
+\question{Q11. Formula: What is $\partial J/\partial x$ for a fully connected layer $y=Wx+b$?}
+\begin{itemize}
+\item \textbf{Answer:} $W^T\partial J/\partial y$.
+\item \textbf{Rationale:} This is the basic FC backprop identity.
+\end{itemize}
+\question{Q12. Calculation: What is the derivative of sigmoid at $z=0$?}
+\begin{itemize}
+\item \textbf{Answer:} $0.25$.
+\item \textbf{Rationale:} $\sigma(0)=0.5$ so $\sigma'(0)=0.5(1-0.5)$.
+\end{itemize}
+\question{Q13. Multi-Select: Why is ReLU widely preferred over tanh in hidden layers?}
+\begin{itemize}
+\item A. It avoids positive-side saturation in the same way tanh saturates.
+\item B. It is computationally simple.
+\item C. It often reduces vanishing-gradient problems relative to tanh on active units.
+\item D. It is a probability distribution over classes.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C describe the practical appeal of ReLU in hidden layers. D is false because ReLU is an activation function, not a probability model.
+\end{itemize}
+\question{Q14. Calculation: If $\mu_B=10$, $\sigma_B^2=4$, and $x=12$, what is the normalized BN value ignoring $\varepsilon$?}
+\begin{itemize}
+\item \textbf{Answer:} $1$.
+\item \textbf{Rationale:} $(12-10)/\sqrt{4}=1$.
+\end{itemize}
+\question{Q15. True or False: Standard dropout and inverted dropout are two scaling conventions for matching expected activation magnitude.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} They differ in whether scaling happens at training or inference.
+\end{itemize}
+\question{Q16. Multi-Select: Which statements about softmax are true?}
+\begin{itemize}
+\item A. outputs sum to 1
+\item B. each output lies in $(0,1)$
+\item C. adding the same constant to all logits leaves outputs unchanged
+\item D. outputs are always uniform
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} Softmax is normalized exponential and is shift-invariant.
+\end{itemize}
+\question{Q17. Calculation: If encoder weights are $100\times10$ and bias has length $10$, how many encoder parameters are there?}
+\begin{itemize}
+\item \textbf{Answer:} $1010$.
+\item \textbf{Rationale:} $1000$ weights plus $10$ biases.
+\end{itemize}
+\question{Q18. True or False: Cross-entropy is nonnegative.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Negative log-likelihood is always at least zero.
+\end{itemize}
+\question{Q19. Calculation: With Leaky ReLU and $\alpha=0.01$, what is the output at input $-10$?}
+\begin{itemize}
+\item \textbf{Answer:} $-0.1$.
+\item \textbf{Rationale:} The negative branch scales by $\alpha$.
+\end{itemize}
+\question{Q20. Short Answer: Why does batch normalization reduce sensitivity to initialization?}
+\begin{itemize}
+\item \textbf{Answer:} It normalizes activation scale, making training less dependent on raw weight magnitude.
+\item \textbf{Rationale:} Stable activation distributions improve optimization.
+\end{itemize}
+\subsection{Common Pitfalls / Trap Questions}
+\question{Q21. True or False: A ReLU neuron with zero gradient on one batch is permanently dead.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} It may reactivate on another batch if its pre-activation becomes positive.
+\end{itemize}
+\question{Q22. True or False: The gradient $p_k-\hat y_k$ is valid for any use of softmax, even without cross-entropy.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} That simplification depends on combining softmax with cross-entropy.
+\end{itemize}
+\question{Q23. Calculation: What is $\partial J/\partial b$ for a fully connected layer?}
+\begin{itemize}
+\item \textbf{Answer:} It equals the upstream gradient with matching bias shape.
+\item \textbf{Rationale:} Bias contributes additively to each output coordinate.
+\end{itemize}
+\question{Q24. True or False: Batch normalization makes arbitrarily large learning rates always safe.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} It helps stability but does not remove optimization limits.
+\end{itemize}
+\question{Q25. Multi-Select: If dropout ratio is $0.3$, which statements about test time under the standard convention are correct?}
+\begin{itemize}
+\item A. All activations are kept instead of randomly dropped.
+\item B. Activations are scaled by the keep probability $0.7$ if using the standard train-time convention.
+\item C. The goal is to match the expected activation magnitude seen during training.
+\item D. Test-time inference should still randomly drop 30\% of units.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct for the standard dropout convention in which scaling is deferred to inference. D is false because dropout noise is normally turned off at test time.
+\end{itemize}
+\question{Q26. Calculation: With one-hot label $[0,1,0]$ and prediction $[0.2,0.7,0.1]$, what is the cross-entropy loss?}
+\begin{itemize}
+\item \textbf{Answer:} $-\log(0.7)\approx0.357$.
+\item \textbf{Rationale:} Only the true class probability contributes.
+\end{itemize}
+\question{Q27. True or False: Training on raw 0--255 image values without normalization is usually harmless.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Poor scaling can destabilize gradients and optimization.
+\end{itemize}
+\question{Q28. True or False: Leaving dropout active during inference usually hurts accuracy.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Inference should use the full deterministic network under the matched scaling rule.
+\end{itemize}
+\question{Q29. Short Answer: Why do two linear hidden layers without activation collapse to one linear transform?}
+\begin{itemize}
+\item \textbf{Answer:} Because matrix multiplication composes into a single affine map.
+\item \textbf{Rationale:} Nonlinearity is what increases representational power.
+\end{itemize}
+\question{Q30. Multi-Select: Which statements about autoencoders are true?}
+\begin{itemize}
+\item A. They minimize reconstruction error
+\item B. Linear autoencoders relate to PCA
+\item C. They require labels
+\item D. Nonlinear autoencoders can model nonlinear manifolds
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} Autoencoders are unsupervised and can be linear or nonlinear.
+\end{itemize}
+\subsection{Midterm-Style Calculation Drills}
+\question{Q31. Calculation: Let $W=\begin{bmatrix}1&-1\\0&2\end{bmatrix}$, $b=\begin{bmatrix}0\\1\end{bmatrix}$, $x=\begin{bmatrix}2\\3\end{bmatrix}$, and upstream gradient $\frac{\partial J}{\partial y}=\begin{bmatrix}1\\-2\end{bmatrix}$. Compute the forward output $y$, then $\partial J/\partial x$, $\partial J/\partial W$, and $\partial J/\partial b$.}
+\begin{itemize}
+\item \textbf{Answer:} $y=\begin{bmatrix}-1\\7\end{bmatrix}$, $\partial J/\partial x=\begin{bmatrix}1\\-5\end{bmatrix}$, $\partial J/\partial W=\begin{bmatrix}2&3\\-4&-6\end{bmatrix}$, and $\partial J/\partial b=\begin{bmatrix}1\\-2\end{bmatrix}$.
+\item \textbf{Rationale:} Use $y=Wx+b$, $\partial J/\partial x=W^T\partial J/\partial y$, and $\partial J/\partial W=(\partial J/\partial y)x^T$.
+\end{itemize}
+\question{Q32. Calculation: For logits $(1,0,-1)$ and one-hot target $(1,0,0)$, compute the softmax probabilities, cross-entropy loss, and gradient with respect to the logits.}
+\begin{itemize}
+\item \textbf{Answer:} $p\approx(0.665,0.245,0.090)$, loss $=-\log(0.665)\approx0.408$, gradient $\approx(-0.335,0.245,0.090)$.
+\item \textbf{Rationale:} Apply softmax first, then use $J=-\log p_{\text{true}}$ and $\partial J/\partial z_k=p_k-\hat y_k$.
+\end{itemize}
+\question{Q33. Calculation: Batch-normalize the batch values $(1,3,5)$ using their batch mean and variance, ignoring $\varepsilon$ and taking $\gamma=1$, $\beta=0$.}
+\begin{itemize}
+\item \textbf{Answer:} Normalized outputs are approximately $(-1.225,0,1.225)$.
+\item \textbf{Rationale:} Mean is $3$, variance is $8/3$, and each normalized value is $(x-3)/\sqrt{8/3}$.
+\end{itemize}
+\question{Q34. Calculation: How many trainable parameters are in an MLP with layers $100\to20\to5$?}
+\begin{itemize}
+\item \textbf{Answer:} $2125$.
+\item \textbf{Rationale:} Count $(100\cdot20+20)+(20\cdot5+5)=2020+105=2125$.
+\end{itemize}
+\question{Q35. Calculation: Under inverted dropout with keep probability $0.8$, what value is passed forward during training if an activation of $10$ is kept? What happens at test time?}
+\begin{itemize}
+\item \textbf{Answer:} Training value is $10/0.8=12.5$; at test time no further scaling is needed.
+\item \textbf{Rationale:} Inverted dropout applies the compensation during training so inference can use the raw activations.
+\end{itemize}

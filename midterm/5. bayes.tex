@@ -1,0 +1,191 @@
+% naive_bayes_gda_evaluation_section_en.tex
+% Suggested packages in the main preamble:
+% \usepackage{amsmath,amssymb,bm}
+
+\section{Supervised Learning: Naive Bayes, Gaussian Discriminant Analysis, and Classification Evaluation}
+
+\subsection{Discriminative vs.\ Generative Models}
+Let \(\bm{x}\in\mathbb{R}^d\) be a feature vector and \(y\) be a class label (binary or multi-class).
+\begin{itemize}
+  \item \textbf{Discriminative models} directly learn the conditional distribution \(p(y\mid \bm{x};\theta)\)
+  (e.g., logistic regression).
+  \item \textbf{Generative models} learn the class prior \(p(y)\) and class-conditional distribution \(p(\bm{x}\mid y)\),
+  then apply Bayes' theorem:
+  \[
+    p(y\mid \bm{x})=\frac{p(\bm{x}\mid y)p(y)}{p(\bm{x})},
+    \qquad
+    p(\bm{x})=\sum_{y'} p(\bm{x}\mid y')p(y').
+  \]
+\end{itemize}
+For classification, we typically avoid computing the denominator explicitly:
+\[
+\arg\max_y p(y\mid \bm{x})
+=
+\arg\max_y p(\bm{x}\mid y)p(y).
+\]
+
+\subsection{Bayes Classifier (MAP Decision Rule)}
+Given attributes \(X_1,\ldots,X_d\) and class label \(Y\), the Bayes classifier predicts
+\[
+\hat{y}=\arg\max_y p(y\mid x_1,\ldots,x_d).
+\]
+Using Bayes' theorem:
+\[
+p(y\mid x_1,\ldots,x_d)=\frac{p(x_1,\ldots,x_d\mid y)p(y)}{p(x_1,\ldots,x_d)}.
+\]
+Hence the main modeling task is estimating \(p(y)\) and \(p(x_1,\ldots,x_d\mid y)\).
+
+\subsection{Naive Bayes Classifier}
+\subsubsection{Conditional Independence Assumption}
+Naive Bayes assumes features are conditionally independent given the class:
+\[
+p(\bm{x}\mid y)=p(x_1,\ldots,x_d\mid y)=\prod_{j=1}^{d} p(x_j\mid y).
+\]
+Thus,
+\[
+p(y\mid \bm{x}) \propto p(y)\prod_{j=1}^{d} p(x_j\mid y),
+\qquad
+\hat{y}=\arg\max_y \; p(y)\prod_{j=1}^{d} p(x_j\mid y).
+\]
+
+\subsubsection{Parameter Estimation (MLE Idea)}
+Given training data \(\{(\bm{x}^{(i)},y^{(i)})\}_{i=1}^{m}\), naive Bayes parameters are usually estimated by
+maximum likelihood estimation (MLE). Under the i.i.d.\ assumption, the log-likelihood separates into terms
+for \(p(y)\) and for each \(p(x_j\mid y)\), making estimation simple.
+
+\subsubsection{Estimating Probabilities from Data}
+\paragraph{Class prior.}
+For class \(k\), $\hat{p}(y=k)=\frac{1}{m}\sum_{i=1}^{m}\mathbb{1}\{y^{(i)}=k\}.$
+
+\paragraph{Categorical / binary features.}
+For binary features \(x_j\in\{0,1\}\),
+\[
+\hat{p}(x_j=1\mid y=k)=
+\frac{\sum_{i=1}^{m}\mathbb{1}\{y^{(i)}=k \;\wedge\; x^{(i)}_j=1\}}
+{\sum_{i=1}^{m}\mathbb{1}\{y^{(i)}=k\}}.
+\]
+For categorical \(x_j\) with multiple values, use the corresponding counts per value.
+
+\paragraph{Continuous features.}
+Common strategies include:
+\begin{itemize}
+  \item \textbf{Discretization:} bin the range into intervals and treat the binned value as ordinal/categorical.
+  \item \textbf{Density modeling:} assume \(x_j\mid y\) follows a distribution (often Gaussian) and fit its parameters.
+\end{itemize}
+
+\subsubsection{Zero-Probability Issue and Smoothing}
+A key issue: if any factor \(p(x_j\mid y)=0\), then the product \(\prod_j p(x_j\mid y)\) becomes zero.
+To mitigate this, use smoothed estimates (for categorical/binary features):
+\begin{itemize}
+  \item \textbf{Original (counting):} \(p(A_i\mid C)=\frac{N_{ic}}{N_c}\)
+  \item \textbf{Laplace smoothing:} \(p(A_i\mid C)=\frac{N_{ic}+1}{N_c+c}\)
+  \item \textbf{\(m\)-estimate:} \(p(A_i\mid C)=\frac{N_{ic}+mp}{N_c+m}\)
+\end{itemize}
+where \(c\) is the number of classes (or categories, depending on context), \(p\) is a prior probability,
+\(m\) is a hyperparameter, \(N_c\) is the number of samples in class \(c\), and \(N_{ic}\) is the count of
+attribute value \(A_i\) in class \(c\).
+
+\subsubsection{Example: Spam Classification (High-Dimensional Binary Features)}
+A classic text classification setup represents an email by a binary vector \(\bm{x}\in\{0,1\}^V\),
+where \(V\) is the vocabulary size (e.g., \(V=50{,}000\)):
+\(x_j=1\) if the \(j\)-th word appears in the email, otherwise \(0\).
+Without independence assumptions, modeling \(p(\bm{x}\mid y)\) is infeasible; naive Bayes makes it tractable:
+\[
+p(y=1\mid \bm{x})=
+\frac{\Big(\prod_{j=1}^{V} p(x_j\mid y=1)\Big)p(y=1)}
+{\Big(\prod_{j=1}^{V} p(x_j\mid y=1)\Big)p(y=1)+\Big(\prod_{j=1}^{V} p(x_j\mid y=0)\Big)p(y=0)}.
+\]
+Smoothing is critical because unseen words/features can otherwise force probabilities to zero.
+
+\subsubsection{Naive Bayes Summary}
+\begin{itemize}
+  \item Uses Bayes' rule to turn \(p(\bm{x}\mid y)\) and \(p(y)\) into a classifier.
+  \item Conditional independence yields efficient training and inference.
+  \item Often robust to irrelevant attributes and isolated noise points.
+\end{itemize}
+
+\subsection{Gaussian Discriminant Analysis (GDA)}
+\subsubsection{Generative Model with Gaussians}
+For continuous features, a common generative choice is a multivariate Gaussian per class.
+For binary \(y\in\{0,1\}\), a standard GDA model is:
+\[
+y \sim \mathrm{Bernoulli}(\phi), \qquad
+\bm{x}\mid y=0 \sim \mathcal{N}(\bm{\mu}_0,\Sigma), \qquad
+\bm{x}\mid y=1 \sim \mathcal{N}(\bm{\mu}_1,\Sigma).
+\]
+The class prior is $p(y)=\phi^{y}(1-\phi)^{1-y},$
+
+and the class-conditional density is
+\[
+p(\bm{x}\mid y=k)=\frac{1}{(2\pi)^{d/2}\lvert \Sigma\rvert^{1/2}}
+\exp\!\left(-\frac{1}{2}(\bm{x}-\bm{\mu}_k)^\top \Sigma^{-1}(\bm{x}-\bm{\mu}_k)\right).
+\]
+
+\subsubsection{MLE Parameter Estimates}
+The maximum-likelihood estimates are:
+\[
+\hat{\phi}=\frac{1}{m}\sum_{i=1}^{m}\mathbb{1}\{y^{(i)}=1\},
+\qquad
+\hat{\bm{\mu}}_k=\frac{\sum_{i=1}^{m}\mathbb{1}\{y^{(i)}=k\}\bm{x}^{(i)}}
+{\sum_{i=1}^{m}\mathbb{1}\{y^{(i)}=k\}},
+\]
+and the shared covariance estimate:
+\[
+\hat{\Sigma}=\frac{1}{m}\sum_{i=1}^{m}
+\big(\bm{x}^{(i)}-\hat{\bm{\mu}}_{y^{(i)}}\big)\big(\bm{x}^{(i)}-\hat{\bm{\mu}}_{y^{(i)}}\big)^\top.
+\]
+Because both classes share \(\Sigma\), the Gaussian contours have the same shape/orientation, and the resulting
+decision boundary \(p(y=1\mid \bm{x})=p(y=0\mid \bm{x})\) is linear in \(\bm{x}\) (under this shared-covariance assumption).
+
+\subsection{Classification Evaluation (Especially Under Class Imbalance)}
+\subsubsection{Class Imbalance and Why Accuracy Can Be Misleading}
+In many real tasks the positive class is rare (fraud detection, intrusion detection, defect detection, etc.).
+A classifier can achieve high accuracy by always predicting the majority class, yet be useless for detecting the rare class.
+
+\subsubsection{Common Metrics}
+\paragraph{Accuracy and error rate.}
+\[
+\mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},
+\qquad
+\mathrm{ErrorRate}=1-\mathrm{Accuracy}.
+\]
+
+\paragraph{Precision, recall, and \(F_1\).}
+\[
+\mathrm{Precision}=\frac{TP}{TP+FP},
+\]
+\[
+\mathrm{Recall}=\mathrm{TPR}=\frac{TP}{TP+FN},
+\]
+\[
+F_1=\frac{2\,\mathrm{Precision}\cdot \mathrm{Recall}}{\mathrm{Precision}+\mathrm{Recall}}.
+\]
+
+\paragraph{Specificity and false positive rate.}
+\[
+\mathrm{Specificity}=\mathrm{TNR}=\frac{TN}{TN+FP},
+\qquad
+\mathrm{FPR}=\frac{FP}{FP+TN}=1-\mathrm{Specificity}.
+\]
+
+\subsubsection{ROC Curve and AUC}
+An ROC curve visualizes the trade-off between detection rate and false alarm rate by plotting
+\(\mathrm{TPR}\) versus \(\mathrm{FPR}\) as the classification threshold varies.
+Key reference points:
+\begin{itemize}
+  \item \((0,0)\): predict everything negative
+  \item \((1,1)\): predict everything positive
+  \item \((1,0)\): ideal classifier
+  \item diagonal line: random guessing
+\end{itemize}
+The \textbf{area under the ROC curve (AUC)} summarizes performance:
+ideal \(=1\), random \(=0.5\).
+
+\paragraph{How to construct an ROC curve (procedure).}
+\begin{enumerate}
+  \item Use a classifier that outputs a continuous score for each instance.
+  \item Sort instances by score (descending).
+  \item Sweep a threshold over unique score values.
+  \item At each threshold, compute TP, FP, TN, FN, then compute TPR and FPR.
+  \item Plot TPR vs.\ FPR.
+\end{enumerate}

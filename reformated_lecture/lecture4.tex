@@ -1,0 +1,876 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{longtable}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 4: Support Vector Machine and Kernel Methods}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+This lecture studies Support Vector Machines (SVMs), one of the most important supervised learning methods for classification.
+The whole topic can be divided into two parts:
+\begin{enumerate}
+    \item linear SVM: maximum-margin classification,
+    \item kernel SVM: nonlinear decision boundaries via feature mapping.
+\end{enumerate}
+
+The main ideas are:
+\begin{itemize}
+    \item use a hyperplane to separate two classes,
+    \item among all separating hyperplanes, choose the one with the largest margin,
+    \item for nonlinearly separable data, introduce slack variables and regularization,
+    \item for nonlinear decision boundaries, map data to a higher-dimensional feature space and use kernels.
+\end{itemize}
+
+\section{Binary Classification Setup}
+
+For SVM, labels are written as
+\[
+y \in \{-1,+1\}
+\]
+instead of \(\{0,1\}\).
+
+Let the feature vector be
+\[
+x \in \mathbb{R}^n,
+\]
+and let the model parameters be
+\[
+w \in \mathbb{R}^n,\qquad b \in \mathbb{R}.
+\]
+
+The linear decision function is
+\[
+f(x)=w^T x+b.
+\]
+
+The predicted class is
+\[
+h_{w,b}(x)=
+\begin{cases}
++1, & w^T x+b \ge 0,\\
+-1, & w^T x+b < 0.
+\end{cases}
+\]
+
+Therefore, the decision boundary is the hyperplane
+\[
+w^T x+b=0.
+\]
+
+\section{Decision Boundary vs. Classifier Response}
+
+A common confusion is between:
+\begin{itemize}
+    \item the \textbf{classifier response} \(w^T x+b\),
+    \item the \textbf{decision boundary} \(w^T x+b=0\).
+\end{itemize}
+
+The response \(w^T x+b\) is a scalar score:
+\begin{itemize}
+    \item positive score suggests class \(+1\),
+    \item negative score suggests class \(-1\),
+    \item larger magnitude means stronger confidence.
+\end{itemize}
+
+The decision boundary is only the set of points whose score is exactly zero.
+
+\section{Motivation of Large Margin}
+
+If the data are linearly separable, then there are usually many hyperplanes that classify the training data perfectly.
+
+So the question is:
+
+\medskip
+\textbf{Which separating hyperplane should we choose?}
+
+\medskip
+SVM chooses the hyperplane with the \textbf{largest margin}.
+
+Why?
+\begin{itemize}
+    \item It is more robust to small perturbations of data.
+    \item It tends to generalize better than arbitrary separating hyperplanes.
+    \item The final solution depends mainly on the difficult points near the boundary.
+\end{itemize}
+
+These critical points are called \textbf{support vectors}.
+
+\section{Functional Margin}
+
+\subsection{Definition}
+
+Given one training sample \((x^{(i)}, y^{(i)})\), the functional margin of \((w,b)\) with respect to this sample is
+\[
+\hat{\gamma}^{(i)} = y^{(i)}(w^T x^{(i)} + b).
+\]
+
+Interpretation:
+\begin{itemize}
+    \item if \(\hat{\gamma}^{(i)} > 0\), the sample is correctly classified,
+    \item if \(\hat{\gamma}^{(i)} < 0\), it is misclassified,
+    \item the larger the value, the more confident the classification appears.
+\end{itemize}
+
+\subsection{Functional Margin of a Training Set}
+
+For training set
+\[
+S=\{(x^{(i)},y^{(i)})\}_{i=1}^m,
+\]
+define the functional margin as
+\[
+\hat{\gamma}=\min_{i=1,\dots,m}\hat{\gamma}^{(i)}.
+\]
+
+This is the smallest functional margin over all training samples.
+
+\subsection{Problem of Functional Margin}
+
+Functional margin is not scale-invariant.
+
+If we replace \((w,b)\) by \((2w,2b)\), the classifier does not change, because
+\[
+\text{sign}(w^T x+b)=\text{sign}(2w^T x+2b).
+\]
+But the functional margin doubles.
+
+So functional margin alone is ambiguous.
+
+\section{Geometric Margin}
+
+\subsection{Definition}
+
+The geometric margin measures the actual Euclidean distance from a sample to the decision boundary.
+
+For sample \((x^{(i)}, y^{(i)})\), the geometric margin is
+\[
+\gamma^{(i)} = y^{(i)}\left(\frac{w}{\|w\|_2}\right)^T x^{(i)} + \frac{y^{(i)}b}{\|w\|_2}
+= \frac{y^{(i)}(w^T x^{(i)}+b)}{\|w\|_2}.
+\]
+
+\subsection{Geometric Margin of a Training Set}
+
+The geometric margin of the whole training set is
+\[
+\gamma = \min_{i=1,\dots,m}\gamma^{(i)}.
+\]
+
+\subsection{Why Geometric Margin is Better}
+
+Unlike functional margin, geometric margin is invariant to scaling:
+\[
+(w,b)\rightarrow (cw,cb),\qquad c>0.
+\]
+
+This transformation does not change the geometric margin.
+
+Hence geometric margin captures the true distance-based notion of separation.
+
+\section{Relationship Between Functional and Geometric Margin}
+
+Since
+\[
+\gamma^{(i)} = \frac{\hat{\gamma}^{(i)}}{\|w\|_2},
+\]
+we see that:
+\begin{itemize}
+    \item functional margin depends on scaling,
+    \item geometric margin removes this scaling ambiguity.
+\end{itemize}
+
+If \(\|w\|_2=1\), then the two margins are equal.
+
+\section{Hard-Margin SVM}
+
+\subsection{Original Maximum-Margin Formulation}
+
+For linearly separable data, we want to maximize the geometric margin:
+\[
+\max_{\gamma,w,b}\ \gamma
+\]
+subject to
+\[
+y^{(i)}(w^T x^{(i)}+b)\ge \gamma,\qquad i=1,\dots,m,
+\]
+and
+\[
+\|w\|_2=1.
+\]
+
+However, this formulation is inconvenient because \(\|w\|_2=1\) is non-convex.
+
+\subsection{Equivalent Standard Form}
+
+Because scaling does not change the decision boundary, we can impose the normalization
+\[
+\hat{\gamma}=1,
+\]
+that is,
+\[
+y^{(i)}(w^T x^{(i)}+b)\ge 1,\qquad i=1,\dots,m.
+\]
+
+Then maximizing the geometric margin becomes equivalent to minimizing \(\|w\|_2\). So we get the standard hard-margin SVM problem:
+\[
+\min_{w,b}\ \frac{1}{2}\|w\|_2^2
+\]
+subject to
+\[
+y^{(i)}(w^T x^{(i)}+b)\ge 1,\qquad i=1,\dots,m.
+\]
+
+This is a convex quadratic optimization problem.
+
+\section{Lagrange Duality}
+
+\subsection{Why Use the Dual Form}
+
+The dual form of SVM is important because:
+\begin{itemize}
+    \item it often makes the optimization easier,
+    \item it reveals that the solution depends only on inner products,
+    \item it leads naturally to the kernel trick.
+\end{itemize}
+
+\subsection{Primal Constraints}
+
+Write the constraints as
+\[
+g_i(w,b)=-y^{(i)}(w^T x^{(i)}+b)+1\le 0.
+\]
+
+The primal problem is
+\[
+\min_{w,b}\ \frac{1}{2}\|w\|_2^2
+\quad\text{s.t.}\quad
+g_i(w,b)\le 0,\ i=1,\dots,m.
+\]
+
+\subsection{Lagrangian}
+
+Introduce Lagrange multipliers \(\alpha_i\ge 0\). The Lagrangian is
+\[
+L(w,b,\alpha)=\frac{1}{2}\|w\|_2^2-\sum_{i=1}^m \alpha_i\big(y^{(i)}(w^T x^{(i)}+b)-1\big).
+\]
+
+\subsection{Stationary Conditions}
+
+Set derivatives with respect to \(w\) and \(b\) to zero:
+\[
+\nabla_w L = w-\sum_{i=1}^m \alpha_i y^{(i)}x^{(i)} = 0,
+\]
+so
+\[
+w=\sum_{i=1}^m \alpha_i y^{(i)}x^{(i)}.
+\]
+
+Also,
+\[
+\frac{\partial L}{\partial b}=-\sum_{i=1}^m \alpha_i y^{(i)}=0,
+\]
+thus
+\[
+\sum_{i=1}^m \alpha_i y^{(i)}=0.
+\]
+
+\section{Dual Problem of Hard-Margin SVM}
+
+Substituting the stationary conditions back into the Lagrangian gives the dual problem:
+\[
+\max_{\alpha}\ \sum_{i=1}^m \alpha_i
+-\frac{1}{2}\sum_{i=1}^m\sum_{j=1}^m
+\alpha_i\alpha_j y^{(i)}y^{(j)}\langle x^{(i)},x^{(j)}\rangle
+\]
+subject to
+\[
+\alpha_i\ge 0,\qquad i=1,\dots,m,
+\]
+and
+\[
+\sum_{i=1}^m \alpha_i y^{(i)}=0.
+\]
+
+Once the optimal \(\alpha^*\) is found, we recover
+\[
+w^*=\sum_{i=1}^m \alpha_i^* y^{(i)}x^{(i)}.
+\]
+
+\section{Support Vectors}
+
+\subsection{Definition}
+
+Training samples with
+\[
+\alpha_i^*>0
+\]
+are called \textbf{support vectors}.
+
+These are exactly the samples that lie on the margin:
+\[
+y^{(i)}(w^{*T}x^{(i)}+b^*)=1.
+\]
+
+\subsection{Why They Matter}
+
+Only support vectors determine the final hyperplane.
+All non-support-vector samples have \(\alpha_i=0\), so they do not appear in
+\[
+w^*=\sum_{i=1}^m \alpha_i^* y^{(i)}x^{(i)}.
+\]
+
+Thus the decision boundary depends only on a subset of training samples.
+
+\subsection{Finding \(b^*\)}
+
+For any support vector \(x^{(i)}\) with \(\alpha_i^*>0\),
+\[
+y^{(i)}(w^{*T}x^{(i)}+b^*)=1.
+\]
+Hence
+\[
+b^*=y^{(i)}-w^{*T}x^{(i)}.
+\]
+
+\section{Prediction with Linear SVM}
+
+Given a new sample \(x\), the decision score is
+\[
+w^{*T}x+b^*.
+\]
+
+Using the dual representation,
+\[
+w^{*T}x+b^*
+=
+\left(\sum_{i=1}^m \alpha_i^* y^{(i)}x^{(i)}\right)^T x+b^*
+=
+\sum_{i=1}^m \alpha_i^* y^{(i)}\langle x^{(i)},x\rangle+b^*.
+\]
+
+Since most \(\alpha_i^*=0\), we only need inner products with support vectors.
+
+Prediction rule:
+\[
+\hat{y}=
+\begin{cases}
++1, & w^{*T}x+b^*>0,\\
+-1, & w^{*T}x+b^*<0.
+\end{cases}
+\]
+
+\section{Soft-Margin SVM: Non-Separable Case}
+
+\subsection{Why Hard-Margin SVM is Not Enough}
+
+Hard-margin SVM assumes the data are perfectly linearly separable.
+In reality:
+\begin{itemize}
+    \item classes may overlap,
+    \item there may be noise,
+    \item outliers may distort the boundary.
+\end{itemize}
+
+So we need a more flexible formulation.
+
+\subsection{Slack Variables}
+
+Introduce slack variables \(\xi_i\ge 0\), one for each sample:
+\[
+y^{(i)}(w^T x^{(i)}+b)\ge 1-\xi_i.
+\]
+
+Then the optimization becomes
+\[
+\min_{\xi,w,b}\ \frac{1}{2}\|w\|_2^2 + C\sum_{i=1}^m \xi_i
+\]
+subject to
+\[
+y^{(i)}(w^T x^{(i)}+b)\ge 1-\xi_i,\qquad i=1,\dots,m,
+\]
+\[
+\xi_i\ge 0,\qquad i=1,\dots,m.
+\]
+
+\subsection{Interpretation of \(C\)}
+
+The parameter \(C>0\) balances:
+\begin{itemize}
+    \item large margin (\(\|w\|^2\) small),
+    \item classification error / margin violation (\(\sum \xi_i\) small).
+\end{itemize}
+
+\begin{itemize}
+    \item Large \(C\): penalize violations strongly, fewer training errors, but possibly overfit.
+    \item Small \(C\): allow more violations, wider margin, often better robustness.
+\end{itemize}
+
+\section{Dual Problem of Soft-Margin SVM}
+
+The dual problem becomes
+\[
+\max_{\alpha}\ \sum_{i=1}^m \alpha_i
+-\frac{1}{2}\sum_{i=1}^m\sum_{j=1}^m
+\alpha_i\alpha_j y^{(i)}y^{(j)}\langle x^{(i)},x^{(j)}\rangle
+\]
+subject to
+\[
+0\le \alpha_i \le C,\qquad i=1,\dots,m,
+\]
+and
+\[
+\sum_{i=1}^m \alpha_i y^{(i)}=0.
+\]
+
+This is almost the same as hard-margin SVM, except for the upper bound \(\alpha_i\le C\).
+
+\section{KKT Interpretation for Soft-Margin SVM}
+
+The KKT conditions imply:
+\[
+\alpha_i=0 \Rightarrow y^{(i)}(w^T x^{(i)}+b)\ge 1,
+\]
+\[
+0<\alpha_i<C \Rightarrow y^{(i)}(w^T x^{(i)}+b)=1,
+\]
+\[
+\alpha_i=C \Rightarrow y^{(i)}(w^T x^{(i)}+b)\le 1.
+\]
+
+Interpretation:
+\begin{itemize}
+    \item \(\alpha_i=0\): sample is safely outside the margin,
+    \item \(0<\alpha_i<C\): sample lies exactly on the margin,
+    \item \(\alpha_i=C\): sample is inside the margin or misclassified.
+\end{itemize}
+
+\section{Hinge Loss View}
+
+Soft-margin SVM can also be written as the unconstrained problem
+\[
+\min_{w,b}\ \frac{1}{2}\|w\|_2^2 + C\sum_{i=1}^m \max\{0, 1-y^{(i)}(w^T x^{(i)}+b)\}.
+\]
+
+The second term is called the \textbf{hinge loss}:
+\[
+\ell_{\text{hinge}}(x^{(i)},y^{(i)})=\max\{0, 1-y^{(i)}(w^T x^{(i)}+b)\}.
+\]
+
+So SVM can be understood as:
+\begin{itemize}
+    \item \(L_2\) regularization on \(w\),
+    \item plus hinge loss on training samples.
+\end{itemize}
+
+\section{Why Maximum Margin Helps}
+
+Compared with methods that just find \emph{some} separating boundary, SVM emphasizes the hardest points near the boundary.
+
+This is desirable because:
+\begin{itemize}
+    \item distant easy points are less informative,
+    \item nearby difficult points determine generalization,
+    \item the solution is unique under the convex optimization formulation.
+\end{itemize}
+
+This is one reason SVM often generalizes better than arbitrary separating classifiers.
+
+\section{From Linear to Nonlinear SVM}
+
+\subsection{Need for Nonlinear Decision Boundaries}
+
+A linear hyperplane may not be sufficient.
+Even after allowing soft margin, the boundary is still linear in the original input space.
+
+Key idea:
+\[
+x \mapsto \phi(x)
+\]
+map the input into a higher-dimensional feature space, and then learn a linear separator there.
+
+This leads to a nonlinear boundary in the original space.
+
+\subsection{Input Space and Feature Space}
+
+\begin{itemize}
+    \item \textbf{Input space}: where original samples \(x\) live.
+    \item \textbf{Feature space}: where transformed vectors \(\phi(x)\) live.
+\end{itemize}
+
+Sometimes the feature space can be very high-dimensional, even infinite-dimensional.
+
+\section{Feature Mapping}
+
+For example, if
+\[
+x=\begin{bmatrix}x_1\\x_2\end{bmatrix},
+\]
+a polynomial feature mapping may be
+\[
+\phi(x)=
+\begin{bmatrix}
+x_1\\
+x_1^2\\
+x_1^3\\
+x_2\\
+x_2^2\\
+x_2^3
+\end{bmatrix}.
+\]
+
+Then a linear classifier in \(\phi(x)\)-space becomes nonlinear in the original \(x\)-space.
+
+In SVM, the optimization depends on inner products, so after mapping we only need
+\[
+\langle \phi(x), \phi(z)\rangle.
+\]
+
+\section{Kernel Function}
+
+\subsection{Definition}
+
+A kernel function is defined as
+\[
+k(x,z)=\langle \phi(x),\phi(z)\rangle.
+\]
+
+This means:
+instead of explicitly computing \(\phi(x)\) and \(\phi(z)\), we directly compute their inner product.
+
+\subsection{Kernel Trick}
+
+If \(k(x,z)\) can be computed efficiently, then we can train SVM in the feature space without explicitly constructing \(\phi(x)\).
+
+This is called the \textbf{kernel trick}.
+
+The advantage is enormous when:
+\begin{itemize}
+    \item feature space dimension is very large,
+    \item or even infinite.
+\end{itemize}
+
+\section{Examples of Kernels}
+
+\subsection{Quadratic Kernel}
+
+Consider
+\[
+k(x,z)=(x^T z)^2.
+\]
+
+This corresponds to a feature mapping containing all pairwise products \(x_i x_j\).
+
+For example, if \(x\in\mathbb{R}^3\),
+\[
+\phi(x)=
+[x_1x_1,\ x_1x_2,\ x_1x_3,\ x_2x_1,\ x_2x_2,\ x_2x_3,\ x_3x_1,\ x_3x_2,\ x_3x_3]^T.
+\]
+
+Explicitly computing \(\phi(x)\) costs \(O(n^2)\), but computing
+\[
+k(x,z)=(x^T z)^2
+\]
+only costs \(O(n)\).
+
+\subsection{Polynomial Kernel}
+
+A more general polynomial kernel is
+\[
+k(x,z)=(x^T z + c)^d,
+\]
+where \(c\ge 0\) and \(d\) is the degree.
+
+This corresponds to monomials up to degree \(d\).
+
+\subsection{RBF Kernel}
+
+A very important kernel is the Gaussian RBF kernel:
+\[
+k(x,z)=\exp\left(-\frac{\|x-z\|_2^2}{2\sigma^2}\right).
+\]
+
+This corresponds to an infinite-dimensional feature mapping.
+
+It is widely used because it can represent highly nonlinear decision boundaries.
+
+\section{Kernelized SVM}
+
+To kernelize SVM, replace each inner product
+\[
+\langle x^{(i)},x^{(j)}\rangle
+\]
+by
+\[
+k(x^{(i)},x^{(j)}).
+\]
+
+Then the soft-margin dual becomes
+\[
+\max_{\alpha}\ \sum_{i=1}^m \alpha_i
+-\frac{1}{2}\sum_{i=1}^m\sum_{j=1}^m
+\alpha_i\alpha_j y^{(i)}y^{(j)}k(x^{(i)},x^{(j)})
+\]
+subject to
+\[
+0\le \alpha_i \le C,\qquad i=1,\dots,m,
+\]
+and
+\[
+\sum_{i=1}^m \alpha_i y^{(i)}=0.
+\]
+
+Prediction becomes
+\[
+f(x)=\sum_{i=1}^m \alpha_i^* y^{(i)} k(x^{(i)},x)+b^*.
+\]
+
+Thus the decision rule is
+\[
+\hat{y}=\text{sign}(f(x)).
+\]
+
+\section{Validity of Kernels}
+
+\subsection{Kernel Matrix}
+
+Given training samples \(x^{(1)},\dots,x^{(m)}\), define the kernel matrix
+\[
+K\in\mathbb{R}^{m\times m},\qquad K_{ij}=k(x^{(i)},x^{(j)}).
+\]
+
+If \(k\) is a valid kernel, then:
+\begin{itemize}
+    \item \(K\) must be symmetric,
+    \item \(K\) must be positive semidefinite.
+\end{itemize}
+
+\subsection{Mercer's Theorem}
+
+A function \(k(x,z)\) is a valid Mercer kernel if and only if, for any finite dataset, the corresponding kernel matrix is symmetric positive semidefinite.
+
+So to check whether a kernel is valid, we often ask:
+\[
+z^T K z \ge 0\quad \text{for all } z.
+\]
+
+\section{Span of the Data}
+
+One deep idea in SVM is that the solution lies in the span of training data.
+
+For linear SVM,
+\[
+w^*=\sum_{i=1}^m \alpha_i^* y^{(i)}x^{(i)}.
+\]
+
+This means \(w^*\) is not arbitrary in \(\mathbb{R}^n\); it is a linear combination of training samples.
+
+This insight explains why the dual formulation and kernels work so naturally.
+
+\section{Math Review: Inner Product Space}
+
+\subsection{Inner Product}
+
+An inner product on vector space \(V\) is a mapping
+\[
+\langle \cdot,\cdot \rangle : V\times V \to \mathbb{R}
+\]
+satisfying:
+\begin{itemize}
+    \item symmetry: \(\langle x,y\rangle=\langle y,x\rangle\),
+    \item linearity,
+    \item positive-definiteness: \(\langle x,x\rangle\ge 0\), and equality only for \(x=0\).
+\end{itemize}
+
+The induced norm is
+\[
+\|x\|=\sqrt{\langle x,x\rangle}.
+\]
+
+\subsection{Orthogonality}
+
+Two vectors are orthogonal if
+\[
+\langle x,y\rangle=0.
+\]
+
+This geometric language is essential for understanding margins, projections, and kernels.
+
+\section{Projection and Hilbert Space}
+
+The lecture also reviews:
+\begin{itemize}
+    \item projection onto a subspace,
+    \item Pythagorean theorem in inner product spaces,
+    \item Hilbert space as a complete inner product space.
+\end{itemize}
+
+This matters because many kernel methods implicitly work in very high-dimensional, even infinite-dimensional Hilbert spaces.
+
+So kernel SVM can still be understood geometrically as linear separation in a Hilbert feature space.
+
+\section{Comparison: Hard Margin, Soft Margin, Kernel SVM}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{3.2cm} m{4.2cm} m{6.0cm}}
+\toprule
+Method & Decision boundary & Main assumption / feature \\
+\midrule
+Hard-margin SVM & Linear & Data are linearly separable \\
+\addlinespace
+Soft-margin SVM & Linear & Allow violations via slack variables \(\xi_i\) \\
+\addlinespace
+Kernel SVM & Nonlinear in input space & Linear separator in feature space via kernels \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Common Exam Points}
+
+This lecture is very exam-friendly because many derivations are standard.
+
+Typical points include:
+\begin{itemize}
+    \item definition of functional margin and geometric margin,
+    \item deriving geometric margin formula,
+    \item converting maximum-margin problem to
+    \[
+    \min \frac12 \|w\|^2
+    \]
+    with margin constraints,
+    \item deriving the dual problem,
+    \item explaining support vectors,
+    \item finding \(w^*\) and \(b^*\) from \(\alpha_i^*\),
+    \item understanding soft-margin SVM and the role of \(C\),
+    \item writing hinge loss form,
+    \item explaining kernel trick,
+    \item identifying common kernels such as polynomial and RBF,
+    \item stating valid kernel condition: symmetric positive semidefinite kernel matrix.
+\end{itemize}
+
+\section{A Compact Formula Sheet}
+
+\subsection*{Decision boundary}
+\[
+w^T x+b=0
+\]
+
+\subsection*{Functional margin}
+\[
+\hat{\gamma}^{(i)} = y^{(i)}(w^T x^{(i)} + b)
+\]
+
+\subsection*{Geometric margin}
+\[
+\gamma^{(i)} = \frac{y^{(i)}(w^T x^{(i)}+b)}{\|w\|_2}
+\]
+
+\subsection*{Hard-margin primal}
+\[
+\min_{w,b}\ \frac12\|w\|_2^2
+\quad
+\text{s.t.}
+\quad
+y^{(i)}(w^T x^{(i)}+b)\ge 1
+\]
+
+\subsection*{Hard-margin dual}
+\[
+\max_{\alpha}\ \sum_i \alpha_i - \frac12\sum_{i,j}\alpha_i\alpha_j y^{(i)}y^{(j)}\langle x^{(i)},x^{(j)}\rangle
+\]
+\[
+\text{s.t. } \alpha_i\ge 0,\quad \sum_i \alpha_i y^{(i)}=0
+\]
+
+\subsection*{Recover \(w\)}
+\[
+w^*=\sum_i \alpha_i^* y^{(i)}x^{(i)}
+\]
+
+\subsection*{Recover \(b\)}
+\[
+b^*= y^{(i)} - w^{*T}x^{(i)}
+\quad \text{for a support vector}
+\]
+
+\subsection*{Soft-margin primal}
+\[
+\min_{\xi,w,b}\ \frac12\|w\|^2 + C\sum_i \xi_i
+\]
+\[
+\text{s.t. } y^{(i)}(w^T x^{(i)}+b)\ge 1-\xi_i,\quad \xi_i\ge 0
+\]
+
+\subsection*{Hinge loss form}
+\[
+\min_{w,b}\ \frac12\|w\|^2 + C\sum_i \max\{0,1-y^{(i)}(w^T x^{(i)}+b)\}
+\]
+
+\subsection*{Kernel}
+\[
+k(x,z)=\langle \phi(x),\phi(z)\rangle
+\]
+
+\subsection*{Kernel SVM prediction}
+\[
+f(x)=\sum_i \alpha_i^* y^{(i)} k(x^{(i)},x)+b^*
+\]
+
+\section{Final Summary}
+
+Lecture 4 builds the full logic of SVM:
+
+\begin{itemize}
+    \item We start from linear classification and ask which separating hyperplane is best.
+    \item Functional margin measures signed confidence but is scale-dependent.
+    \item Geometric margin measures true distance to the hyperplane.
+    \item Maximizing geometric margin leads to the hard-margin SVM optimization problem.
+    \item Duality shows that the solution depends only on inner products and support vectors.
+    \item Soft-margin SVM handles non-separable data through slack variables and hinge loss.
+    \item Kernel methods replace inner products by kernel functions, allowing nonlinear decision boundaries without explicitly computing high-dimensional features.
+\end{itemize}
+
+Conceptually, the lecture forms the chain:
+\[
+\text{linear separator}
+\rightarrow
+\text{maximum margin}
+\rightarrow
+\text{dual formulation}
+\rightarrow
+\text{support vectors}
+\rightarrow
+\text{kernel trick}
+\rightarrow
+\text{nonlinear SVM}.
+\]
+
+\end{document}

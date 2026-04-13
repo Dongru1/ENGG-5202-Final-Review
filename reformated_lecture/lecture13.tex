@@ -1,0 +1,835 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{longtable}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 13: Neural Networks}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+This lecture introduces the basic neural network viewpoint behind linear models and multi-layer perceptrons.
+The lecture is organized into three parts:
+\begin{enumerate}
+    \item Computational graph of linear models,
+    \item Fully-connected layers,
+    \item Some other layer types.
+\end{enumerate}
+
+A central theme is that many familiar models, such as linear regression and logistic regression, can be represented as computational graphs.
+This viewpoint naturally leads to forward computation, back-propagation, and modern neural network design.
+
+\section{Computational Graphs of Linear Models}
+
+\subsection{Linear Regression as a Computational Graph}
+
+Recall the linear regression model:
+\[
+y = w_1 x_1 + w_2 x_2 + \cdots + w_n x_n + b.
+\]
+
+For one sample, the squared error loss may be written as
+\[
+J = \|y - \hat{y}\|_2^2,
+\]
+where \(\hat{y}\) denotes the ground-truth target.
+
+This model can be represented as a computational graph:
+\begin{itemize}
+    \item each input node corresponds to one feature value \(x_1,\dots,x_n\),
+    \item one additional constant input \(x_0 = 1\) is used for the bias term,
+    \item the parameters are \(w_1,\dots,w_n\) and \(b\),
+    \item the output node computes a weighted sum.
+\end{itemize}
+
+The computational graph representation makes it easy to organize both forward evaluation and backward differentiation.
+
+\subsection{Binary Logistic Regression as a Computational Graph}
+
+For binary logistic regression, define the logit
+\[
+z = w_1 x_1 + w_2 x_2 + \cdots + w_n x_n + b.
+\]
+
+The predicted probability is
+\[
+\sigma(z) = \frac{1}{1+e^{-z}}.
+\]
+
+For binary label \(\hat{y} \in \{0,1\}\), the cross-entropy loss is
+\[
+J = -\hat{y}\log \sigma(z) - (1-\hat{y})\log(1-\sigma(z)).
+\]
+
+This can also be represented by a computational graph:
+\[
+x \rightarrow z \rightarrow \sigma(z) \rightarrow J.
+\]
+
+\subsection{Multi-Class Logistic Regression as a Computational Graph}
+
+For \(C\)-class classification, define class scores
+\[
+y_1 = w_{11}x_1 + w_{12}x_2 + \cdots + w_{1n}x_n + b_1,
+\]
+\[
+y_2 = w_{21}x_1 + w_{22}x_2 + \cdots + w_{2n}x_n + b_2,
+\]
+\[
+\vdots
+\]
+\[
+y_C = w_{C1}x_1 + w_{C2}x_2 + \cdots + w_{Cn}x_n + b_C.
+\]
+
+Then apply the softmax function:
+\[
+p_k = \frac{\exp(y_k)}{\sum_{i=1}^C \exp(y_i)}, \qquad k=1,\dots,C.
+\]
+
+For one-hot label vector
+\[
+\hat{y} = (\hat{y}_1,\hat{y}_2,\dots,\hat{y}_C),
+\]
+the cross-entropy loss is
+\[
+J(W,b) = -\sum_{i=1}^C \hat{y}_i \log p_i.
+\]
+
+This is exactly the structure of a simple neural network classifier:
+\[
+x \rightarrow \text{linear layer} \rightarrow \text{softmax} \rightarrow \text{loss}.
+\]
+
+\section{Fully-Connected Layers}
+
+\subsection{Definition}
+
+The linear mapping from input vector \(x\) to output vector \(y\) is called a \textbf{fully-connected layer}.
+
+Let
+\[
+x \in \mathbb{R}^n,\qquad
+W \in \mathbb{R}^{C \times n},\qquad
+b \in \mathbb{R}^C.
+\]
+
+Then the layer output is
+\[
+y = Wx + b.
+\]
+
+Equivalently, in component form,
+\[
+y_i = \sum_{j=1}^n W_{ij}x_j + b_i, \qquad i=1,\dots,C.
+\]
+
+This is one of the most fundamental building blocks in neural networks.
+
+\subsection{Interpretation}
+
+A fully-connected layer performs:
+\begin{itemize}
+    \item a linear transformation of the input,
+    \item followed, in most neural networks, by a nonlinearity.
+\end{itemize}
+
+Without nonlinearities between layers, stacking multiple fully-connected layers is still equivalent to a single linear layer.
+
+Indeed, if
+\[
+h = W_1 x + b_1,
+\qquad
+y = W_2 h + b_2,
+\]
+then
+\[
+y = W_2(W_1 x + b_1) + b_2 = (W_2W_1)x + (W_2b_1 + b_2),
+\]
+which is still a linear transformation of \(x\).
+
+Therefore, nonlinear activation layers are essential for neural networks to model nonlinear functions.
+
+\section{Computational Graph and Back-Propagation}
+
+\subsection{What is a Computational Graph?}
+
+A computational graph is a graphical representation of a composition of functions.
+
+For example, suppose
+\[
+u = bc,\qquad v = a + u,\qquad J = 3v.
+\]
+
+Then the derivatives can be computed backward:
+\[
+\frac{\partial J}{\partial v},\qquad
+\frac{\partial J}{\partial u}
+=
+\frac{\partial J}{\partial v}\frac{\partial v}{\partial u},\qquad
+\frac{\partial J}{\partial a}
+=
+\frac{\partial J}{\partial v}\frac{\partial v}{\partial a},
+\]
+\[
+\frac{\partial J}{\partial b}
+=
+\frac{\partial J}{\partial u}\frac{\partial u}{\partial b},\qquad
+\frac{\partial J}{\partial c}
+=
+\frac{\partial J}{\partial u}\frac{\partial u}{\partial c}.
+\]
+
+This is just repeated application of the chain rule.
+
+\subsection{Forward Computation and Back-Propagation}
+
+For each layer in a neural network, we distinguish:
+
+\paragraph{Forward computation}
+Compute outputs from lower layers to higher layers.
+
+\paragraph{Backward computation (back-propagation)}
+Compute gradients from higher layers to lower layers.
+
+Thus each training iteration usually consists of:
+\begin{enumerate}
+    \item forward pass: compute predictions and loss,
+    \item backward pass: compute gradients for parameter updates.
+\end{enumerate}
+
+\subsection{Gradients of a Fully-Connected Layer}
+
+Suppose the layer computes
+\[
+y = Wx + b.
+\]
+
+Assume the upstream gradient
+\[
+\frac{\partial J}{\partial y}
+\]
+is already known.
+
+Then the backward outputs are:
+\[
+\frac{\partial J}{\partial x} = W^T \frac{\partial J}{\partial y},
+\]
+\[
+\frac{\partial J}{\partial W} = \frac{\partial J}{\partial y} x^T,
+\]
+\[
+\frac{\partial J}{\partial b} = \frac{\partial J}{\partial y}.
+\]
+
+These formulas are among the most important identities for neural network training.
+
+\section{Softmax and Cross-Entropy Layers}
+
+\subsection{Cross-Entropy Loss Layer}
+
+Input:
+\[
+p = [p_1,p_2,\dots,p_C],\qquad
+\hat{y} = [\hat{y}_1,\hat{y}_2,\dots,\hat{y}_C].
+\]
+
+Output:
+\[
+J = -\sum_{i=1}^C \hat{y}_i \log p_i.
+\]
+
+There are no learnable parameters in the loss layer.
+
+For one-hot labels, the derivative with respect to \(p_i\) is
+\[
+\frac{\partial J}{\partial p_i}
+=
+-\frac{\hat{y}_i}{p_i}.
+\]
+Equivalently,
+\[
+\frac{\partial J}{\partial p_i}
+=
+\begin{cases}
+-\dfrac{1}{p_i}, & \hat{y}_i=1,\\
+0, & \hat{y}_i=0.
+\end{cases}
+\]
+
+In particular, if exactly one class is correct, then only that class contributes nonzero gradient.
+
+\subsection{Softmax Layer}
+
+The softmax layer maps logits \(y = [y_1,\dots,y_C]\) to probabilities \(p = [p_1,\dots,p_C]\):
+\[
+p_i = \frac{e^{y_i}}{\sum_{j=1}^C e^{y_j}}.
+\]
+
+A useful derivative identity is
+\[
+\frac{\partial p_i}{\partial y_j}
+=
+p_i(\delta_{ij}-p_j),
+\]
+where \(\delta_{ij}\) is the Kronecker delta.
+
+Thus given upstream gradients \(\frac{\partial J}{\partial p_i}\), the gradient with respect to the logits is
+\[
+\frac{\partial J}{\partial y_i}
+=
+\sum_{j=1}^C \frac{\partial J}{\partial p_j}\frac{\partial p_j}{\partial y_i}.
+\]
+
+In the common softmax + cross-entropy combination with one-hot labels, this simplifies to
+\[
+\frac{\partial J}{\partial y_i} = p_i - \hat{y}_i.
+\]
+
+This simplification is extremely important in practice.
+
+\section{Mini-Batch Training and SGD}
+
+\subsection{Mini-Batch Objective}
+
+For large-scale datasets, neural networks are usually trained by stochastic gradient descent (SGD) or mini-batch SGD.
+
+Suppose a mini-batch contains \(N\) samples:
+\[
+\{x^{(1)}, x^{(2)}, \dots, x^{(N)}\}.
+\]
+
+If the per-sample losses are \(J^{(1)},\dots,J^{(N)}\), then the mini-batch loss is
+\[
+J = \frac{1}{N}\sum_{i=1}^N J^{(i)}.
+\]
+
+Hence the parameter gradients are the average of the per-sample gradients:
+\[
+\frac{\partial J}{\partial W}
+=
+\frac{1}{N}\sum_{i=1}^N \frac{\partial J^{(i)}}{\partial W},
+\]
+\[
+\frac{\partial J}{\partial b}
+=
+\frac{1}{N}\sum_{i=1}^N \frac{\partial J^{(i)}}{\partial b}.
+\]
+
+\subsection{Importance}
+
+Mini-batch training provides a compromise between:
+\begin{itemize}
+    \item full-batch gradient descent, which is accurate but slow,
+    \item pure stochastic gradient descent, which is noisy but cheap.
+\end{itemize}
+
+\section{Multi-Layer Perceptron (MLP)}
+
+\subsection{Basic Structure}
+
+A neural network with multiple fully-connected layers is called a \textbf{multi-layer perceptron} (MLP).
+
+A typical MLP looks like:
+\[
+x \rightarrow \text{FC} \rightarrow \text{activation} \rightarrow \text{FC} \rightarrow \text{activation} \rightarrow \cdots \rightarrow \text{output layer}.
+\]
+
+Each fully-connected layer has its own learnable parameters.
+
+\subsection{Why Nonlinearity is Necessary}
+
+If we stack multiple fully-connected layers without nonlinearities, the whole network collapses into one linear transformation.
+Hence nonlinear activation functions must be inserted between layers.
+
+\subsection{Expressive Power}
+
+A shallow model such as logistic regression may not have enough capacity to model highly nonlinear decision boundaries.
+
+Neural networks with multiple layers can approximate highly nonlinear functions much more effectively.
+In practice, deeper networks can represent complicated functions using fewer neurons per layer than very shallow networks.
+
+\subsection{Feature Learning View}
+
+The last fully-connected layer with its activation can often be interpreted as a linear classifier on top of learned features.
+
+All preceding layers act as a sequence of feature transformations:
+\begin{itemize}
+    \item low-level layers learn general patterns,
+    \item high-level layers learn task-specific representations,
+    \item the final layer performs classification or regression on these learned features.
+\end{itemize}
+
+\section{Example: MNIST and Learned Representations}
+
+The lecture uses the MNIST handwritten digit dataset as an example.
+The dataset contains many grayscale digit images, and each image can be vectorized before being fed into an MLP.
+
+If the image size is \(32 \times 32\), then the input vector has dimension
+\[
+32 \times 32 = 1024.
+\]
+
+This illustrates how an image can be converted into a vector for a fully-connected neural network.
+
+The main idea is that the network gradually transforms raw pixel values into more discriminative features.
+
+\section{Nonlinearity Layers}
+
+\subsection{Sigmoid Layer}
+
+The sigmoid function is
+\[
+\sigma(z) = \frac{1}{1+e^{-z}}.
+\]
+
+Applied elementwise to a vector \(z = [z_1,\dots,z_N]\), the output is
+\[
+y_i = \sigma(z_i), \qquad i=1,\dots,N.
+\]
+
+Given upstream gradient \(\frac{\partial J}{\partial y_i}\), the backward output is
+\[
+\frac{\partial J}{\partial z_i}
+=
+\frac{\partial J}{\partial y_i}\sigma(z_i)\bigl(1-\sigma(z_i)\bigr).
+\]
+
+Common uses:
+\begin{itemize}
+    \item output layer for binary classification,
+    \item gating mechanism in some neural network architectures.
+\end{itemize}
+
+\subsection{Tanh Layer}
+
+The hyperbolic tangent function is
+\[
+\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}}.
+\]
+
+It maps real numbers to \([-1,1]\).
+
+Applied elementwise,
+\[
+y_i = \tanh(z_i).
+\]
+
+Backward derivative:
+\[
+\frac{\partial J}{\partial z_i}
+=
+\frac{\partial J}{\partial y_i}\bigl(1-\tanh^2(z_i)\bigr).
+\]
+
+Compared with sigmoid, tanh is zero-centered, but in modern feedforward networks it is used less frequently than ReLU-type activations.
+
+\subsection{ReLU Layer}
+
+The ReLU activation is
+\[
+y_i = \max(0,x_i).
+\]
+
+Its backward rule is
+\[
+\frac{\partial J}{\partial x_i}
+=
+\begin{cases}
+\frac{\partial J}{\partial y_i}, & x_i > 0,\\[4pt]
+0, & x_i \le 0.
+\end{cases}
+\]
+
+ReLU is widely used because it is simple and usually enables faster optimization.
+
+\subsection{Leaky ReLU Layer}
+
+Leaky ReLU is a modification of ReLU:
+\[
+y_i =
+\begin{cases}
+\alpha x_i, & x_i < 0,\\[4pt]
+x_i, & x_i \ge 0,
+\end{cases}
+\]
+where \(\alpha > 0\) is a small constant.
+
+Its backward rule is
+\[
+\frac{\partial J}{\partial x_i}
+=
+\begin{cases}
+\alpha \frac{\partial J}{\partial y_i}, & x_i < 0,\\[4pt]
+\frac{\partial J}{\partial y_i}, & x_i \ge 0.
+\end{cases}
+\]
+
+It addresses the zero-gradient issue of ordinary ReLU on negative inputs.
+
+\section{Loss Layers}
+
+\subsection{Mean Squared Error (MSE) / \(L_2\) Loss}
+
+For regression, suppose predictions are
+\[
+z^{(1)}, z^{(2)}, \dots, z^{(m)}
+\]
+and targets are
+\[
+\hat{z}^{(1)}, \hat{z}^{(2)}, \dots, \hat{z}^{(m)}.
+\]
+
+The MSE loss is
+\[
+J = \frac{1}{2m}\sum_{i=1}^m \left(z^{(i)}-\hat{z}^{(i)}\right)^2.
+\]
+
+Its derivative is
+\[
+\frac{\partial J}{\partial z^{(i)}} = \frac{1}{m}\left(z^{(i)}-\hat{z}^{(i)}\right).
+\]
+
+\subsection{\(L_1\) Loss}
+
+The \(L_1\) loss is
+\[
+J = \frac{1}{m}\sum_{i=1}^m \left|z^{(i)}-\hat{z}^{(i)}\right|.
+\]
+
+A subgradient with respect to \(z^{(i)}\) is
+\[
+\frac{\partial J}{\partial z^{(i)}}
+=
+\begin{cases}
+\frac{1}{m}, & z^{(i)} > \hat{z}^{(i)},\\[4pt]
+-\frac{1}{m}, & z^{(i)} < \hat{z}^{(i)}.
+\end{cases}
+\]
+
+At equality, any value in the interval \([-\frac{1}{m},\frac{1}{m}]\) is a valid subgradient.
+
+\(L_1\) loss is often more robust to outliers than squared loss.
+
+\section{Why Deep Neural Networks?}
+
+\subsection{Theoretical Motivation}
+
+A sufficiently large three-layer neural network can approximate any nonlinear function.
+However, if the target function is very complex, a shallow network may require a huge number of hidden neurons.
+
+A deeper network can often represent the same function more efficiently using:
+\begin{itemize}
+    \item more layers,
+    \item fewer neurons per layer.
+\end{itemize}
+
+\subsection{Practical Motivation}
+
+Deep architectures allow hierarchical representation learning:
+\begin{itemize}
+    \item early layers learn simple features,
+    \item middle layers compose them into more meaningful patterns,
+    \item later layers become closely aligned with the prediction task.
+\end{itemize}
+
+\section{Branching, Concatenation, and Addition}
+
+\subsection{Branching}
+
+A group of neurons can feed into two or more different fully-connected layers.
+This creates branches in the network.
+
+\subsection{Concatenation}
+
+Two feature vectors can be concatenated to form a longer feature vector:
+\[
+z = [z^{(1)}; z^{(2)}].
+\]
+
+This is useful when combining information from multiple branches.
+
+\subsection{Addition}
+
+Two vectors of the same shape can also be added:
+\[
+z = z^{(1)} + z^{(2)}.
+\]
+
+This idea is fundamental in residual-style architectures, although the lecture only introduces the operation itself at a basic level.
+
+\section{Batch Normalization}
+
+\subsection{Motivation}
+
+When neural networks are trained using mini-batches, different mini-batches may have different feature distributions.
+This phenomenon makes optimization harder.
+
+Batch Normalization (BN) normalizes feature activations to reduce this instability and make training easier.
+
+\subsection{Forward Computation}
+
+Let a mini-batch be denoted by \(B\).
+For one feature dimension, estimate the batch mean and variance:
+\[
+\mu_B = \frac{1}{|B|}\sum_{x \in B} x,
+\]
+\[
+\sigma_B^2 = \frac{1}{|B|}\sum_{x \in B}(x-\mu_B)^2.
+\]
+
+Normalize:
+\[
+\tilde{x} = \frac{x-\mu_B}{\sqrt{\sigma_B^2 + \varepsilon}},
+\]
+where \(\varepsilon > 0\) is a small constant for numerical stability.
+
+Then apply learnable scale and shift parameters:
+\[
+\mathrm{BN}(x) = \gamma \odot \tilde{x} + \beta.
+\]
+
+Here:
+\begin{itemize}
+    \item \(\gamma\) is a learnable scaling parameter,
+    \item \(\beta\) is a learnable offset,
+    \item \(\odot\) denotes elementwise multiplication.
+\end{itemize}
+
+\subsection{Running Statistics}
+
+During training, running estimates of the mean and variance are often maintained:
+\[
+\hat{\mu}^{(t+1)} = \rho\,\hat{\mu}^{(t)} + (1-\rho)\,\mu_B,
+\qquad
+\hat{\sigma}^{2\,(t+1)} = \rho\,\hat{\sigma}^{2\,(t)} + (1-\rho)\,\sigma_B^2,
+\]
+where \(\rho\) is the momentum (commonly \(0.9\)).
+
+\subsection{Testing}
+
+At test time, two possibilities exist:
+\begin{itemize}
+    \item compute statistics from the current batch,
+    \item use the running mean and variance estimated during training.
+\end{itemize}
+
+In practice, the second choice is more common.
+
+\subsection{Advantages of Batch Normalization}
+
+Batch normalization can:
+\begin{itemize}
+    \item accelerate convergence,
+    \item allow larger learning rates,
+    \item reduce sensitivity to initialization,
+    \item make more activation functions usable in practice.
+\end{itemize}
+
+\section{Dropout}
+
+\subsection{Motivation}
+
+Deep networks have large model capacity and may overfit, especially on small datasets.
+
+Dropout is a regularization method that randomly removes a proportion of neurons during training, forcing the network to avoid relying too much on any one subset of features.
+
+\subsection{Training-Time Behavior}
+
+Given input vector
+\[
+z = [z_1,z_2,\dots,z_n]
+\]
+and dropout ratio \(p \in [0,1]\), dropout randomly sets a proportion \(p\) of the entries to zero.
+
+Thus the forward output is a masked version of \(z\).
+
+During back-propagation, if a neuron was dropped in the forward pass, then its gradient is set to zero.
+
+\subsection{Inference-Time Behavior}
+
+At test time, dropout is turned off.
+To keep the expected activation magnitude consistent, one common strategy is to scale the activations:
+\[
+[(1-p)z_1,(1-p)z_2,\dots,(1-p)z_n].
+\]
+
+\subsection{Remarks}
+
+Dropout usually increases training loss because it makes training harder.
+However, on small datasets it often improves test performance by reducing overfitting.
+
+Its benefit is usually smaller on very large datasets.
+
+\paragraph{Placement guideline}
+A common practice is to place dropout after hidden fully-connected layers, but not on the topmost fully-connected output layer.
+
+\section{Modern MLP Design}
+
+A modern MLP often follows the pattern:
+\[
+\text{FC} \rightarrow \text{BN} \rightarrow \text{PReLU / Leaky ReLU}
+\]
+repeated multiple times.
+
+General design principles include:
+\begin{itemize}
+    \item normalize each input feature dimension,
+    \item use batch normalization between linear and nonlinear layers,
+    \item use ReLU-family activations,
+    \item optionally use dropout after fully-connected layers,
+    \item attach one or more loss functions at the top or intermediate layers.
+\end{itemize}
+
+\section{Autoencoders}
+
+\subsection{Basic Idea}
+
+An autoencoder is an unsupervised learning model that learns to encode high-dimensional inputs into low-dimensional representations and then reconstruct the original input.
+
+It consists of:
+\begin{itemize}
+    \item an encoder,
+    \item a decoder.
+\end{itemize}
+
+\subsection{Structure}
+
+The encoder gradually reduces the number of neurons layer by layer:
+\[
+x \rightarrow \text{encoder} \rightarrow h,
+\]
+where \(h\) is a low-dimensional code.
+
+The decoder reconstructs the input:
+\[
+h \rightarrow \text{decoder} \rightarrow \tilde{x}.
+\]
+
+In many designs, the encoder and decoder are symmetric.
+
+\subsection{Loss Function}
+
+Given inputs
+\[
+x^{(1)},x^{(2)},\dots,x^{(N)}
+\]
+and reconstructions
+\[
+\tilde{x}^{(1)},\tilde{x}^{(2)},\dots,\tilde{x}^{(N)},
+\]
+the reconstruction loss is
+\[
+J = \frac{1}{2N}\sum_{i=1}^N \|x^{(i)} - \tilde{x}^{(i)}\|_2^2.
+\]
+
+Thus the network is trained to reconstruct its own inputs.
+
+\subsection{Relation to PCA}
+
+Both PCA and autoencoders aim to produce low-dimensional codes.
+However:
+\begin{itemize}
+    \item PCA is a linear dimensionality reduction method,
+    \item autoencoders can learn nonlinear encodings if nonlinear layers are used.
+\end{itemize}
+
+Therefore, autoencoders are a neural-network-based extension of the dimensionality reduction idea.
+
+\subsection{Empirical Illustration Mentioned in Lecture}
+
+The lecture also presents qualitative low-dimensional code visualizations comparing PCA and autoencoders on digit data,
+and cites a classic autoencoder illustration (Hinton, \textit{Science} 2006) to motivate encoder-decoder representations.
+
+\section{Summary Table of Common Layers}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{3.0cm} m{4.0cm} m{5.7cm}}
+\toprule
+Layer Type & Forward Rule & Main Use \\
+\midrule
+Fully-connected & \(y = Wx + b\) & Linear transformation of features \\
+\addlinespace
+Sigmoid & \(\sigma(z)=\frac{1}{1+e^{-z}}\) & Binary output or gating \\
+\addlinespace
+Tanh & \(\tanh(z)\) & Nonlinearity with range \([-1,1]\) \\
+\addlinespace
+ReLU & \(\max(0,x)\) & Common hidden-layer activation \\
+\addlinespace
+Leaky ReLU & \(\max(\alpha x, x)\) & Prevent zero gradient on negative side \\
+\addlinespace
+Softmax & \(p_i=\frac{e^{y_i}}{\sum_j e^{y_j}}\) & Multi-class probabilities \\
+\addlinespace
+BatchNorm & Normalize then scale/shift & Stabilize training \\
+\addlinespace
+Dropout & Randomly zero activations & Regularization \\
+\addlinespace
+MSE loss & \(\frac{1}{2m}\sum (z-\hat{z})^2\) & Regression \\
+\addlinespace
+\(L_1\) loss & \(\frac{1}{m}\sum |z-\hat{z}|\) & Robust regression \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Common Exam Points}
+
+This lecture is especially important for final review because it introduces the neural network viewpoint and the standard forward/backward formulas.
+
+Typical exam points include:
+\begin{itemize}
+    \item expressing linear regression or logistic regression as a computational graph,
+    \item writing the forward and backward formulas of a fully-connected layer,
+    \item computing the derivatives of common activations such as sigmoid and ReLU,
+    \item understanding softmax and cross-entropy,
+    \item explaining why nonlinearities are necessary,
+    \item explaining the roles of batch normalization and dropout,
+    \item describing the basic structure and objective of an autoencoder.
+\end{itemize}
+
+\section{Final Summary}
+
+This lecture introduces neural networks from the perspective of computational graphs.
+
+\begin{itemize}
+    \item Linear regression, logistic regression, and multi-class softmax classifiers can all be represented as computational graphs.
+    \item The fully-connected layer performs the basic linear transformation \(y=Wx+b\).
+    \item Back-propagation is repeated application of the chain rule on the computational graph.
+    \item Nonlinear activation functions such as sigmoid, tanh, ReLU, and Leaky ReLU provide the expressive power missing from stacked linear layers.
+    \item Batch normalization and dropout are important techniques for improving optimization and generalization.
+    \item Autoencoders provide a neural-network approach to unsupervised representation learning.
+\end{itemize}
+
+Conceptually, the lecture connects classical pattern recognition models with modern neural network design:
+\[
+\text{linear model} \rightarrow \text{computational graph} \rightarrow \text{back-propagation} \rightarrow \text{deep neural network}.
+\]
+
+\end{document}

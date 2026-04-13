@@ -1,0 +1,891 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{longtable}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 11: Ensemble Methods}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+This lecture introduces ensemble learning, a framework that combines multiple models in order to improve predictive performance.
+The lecture is organized into four parts:
+\begin{enumerate}
+    \item Introduction of Ensemble,
+    \item Bagging,
+    \item Boosting,
+    \item Gradient Boosting.
+\end{enumerate}
+
+The key motivation is simple:
+a single classifier is rarely perfect, and different classifiers may make different mistakes.
+If these mistakes are complementary, then combining multiple classifiers may lead to a stronger final predictor.
+
+\section{Why Ensemble Methods?}
+
+\subsection{Motivation}
+
+No individual classifier is perfect.
+Different classifiers may make errors on different training examples.
+Hence, one classifier may correctly classify examples that another classifier gets wrong.
+
+This complementary behavior suggests that it may be beneficial to combine multiple classifiers instead of relying on a single model.
+
+\subsection{Basic Idea}
+
+The core idea of ensemble learning is:
+\begin{itemize}
+    \item train a set of base classifiers,
+    \item combine their outputs to produce the final decision.
+\end{itemize}
+
+Common combination strategies include:
+\begin{itemize}
+    \item unweighted voting,
+    \item weighted voting,
+    \item averaging for regression,
+    \item stacking (use base-model predictions as meta-features for a second-level model).
+\end{itemize}
+
+\subsection{General Description}
+
+An ensemble method constructs a collection of base learners from the training data and predicts the label of a test sample by aggregating the predictions of these learners.
+
+For classification, aggregation is often by majority vote.
+For regression, aggregation is often by averaging.
+
+\section{Conditions for Successful Ensemble Learning}
+
+Ensemble methods tend to work well when the following conditions approximately hold:
+
+\begin{enumerate}
+    \item The base classifiers are diverse or weakly correlated.
+    \item Each base classifier performs at least slightly better than random guessing.
+    \item The base learner is unstable, meaning that small perturbations in the training set can lead to different learned models.
+\end{enumerate}
+
+Typical unstable learners include:
+\begin{itemize}
+    \item unpruned decision trees,
+    \item artificial neural networks,
+    \item other high-variance models.
+\end{itemize}
+
+If all base classifiers are almost identical, then combining them gives little benefit.
+Therefore, diversity is a central principle in ensemble learning.
+
+\section{Ways to Construct Ensemble Classifiers}
+
+There are several general strategies for constructing ensembles.
+
+\subsection{Manipulating the Training Set}
+
+Examples include:
+\begin{itemize}
+    \item bagging,
+    \item boosting,
+    \item random forests.
+\end{itemize}
+
+\subsection{Manipulating Input Features}
+
+Different base learners may be trained on different subsets of features.
+Random forests are a major example of this idea.
+
+\subsection{Manipulating Class Labels}
+
+An example is error-correcting output coding.
+
+\subsection{Manipulating the Learning Algorithm}
+
+One may inject randomness directly into the learning process, for example through random initial weights in neural networks.
+
+\section{Bagging}
+
+\subsection{Definition}
+
+Bagging stands for \textbf{Bootstrap Aggregating}.
+
+The procedure is:
+\begin{enumerate}
+    \item Start from the original dataset \(D\) containing \(N\) training examples.
+    \item Generate \(M\) bootstrap datasets
+    \[
+    \tilde{D}_1,\tilde{D}_2,\dots,\tilde{D}_M
+    \]
+    by sampling from \(D\) with replacement.
+    \item Train one base model \(h_m\) on each bootstrap dataset \(\tilde{D}_m\).
+    \item Aggregate the models into a final predictor.
+\end{enumerate}
+
+For regression, the final predictor is often
+\[
+h(x) = \frac{1}{M}\sum_{m=1}^M h_m(x).
+\]
+
+For classification, the final decision is usually obtained by majority voting.
+
+\subsection{Bootstrap Sampling}
+
+Each bootstrap sample has the same size as the original dataset, but since sampling is with replacement, some training examples appear multiple times while others do not appear at all.
+
+This makes the bootstrap samples similar but not identical, which introduces diversity among the trained base learners.
+
+\subsection{Why About 63.2\% of the Original Data Appear?}
+
+Consider one particular training example.
+The probability that it is not selected in one draw is
+\[
+1 - \frac{1}{N}.
+\]
+Since a bootstrap sample draws \(N\) times with replacement, the probability that this example is never selected is
+\[
+\left(1-\frac{1}{N}\right)^N.
+\]
+As \(N\) becomes large,
+\[
+\left(1-\frac{1}{N}\right)^N \approx e^{-1} \approx 0.368.
+\]
+
+Therefore, the probability that the example appears at least once in the bootstrap sample is
+\[
+1 - 0.368 = 0.632.
+\]
+
+Hence each bootstrap sample contains about \(63.2\%\) distinct examples from the original dataset.
+This is why bagging is sometimes associated with the \textbf{0.632 bootstrap}.
+
+\subsection{Properties of Bagging}
+
+Bagging is particularly useful for:
+\begin{itemize}
+    \item high-variance models,
+    \item noisy data,
+    \item reducing overfitting caused by instability of the base learner,
+    \item increasing effective representation capacity when combining many simple weak learners (e.g., decision stumps).
+\end{itemize}
+
+The main effect of bagging is variance reduction.
+It usually does not reduce bias very much.
+
+\section{Random Forests}
+
+\subsection{Basic Idea}
+
+Random forests are an ensemble of decision trees constructed by combining:
+\begin{itemize}
+    \item bagging on the training data,
+    \item random feature selection during tree construction.
+\end{itemize}
+
+Each tree is trained on a bootstrap sample, just like in bagging.
+In addition, at each internal node of the tree, only a random subset of the features is considered for choosing the split.
+
+\subsection{Tree Construction}
+
+Suppose the full feature space has \(D\) features.
+A common strategy is:
+\begin{itemize}
+    \item at each split, randomly select \(\sqrt{D}\) features,
+    \item choose the best split only among these selected features.
+\end{itemize}
+
+The trees are usually grown deep, often without pruning.
+
+\subsection{Why Random Feature Selection Helps}
+
+If all trees always use the strongest feature, then many trees will become highly correlated.
+By forcing different trees to look at different subsets of features, the model reduces correlation among trees.
+
+Lower correlation among the base learners improves the effectiveness of averaging and voting.
+
+\subsection{Prediction}
+
+For classification:
+\[
+\hat{y} = \mathrm{majority\ vote}\{h_1(x),h_2(x),\dots,h_M(x)\}.
+\]
+
+For regression:
+\[
+\hat{y} = \frac{1}{M}\sum_{m=1}^M h_m(x).
+\]
+
+\section{Boosting}
+
+\subsection{Main Idea}
+
+Boosting is another ensemble strategy, but unlike bagging, it trains base learners sequentially rather than independently.
+
+The central idea is:
+\begin{itemize}
+    \item start with a weak learner,
+    \item identify which samples are difficult,
+    \item focus more on those difficult samples in later rounds.
+\end{itemize}
+
+Thus boosting adaptively modifies the training distribution over time.
+
+\subsection{Generic Procedure}
+
+A high-level view of boosting is:
+
+\begin{enumerate}
+    \item Train a weak learner on the training data.
+    \item Measure the error on each training example.
+    \item Increase the importance of the examples that were misclassified.
+    \item Train the next weak learner using the updated importance weights.
+    \item Repeat.
+\end{enumerate}
+
+\subsection{Characteristics}
+
+Boosting differs from bagging in two major ways:
+\begin{itemize}
+    \item the models are trained sequentially rather than in parallel,
+    \item later models depend on the mistakes of earlier models.
+\end{itemize}
+
+Boosting can reduce both variance and bias, whereas bagging mainly reduces variance.
+
+\section{AdaBoost}
+
+\subsection{Setting}
+
+AdaBoost is one of the most classical boosting algorithms.
+Assume binary classification and a sequence of weak classifiers
+\[
+C_1, C_2, \dots, C_T.
+\]
+
+Each training example \(x_j\) has a weight \(w_j^{(i)}\) at round \(i\).
+
+Initially, the weights are uniform:
+\[
+w_j^{(1)} = \frac{1}{N}, \qquad j=1,\dots,N.
+\]
+
+\subsection{Weighted Error}
+
+At round \(i\), train the weak classifier \(C_i\) using the current weights.
+Its weighted error is
+\[
+\epsilon_i = \sum_{j=1}^N w_j^{(i)} \mathbf{1}\bigl(C_i(x_j) \ne y_j\bigr).
+\]
+
+The corresponding classifier weight is
+\[
+\alpha_i = \frac{1}{2}\ln\left(\frac{1-\epsilon_i}{\epsilon_i}\right).
+\]
+
+If \(\epsilon_i < 0.5\), then \(\alpha_i > 0\), meaning the classifier is better than random guessing.
+
+\subsection{Weight Update Rule}
+
+The sample weights are updated as
+\[
+w_j^{(i+1)}
+=
+\frac{w_j^{(i)}}{Z_i}
+\begin{cases}
+e^{-\alpha_i}, & \text{if } C_i(x_j) = y_j,\\[6pt]
+e^{\alpha_i}, & \text{if } C_i(x_j) \ne y_j,
+\end{cases}
+\]
+where \(Z_i\) is a normalization constant ensuring that
+\[
+\sum_{j=1}^N w_j^{(i+1)} = 1.
+\]
+
+Thus:
+\begin{itemize}
+    \item correctly classified examples are downweighted,
+    \item misclassified examples are upweighted.
+\end{itemize}
+
+\subsection{Final Classifier}
+
+The final ensemble classifier is a weighted vote:
+\[
+C^\ast(x)
+=
+\arg\max_y
+\sum_{i=1}^T \alpha_i \, \delta(C_i(x)=y),
+\]
+where \(\delta(\cdot)\) is the indicator function.
+
+In binary classification, this is often written as
+\[
+H(x) = \mathrm{sign}\left(\sum_{i=1}^T \alpha_i h_i(x)\right).
+\]
+
+\subsection{Interpretation of \(\alpha_i\)}
+
+If the classifier has small error \(\epsilon_i\), then \(\alpha_i\) is large.
+Hence stronger weak learners contribute more to the final decision.
+
+If \(\epsilon_i > 0.5\), then the weak learner is worse than random.
+In the lecture algorithm, weights are reset to uniform \((1/N)\) and weighted resampling/training is repeated for that round.
+
+\subsection{Geometric Insight}
+
+A very useful intuition is that AdaBoost combines many weak, often simple, classifiers into a strong nonlinear classifier.
+
+For example, if each weak learner is a linear classifier, then the weighted combination of many such classifiers can approximate highly nonlinear decision boundaries.
+
+\section{Bagging vs. Boosting}
+
+\subsection{Main Differences}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{2.8cm} m{5.4cm} m{5.4cm}}
+\toprule
+Aspect & Bagging & Boosting \\
+\midrule
+Training style & Independent / parallel & Sequential / dependent \\
+\addlinespace
+Data handling & Bootstrap resampling & Reweight difficult samples \\
+\addlinespace
+Main effect & Reduce variance & Reduce variance and often bias \\
+\addlinespace
+Sensitivity & More stable & More sensitive to noisy hard points \\
+\addlinespace
+Parallelism & Easy to parallelize & Hard to parallelize \\
+\addlinespace
+Best use case & Overfitting / high variance & High bias or hard decision boundary \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Remarks}
+
+There is no universal winner between bagging and boosting.
+The better choice depends on the data and the task.
+
+In general:
+\begin{itemize}
+    \item bagging is computationally more efficient,
+    \item bagging works well when the main problem is variance,
+    \item boosting can steadily decrease training error and may also reduce bias.
+\end{itemize}
+
+\section{Gradient Boosting}
+
+\subsection{Basic Idea}
+
+Gradient Boosting combines:
+\begin{itemize}
+    \item the additive modeling idea of boosting,
+    \item the optimization principle of gradient descent.
+\end{itemize}
+
+The model is built in a forward stage-wise manner:
+\[
+F_T(x) = \sum_{t=1}^T \alpha_t h_t(x).
+\]
+
+At each stage, a new weak learner is added to compensate for the shortcomings of the current model.
+
+In AdaBoost, the shortcomings are reflected by high sample weights.
+In Gradient Boosting, the shortcomings are identified by gradients of the loss function.
+
+\section{Gradient Boosting for Regression}
+
+\subsection{Problem Setup}
+
+Suppose we are given training data
+\[
+\{(x^{(1)},y^{(1)}), (x^{(2)},y^{(2)}), \dots, (x^{(m)},y^{(m)})\},
+\]
+and want to learn a function \(F(x)\).
+
+Initially, the model may make errors such as:
+\[
+F(x^{(i)}) \ne y^{(i)}.
+\]
+
+We are not allowed to modify the existing model directly.
+Instead, we add a new weak learner \(h(x)\) so that the updated predictor becomes
+\[
+F(x) + h(x).
+\]
+
+\subsection{Residual Fitting Under Squared Loss}
+
+For squared error loss, a natural idea is to fit \(h\) so that
+\[
+F(x^{(i)}) + h(x^{(i)}) \approx y^{(i)}.
+\]
+Equivalently,
+\[
+h(x^{(i)}) \approx y^{(i)} - F(x^{(i)}).
+\]
+
+Define the residual
+\[
+r^{(i)} = y^{(i)} - F(x^{(i)}).
+\]
+
+Then we train the next weak learner \(h\) on the dataset
+\[
+\left\{ \bigl(x^{(i)}, r^{(i)}\bigr)\right\}_{i=1}^m.
+\]
+
+After learning \(h\), update:
+\[
+F \leftarrow F + h.
+\]
+
+If necessary, repeat the process:
+\[
+F,\quad F+h_1,\quad F+h_1+h_2,\quad \dots
+\]
+
+\subsection{Connection to Gradient Descent}
+
+Consider the squared loss objective
+\[
+J = \frac{1}{2}\sum_{i=1}^m \bigl(y^{(i)} - F(x^{(i)})\bigr)^2.
+\]
+
+Treat \(F(x^{(i)})\) as optimization variables.
+Then
+\[
+\frac{\partial J}{\partial F(x^{(i)})}
+=
+F(x^{(i)}) - y^{(i)}.
+\]
+
+Hence
+\[
+y^{(i)} - F(x^{(i)})
+=
+-\frac{\partial J}{\partial F(x^{(i)})}.
+\]
+
+So for squared loss, the residual is exactly the negative gradient.
+
+This shows that fitting a weak learner to residuals is equivalent to fitting it to the negative gradient of the loss.
+Thus the update
+\[
+F \leftarrow F + h
+\]
+can be interpreted as a gradient descent step in function space.
+
+\subsection{Algorithm for Regression with Squared Loss}
+
+A standard form is:
+
+\begin{enumerate}
+    \item Initialize the model, for example by a constant
+    \[
+    F_0(x) = \frac{1}{m}\sum_{i=1}^m y^{(i)}.
+    \]
+    \item For \(t=1,2,\dots,T\):
+    \begin{enumerate}
+        \item Compute negative gradients
+        \[
+        -g_t(x^{(i)}) = y^{(i)} - F_{t-1}(x^{(i)}).
+        \]
+        \item Fit a weak learner \(h_t\) to the targets \(-g_t(x^{(i)})\).
+        \item Update
+        \[
+        F_t(x) = F_{t-1}(x) + \alpha h_t(x),
+        \]
+        where \(\alpha\) is the learning rate.
+    \end{enumerate}
+\end{enumerate}
+
+\subsection{Learning Rate}
+
+In practice, one often uses a small learning rate \(\alpha\), such as \(0.1\), to improve generalization and stability:
+\[
+F_t(x) = F_{t-1}(x) + \alpha h_t(x).
+\]
+
+Smaller \(\alpha\) usually requires more boosting rounds.
+
+\section{Other Loss Functions for Regression}
+
+One major benefit of gradient boosting is that it is not limited to mean squared error.
+
+\subsection{Absolute Loss}
+
+\[
+L(y,F) = |y-F|.
+\]
+
+Its negative gradient is
+\[
+-g(x^{(i)})
+=
+-\frac{\partial L(y^{(i)},F(x^{(i)}))}{\partial F(x^{(i)})}
+=
+\mathrm{sign}\bigl(y^{(i)} - F(x^{(i)})\bigr).
+\]
+
+Absolute loss is more robust to outliers than squared loss.
+
+\subsection{Huber Loss}
+
+For parameter \(\delta > 0\),
+\[
+L(y,F) =
+\begin{cases}
+\frac{1}{2}(y-F)^2, & |y-F| \le \delta,\\[6pt]
+\delta\left(|y-F| - \frac{\delta}{2}\right), & |y-F| > \delta.
+\end{cases}
+\]
+
+Its negative gradient is
+\[
+-g(x^{(i)})
+=
+\begin{cases}
+y^{(i)} - F(x^{(i)}), & |y^{(i)} - F(x^{(i)})| \le \delta,\\[6pt]
+\delta \, \mathrm{sign}\bigl(y^{(i)} - F(x^{(i)})\bigr), & |y^{(i)} - F(x^{(i)})| > \delta.
+\end{cases}
+\]
+
+Huber loss behaves like squared loss for small errors and like absolute loss for large errors, making it robust to outliers while remaining smooth near zero.
+
+\subsection{General Regression View}
+
+In general, gradient boosting for regression follows:
+\begin{enumerate}
+    \item compute negative gradients,
+    \item fit a weak learner to those negative gradients,
+    \item update the current model.
+\end{enumerate}
+
+Importantly:
+\[
+\text{negative gradient} \not\equiv \text{residual}
+\]
+for arbitrary losses.
+They coincide only for squared error loss.
+
+\section{Gradient Boosting for Binary Classification}
+
+\subsection{Logit Model}
+
+For binary classification, define a score
+\[
+\hat{y} = F(x),
+\]
+and convert it into a positive class probability via the logistic function:
+\[
+p = \frac{1}{1+e^{-\hat{y}}} = \frac{e^{\hat{y}}}{1+e^{\hat{y}}}.
+\]
+
+Equivalently,
+\[
+\hat{y} = \log\frac{p}{1-p},
+\]
+which is the log-odds.
+
+\subsection{Cross-Entropy Loss}
+
+For label \(y \in \{0,1\}\), use the cross-entropy loss
+\[
+L(y,F(x))
+=
+-y\log p - (1-y)\log(1-p).
+\]
+
+Substituting the logistic form yields
+\[
+L(y,F(x)) = \log(1+e^{\hat{y}}) - y\hat{y}.
+\]
+
+\subsection{First Derivative}
+
+Differentiate with respect to \(\hat{y}=F(x)\):
+\[
+\frac{\partial L}{\partial F(x)} = p - y.
+\]
+
+Therefore the negative gradient is
+\[
+-\frac{\partial L}{\partial F(x)} = y - p.
+\]
+
+This quantity is often called the \textbf{pseudo-residual}.
+
+\subsection{Second Derivative}
+
+The second derivative is
+\[
+\frac{\partial^2 L}{\partial F(x)^2}
+=
+p(1-p).
+\]
+
+\subsection{Leaf-Wise Update Value}
+
+Suppose a decision tree is used as the weak learner, and all samples in a leaf \(P\) share the same output value \(\gamma\).
+We seek
+\[
+\gamma = \arg\min_\gamma \sum_{i \in P} L\bigl(y^{(i)}, F(x^{(i)})+\gamma\bigr).
+\]
+
+Using a second-order Taylor approximation, the optimal value is
+\[
+\gamma
+=
+\frac{
+\sum_{i \in P} \bigl(y^{(i)} - p^{(i)}\bigr)
+}{
+\sum_{i \in P} p^{(i)}(1-p^{(i)})
+}.
+\]
+
+Then the model is updated by
+\[
+F(x) \leftarrow F(x) + \alpha \gamma
+\]
+for samples falling in that leaf.
+
+\subsection{Interpretation}
+
+Thus binary gradient boosting classification works by:
+\begin{itemize}
+    \item computing pseudo-residuals \(y-p\),
+    \item fitting a regression tree to these pseudo-residuals,
+    \item updating the log-odds score \(F(x)\).
+\end{itemize}
+
+The probabilities are then recomputed by
+\[
+p = \frac{1}{1+e^{-F(x)}}.
+\]
+
+\section{Gradient Boosting for Multi-Class Classification}
+
+\subsection{Score Functions}
+
+For \(k\)-class classification, use \(k\) score functions:
+\[
+F_1(x), F_2(x), \dots, F_k(x).
+\]
+
+Each \(F_c(x)\) gives the logit score for class \(c\).
+
+\subsection{Softmax Probabilities}
+
+The predicted class probabilities are
+\[
+p_c(x)
+=
+\frac{e^{F_c(x)}}{\sum_{r=1}^k e^{F_r(x)}},
+\qquad c=1,\dots,k.
+\]
+
+\subsection{Negative Gradients}
+
+Let \(y_c^{(i)}\) be the one-hot label indicator for sample \(i\).
+Then for class \(c\), the negative gradient is
+\[
+-g_c(x^{(i)}) = y_c^{(i)} - p_c(x^{(i)}).
+\]
+
+\subsection{Algorithm}
+
+A standard multi-class gradient boosting procedure is:
+
+\begin{enumerate}
+    \item Initialize \(F_1,\dots,F_k\).
+    \item Repeat until convergence:
+    \begin{enumerate}
+        \item For each class \(c\), compute negative gradients
+        \[
+        -g_c(x^{(i)}) = y_c^{(i)} - p_c(x^{(i)}), \qquad i=1,\dots,m.
+        \]
+        \item Fit a weak learner \(h_{c,t}(x)\) to these pseudo-residuals.
+        \item Update
+        \[
+        F_{c,t}(x) = F_{c,t-1}(x) + \alpha h_{c,t}(x),
+        \]
+        where for tree learners, \(h_{c,t}(x)\) is piecewise constant with leaf values \(\gamma_{c,t,\ell}\).
+    \end{enumerate}
+\end{enumerate}
+
+\section{AdaBoost vs. Gradient Boosting}
+
+\subsection{Core Difference}
+
+Although both belong to boosting, their mechanisms are different.
+
+\paragraph{AdaBoost}
+AdaBoost focuses on hard examples by reweighting the training data.
+Misclassified samples receive larger weights, so the next weak learner pays more attention to them.
+
+\paragraph{Gradient Boosting}
+Gradient boosting focuses on correcting the current model's errors by fitting new weak learners to the negative gradients of a chosen loss function.
+
+\subsection{Conceptual Comparison}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{3.0cm} m{5.2cm} m{5.2cm}}
+\toprule
+Aspect & AdaBoost & Gradient Boosting \\
+\midrule
+Main mechanism & Reweight misclassified samples & Fit weak learners to negative gradients \\
+\addlinespace
+Viewpoint & Hard-example focusing & Functional gradient descent \\
+\addlinespace
+Loss function & Implicitly tied to AdaBoost formulation & Flexible, works with many losses \\
+\addlinespace
+Typical weak learner & Classifier & Often regression tree \\
+\addlinespace
+Use cases & Classical boosting for classification & Regression and classification \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Intuition}
+
+A useful analogy is:
+
+\begin{itemize}
+    \item \textbf{AdaBoost}: ``Focus on the difficult examples.''
+    \item \textbf{Gradient Boosting}: ``Correct the remaining errors of the current model.''
+\end{itemize}
+
+\section{Practical Summary of Ensemble Methods}
+
+\subsection{Bagging}
+
+\begin{itemize}
+    \item Uses bootstrap resampling.
+    \item Trains models independently.
+    \item Aggregates by voting or averaging.
+    \item Mainly reduces variance.
+    \item Works well with unstable learners.
+\end{itemize}
+
+\subsection{Random Forests}
+
+\begin{itemize}
+    \item Bagging plus random feature selection.
+    \item Ensemble of deep decision trees.
+    \item Reduces correlation among trees.
+    \item Strong practical baseline for many tasks.
+\end{itemize}
+
+\subsection{Boosting}
+
+\begin{itemize}
+    \item Sequentially trains weak learners.
+    \item Emphasizes difficult training examples.
+    \item Can reduce both bias and variance.
+    \item Often achieves very low training error.
+\end{itemize}
+
+\subsection{Gradient Boosting}
+
+\begin{itemize}
+    \item Interprets boosting as gradient descent in function space.
+    \item Fits new weak learners to negative gradients.
+    \item Supports many loss functions.
+    \item Often uses regression trees as base learners.
+\end{itemize}
+
+\section{Common Exam Points}
+
+This lecture is very exam-friendly because the concepts and formulas are structured.
+
+\subsection{Bagging}
+
+Be able to:
+\begin{itemize}
+    \item explain bootstrap sampling,
+    \item derive the \(0.632\) bootstrap idea,
+    \item explain why bagging reduces variance.
+\end{itemize}
+
+\subsection{Random Forests}
+
+Be able to:
+\begin{itemize}
+    \item explain how random forests differ from ordinary bagged trees,
+    \item explain why random feature selection reduces correlation,
+    \item describe training and prediction procedures.
+\end{itemize}
+
+\subsection{AdaBoost}
+
+Be able to:
+\begin{itemize}
+    \item write the weighted error \(\epsilon_i\),
+    \item compute
+    \[
+    \alpha_i = \frac{1}{2}\ln\frac{1-\epsilon_i}{\epsilon_i},
+    \]
+    \item update sample weights,
+    \item explain why hard samples receive larger weights.
+\end{itemize}
+
+\subsection{Gradient Boosting}
+
+Be able to:
+\begin{itemize}
+    \item explain the additive model view,
+    \item derive residuals for squared loss,
+    \item explain why residuals are negative gradients for MSE,
+    \item compute pseudo-residuals \(y-p\) for logistic loss,
+    \item distinguish AdaBoost from Gradient Boosting.
+\end{itemize}
+
+\section{Summary}
+
+Ensemble learning improves performance by combining multiple models rather than relying on a single learner.
+
+\begin{itemize}
+    \item \textbf{Bagging} creates diverse models by bootstrap resampling and mainly reduces variance.
+    \item \textbf{Random Forests} extend bagging by adding random feature selection for decision trees.
+    \item \textbf{Boosting} trains weak learners sequentially and focuses on difficult cases.
+    \item \textbf{AdaBoost} reweights misclassified examples and forms a weighted voting classifier.
+    \item \textbf{Gradient Boosting} views boosting as gradient descent in function space and fits learners to negative gradients of a loss.
+\end{itemize}
+
+A concise conceptual summary is:
+\begin{itemize}
+    \item Bagging = parallel averaging for variance reduction,
+    \item Boosting = sequential correction of mistakes,
+    \item AdaBoost = reweight hard examples,
+    \item Gradient Boosting = fit negative gradients under a chosen loss.
+\end{itemize}
+
+These ensemble methods are among the most important general-purpose tools in machine learning and pattern recognition because they turn relatively weak or unstable learners into strong predictors.
+
+\end{document}

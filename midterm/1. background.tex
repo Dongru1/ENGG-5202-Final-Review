@@ -1,0 +1,397 @@
+\section{Background}
+
+\subsection{Linear Algebra}
+
+\begin{itemize}
+  % \item \textbf{Inner product} for two vectors $x,y\in\mathbb{R}^n$. Can be used to measure two vectors' similarity.
+  
+  %     \[
+  %       x^\top y \in \mathbb{R}
+  %       =
+  %       \begin{bmatrix}
+  %         x_1 & x_2 & \cdots & x_n
+  %       \end{bmatrix}
+  %       \begin{bmatrix}
+  %         y_1\\
+  %         \vdots\\
+  %         y_n
+  %       \end{bmatrix}
+  %       =
+  %       \sum_{i=1}^{n} x_i y_i
+  %     \]
+
+  % \item \textbf{Outer product}
+  
+  %     \[
+  %       xy^\top \in \mathbb{R}^{m\times n},\quad
+  %       xy^\top=
+  %       \begin{bmatrix}
+  %       x_1\\ \vdots\\ x_m
+  %       \end{bmatrix}
+  %       \begin{bmatrix}
+  %       y_1 & \cdots & y_n
+  %       \end{bmatrix}
+  %       =
+  %       \big[\,x_i y_j\,\big]_{i=1..m,\;j=1..n}
+  %     \]
+
+  % \item \textbf{Product of two Matrix}
+
+  %     \[
+  %       A\in \mathbb{R}^{m\times n}, \quad B\in \mathbb{R}^{n\times p}
+  %     \]
+    
+  %     \[
+  %       C=AB\in \mathbb{R}^{m\times p}
+  %     \]
+  %     \text{where} 
+  %     \[
+  %       C_{ij}=\sum_{k=1}^n A_{ik}B_{kj}
+  %     \]
+
+  % \item \textbf{transpose, symmetric, trace}
+
+  %     \begin{itemize}
+  %       \item \textbf{transpose}
+  %       \[
+  %           (A^\top)_{ij}=A_{ji}
+  %       \]
+  %       \begin{itemize}
+  %         \item $(A^\top)^\top=A$
+  %         \item $(AB)^\top=B^\top A^\top$
+  %         \item $(A+B)^\top=A^\top+B^\top$
+  %       \end{itemize}
+    
+  %       \item \textbf{symmetric}
+    
+  %           A square matrix $A\in\mathbb{R}^{n\times n}$ is symmetric if $A=A^\top$
+        
+  %       \item \textbf{trace}
+    
+  %           Trace of a square matrix $A\in\mathbb{R}^{n\times n}$, denoted as $tr(A)$
+    
+  %           $$tr{A}=\sum_i^n A_{ii}$$
+    
+  %           \begin{itemize}
+  %             \item For $A\in\mathbb{R}^{n\times n}$, $tr(A)=tr(A^\top)$
+  %             \item For $A, B\in\mathbb{R}^{n\times n}$, $tr(A+B)=tr(A)+tr(B)$
+  %             \item For $A,B$ such that $AB$ square, $tr(AB)=tr(BA)$
+  %           \end{itemize}
+            
+  %     \end{itemize}
+
+    \item \textbf{Norms}: $\|\vct{x}\|_2=\sqrt{\sum_i x_i^2}$,\; $\|\vct{x}\|_1=\sum_i|x_i|$,\; $\|\vct{x}\|_\infty=\max_i |x_i|$.
+
+    \item \textbf{Frobenius norm}: $\|\vct{A}\|_F=\sqrt{\sum_{i=1}^m\sum_{j=1}^nA_{ij}^2}=\sqrt{tr(A^\top A)}$
+
+    % \item \textbf{inverse}
+    %     \begin{itemize}
+    %         \item The inverse of a matrix \(A\in\mathbb{R}^{n\times n}\) is denoted as \(A^{-1}\), such that \(A^{-1}A=I=AA^{-1}\).
+    %         \item \(A\) is invertible (non-singular) if \(A^{-1}\) exists; singular otherwise.
+    %         \item Assume \(A,B\in\mathbb{R}^{n\times n}\) are non-singular:
+    %             \begin{itemize}
+    %                 \item \((A^{-1})^{-1}=A\)
+    %                 \item \((AB)^{-1}=B^{-1}A^{-1}\)
+    %                 \item \((A^{-1})^\top=(A^\top)^{-1}\)
+    %             \end{itemize}
+    %     \end{itemize}
+
+    \item \textbf{Orthogonal matrices}
+
+        \begin{itemize}
+            \item Two vectors $x,y\in\mathbb{R}$ are \textbf{orthogonal} if $x^\top y=0$.
+
+            \item A vector $x\in\mathbb{R}^n$ is normalized if $\|\vct{x}\|_2=1$
+
+            \item A square matrix $U\in\mathbb{R}^{n\times n}$ is \textbf{orthogonal} if all columns are orthogonal to each other and are normalized. its columns are referred to be \textbf{orthonormal}.
+
+            \item The inverse of an orthogonal matrix is its transpose $ A^\top A=I=AA^\top$
+
+            \item Operating on a vector with an orthogonal matrix do not change its Euclidean norm $\|\vct{Ux}\|_2=\|\vct{x}\|_2$
+
+        \end{itemize}
+    
+    \item \textbf{Quadratic form}: Given a square matrix $A\in\mathbb{R}^{n\times n}$, and a vector $x\in\mathbb{R}^n$, the scalar value $x^\top Ax$ is called a quadratic form $x^\top Ax=\sum_{i=1}^n \sum_{j=1}^nA_{ij}x_ix_j$
+
+        Note that $x^\top Ax=x^\top (\frac{1}{2}A+\frac{1}{2}A^\top)x$
+
+        Only the symmetric part of $A$ contributes to the quadratic form.
+    
+    
+        \begin{itemize}
+            \item $\vct{x}^\top A\vct{x}$; if $A\succeq 0$ then $\vct{x}^\top A\vct{x}\ge 0$.
+            \item \textbf{Gram matrix}: given any matrix $A\in\mathbb{R}^{m\times n}$, the matrix $G=A^\top A$ is always positive semidefinite. If $m\geq n$, then $G=A^\top$ is positive definite.
+        \end{itemize}
+    
+
+    % \item \textbf{Eigenvalues and eigenvectors}
+
+    %     \begin{itemize}
+    %         \item Given a square matrix $A\in\mathbb{R}^{n\times n}, \lambda\in\mathbb{C}^n$ is an eigenvalue of $A$ and $x\in\mathbb{C}^n$ is the corresponding eigenvector if $Ax=\lambda x, x\neq 0$
+
+    %         \item Solve the following equation $(\lambda I - A)x=0, x\neq 0$, has a non-zero solution to $x$ \textbf{if and only if} $(\lambda I -A)$ has a non-empty nullspace, i.e. $(\lambda I -A)$ is singular, i.e., $|\lambda I - A|=0$
+
+    %         \item Solving the equation leads to $n$ (possibly complex) eigenvalues $\lambda_1,\lambda_2,...,\lambda_n$. Solving $(\lambda_i I-A)=0$ leads to $n$ associated eigenvectors.
+
+    %         \item Properties of eigenvalues and eigenvectors
+
+    %             \begin{itemize} 
+    %                 \item \(\mathrm{tr}(A)=\displaystyle\sum_{i=1}^{n}\lambda_i\).
+                    
+    %                 \item \(\lvert A\rvert=\displaystyle\prod_{i=1}^{n}\lambda_i\). \quad (equivalently, \(\det(A)=\prod_{i=1}^n \lambda_i\))
+                    
+    %                 \item The rank of \(A\) is equal to the number of non-zero eigenvalues of \(A\).
+                    
+    %                 \item If \(A\) is non-singular, then \(1/\lambda_i\) is an eigenvalue of \(A^{-1}\) with associated eigenvector \(x_i\), i.e.
+    %                 \[
+    %                   A^{-1}x_i=\left(\frac{1}{\lambda_i}\right)x_i.
+    %                 \]
+                    
+    %                 \item The eigenvalues of a diagonal matrix \(D=\mathrm{diag}(d_1,\dots,d_n)\) are just the diagonal entries \(d_1,\dots,d_n\).
+                    
+    %                 \item All the eigenvector equations can be formulated as
+    %                 \[
+    %                   AX=X\Lambda.
+    %                 \]
+                    
+    %                 If the eigenvectors of \(A\) are linearly independent, then the matrix \(X\) is invertible, so
+    %                 \[
+    %                   A=X\Lambda X^{-1}.
+    %                 \]
+    %                 \(A\) is called \textbf{diagonalizable}.
+    %             \end{itemize}
+    %     \end{itemize}
+
+    \item \textbf{Derivatives}
+
+        \begin{itemize}
+            \item Common functions $\frac{d}{dx}x^a=ax^{a-1},\quad \frac{d}{dx}\log{x}=\frac{1}{x}$
+
+            \item Rules
+
+                \begin{itemize}
+                    \item product rule: $\frac{d}{dx}f(x)g(x)=f(x)g'(x)+f'(x)f(x)$
+                    \item Quotient rule: $\frac{d}{dx}\frac{1}{f(x)}=\frac{-f'(x)}{f(x)^2}$
+                    \item Chain rule: $\frac{d}{dx} f(g(x)) \;=\; f'(g(x)) \cdot g'(x)$
+                \end{itemize}
+        \end{itemize}
+
+    % \item \textbf{Matrix calculus}
+    % \begin{itemize}
+    % \item Suppose \(f:\mathbb{R}^{m\times n}\to\mathbb{R}\) takes as input a matrix \(A\in\mathbb{R}^{m\times n}\) and returns a scalar real value.
+    % \item The gradient of \(f\) with respect to \(A\in\mathbb{R}^{m\times n}\) is the matrix of partial derivatives:
+    % \[
+    %   \nabla_A f(A)\in\mathbb{R}^{m\times n}
+    %   =
+    %   \begin{bmatrix}
+    %     \dfrac{\partial f(A)}{\partial A_{11}} & \dfrac{\partial f(A)}{\partial A_{12}} & \cdots & \dfrac{\partial f(A)}{\partial A_{1n}}\\[6pt]
+    %     \dfrac{\partial f(A)}{\partial A_{21}} & \dfrac{\partial f(A)}{\partial A_{22}} & \cdots & \dfrac{\partial f(A)}{\partial A_{2n}}\\
+    %     \vdots & \vdots & \ddots & \vdots\\
+    %     \dfrac{\partial f(A)}{\partial A_{m1}} & \dfrac{\partial f(A)}{\partial A_{m2}} & \cdots & \dfrac{\partial f(A)}{\partial A_{mn}}
+    %   \end{bmatrix}.
+    % \]
+    % \item Entry-wise:
+    % \[
+    %   \big(\nabla_A f(A)\big)_{ij}=\frac{\partial f(A)}{\partial A_{ij}}.
+    % \]
+    % \end{itemize}
+    
+    \item \textbf{Gradients of linear and quadratic functions}
+    \begin{itemize}
+    \item \textbf{Gradient w.r.t. vector \(x\in\mathbb{R}^n\):} the gradient is the vector of partial derivatives
+    \[
+      \nabla_x f=\bigl[\partial f/\partial x_1,\ldots,\partial f/\partial x_n\bigr]^\top.
+    \]
+    \item \textbf{Properties}
+    \begin{itemize}
+      \item \(\nabla_x\big(f(x)+g(x)\big)=\nabla_x f(x)+\nabla_x g(x)\).
+      \item For \(t\in\mathbb{R}\), \(\nabla_x\big(t f(x)\big)=t\,\nabla_x f(x)\).
+    \end{itemize}
+    \item \textbf{Linear function:} if \(f(x)=b^\top x\) for \(b\in\mathbb{R}^n\), then
+    \[
+      \frac{\partial f(x)}{\partial x_k}=b_k,
+      \qquad
+      \nabla_x(b^\top x)=b.
+    \]
+    \item \textbf{Quadratic function (symmetric \(A\)):} for \(f(x)=x^\top A x\) with \(A\in\mathbb{S}^n\),
+    \[
+      \nabla_x(x^\top A x)=2Ax.
+    \]
+    \end{itemize}
+    
+    \item \textbf{Least squares}
+    \begin{itemize}
+    \item Given \(A\in\mathbb{R}^{m\times n}\) and \(b\in\mathbb{R}^m\), solve for \(x\in\mathbb{R}^n\) in $Ax=b.$
+
+    \item When \(m>n\) and \(A\) is full rank, there might not be an exact solution. Minimize instead: $\min_x \|Ax-b\|_2^2.$
+
+    \item Expansion:
+    \[
+      \|Ax-b\|_2^2=(Ax-b)^\top(Ax-b)
+      =x^\top A^\top A x-2b^\top A x+b^\top b.
+    \]
+    \item Set the gradient to \(0\):
+    \[
+      \nabla_x\big(x^\top A^\top A x-2b^\top A x+b^\top b\big)
+      =2A^\top A x-2A^\top b=0.
+    \]
+    \item Solution: $x=(A^\top A)^{-1}A^\top b.$
+
+    \end{itemize}
+\end{itemize}
+
+% =========================
+% Probability theory review
+% =========================
+\subsection{Probability theory review}
+
+\begin{itemize}
+  % \item \textbf{Elements of probability}
+  % \begin{itemize}
+  %   \item \textbf{Sample space} \(\Omega\): the set of all outcomes of a random experiment.
+  %         Each \(\omega\in\Omega\) is a complete outcome.
+  %   \item \textbf{Event space} \(\mathcal{F}\): a collection of events; each event \(A\in\mathcal{F}\) is a subset of \(\Omega\).
+  %   \item \textbf{Probability} \(P:\mathcal{F}\to\mathbb{R}\) satisfies the axioms:
+  %   \begin{itemize}
+  %     \item \(P(A)\ge 0\) for all \(A\in\mathcal{F}\).
+  %     \item \(P(\Omega)=1\).
+  %     \item If \(\{A_i\}\) are pairwise disjoint, then \(P\!\left(\bigcup_i A_i\right)=\sum_i P(A_i)\).
+  %   \end{itemize}
+  % \end{itemize}
+
+  % \item \textbf{Conditional probability and independence}
+  % \begin{itemize}
+  %   \item If \(P(B)>0\), the conditional probability of \(A\) given \(B\) is
+  %   \[
+  %     P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
+  %   \]
+  %   \item \(A\) and \(B\) are independent iff
+  %   \[
+  %     P(A\cap B)=P(A)P(B),
+  %     \quad \text{equivalently } P(A\mid B)=P(A).
+  %   \]
+  % \end{itemize}
+
+  % \item \textbf{Random variables}
+  % \begin{itemize}
+  %   \item A random variable \(X\) is a function \(X:\Omega\to\mathbb{R}\).
+  %   \item Discrete case:
+  %   \[
+  %     P(X=k)\ \triangleq\ P(\{\omega: X(\omega)=k\}).
+  %   \]
+  %   \item Continuous case:
+  %   \[
+  %     P(a\le X\le b)\ \triangleq\ P(\{\omega: a\le X(\omega)\le b\}).
+  %   \]
+  % \end{itemize}
+
+  \item \textbf{PMF and PDF}
+  \begin{itemize}
+    \item \textbf{PMF (discrete)}: \(p_X(x)\triangleq P(X=x)\), with
+    \[
+      0\le p_X(x)\le 1,\qquad \sum_x p_X(x)=1,\qquad P(X\in A)=\sum_{x\in A} p_X(x).
+    \]
+    \item \textbf{PDF (continuous)}: \(f_X(x)\triangleq \dfrac{dF_X(x)}{dx}\), with
+    \[
+      f_X(x)\ge 0,\qquad \int_{-\infty}^{\infty} f_X(x)\,dx=1,\qquad P(X\in A)=\int_{x\in A} f_X(x)\,dx.
+    \]
+  \end{itemize}
+
+  \item \textbf{Two random variables}
+  \begin{itemize}
+    \item \textbf{Joint PMF} (discrete): $p_{XY}(x,y)=P(X=x,Y=y).$
+
+    \item \textbf{Marginal PMF}: $p_X(x)=\sum_y p_{XY}(x,y).$
+
+    \item \textbf{Joint PDF} (continuous): $f_{XY}(x,y)=\frac{\partial^2 F_{XY}(x,y)}{\partial x\,\partial y}.$
+
+    \item \textbf{Marginal PDF}: $f_X(x)=\int_{-\infty}^{\infty} f_{XY}(x,y)\,dy.$
+
+    \item \textbf{Conditional distributions}
+    \begin{itemize}
+      \item Discrete: $p_{Y\mid X}(y\mid x)=\frac{p_{XY}(x,y)}{p_X(x)}.$
+
+      \item Continuous: $f_{Y\mid X}(y\mid x)=\frac{f_{XY}(x,y)}{f_X(x)}.$
+
+    \end{itemize}
+    \item \textbf{Bayes' rule}
+    \begin{itemize}
+      \item Discrete: $p_{Y\mid X}(y\mid x)
+        =\frac{p_{X\mid Y}(x\mid y)p_Y(y)}{\sum_{y'} p_{X\mid Y}(x\mid y')p_Y(y')}.$
+
+      \item Continuous: $f_{Y\mid X}(y\mid x)
+        =\frac{f_{X\mid Y}(x\mid y)f_Y(y)}{\int_{-\infty}^{\infty} f_{X\mid Y}(x\mid y')f_Y(y')\,dy'}.$
+
+    \end{itemize}
+    \item \textbf{Independence}
+    \begin{itemize}
+      \item Discrete: \(p_{XY}(x,y)=p_X(x)p_Y(y)\) for all \(x,y\).
+      \item Continuous: \(f_{XY}(x,y)=f_X(x)f_Y(y)\) for all \(x,y\).
+    \end{itemize}
+  \end{itemize}
+
+  \item \textbf{Maximum Likelihood Estimation (MLE)}
+  \begin{itemize}
+    \item Let a (joint) density/mass function be parameterized by \(\theta=[\theta_1,\dots,\theta_k]^\top\): $f(y;\theta).$
+
+    \item Given observations \(y=(y_1,\dots,y_n)\), the likelihood is the joint probability of the observed data under \(\theta\): $L_n(\theta;y)=f(y;\theta).$
+
+    \item The MLE is $\hat{\theta}\in\arg\max_{\theta\in\Theta} L_n(\theta;y).$
+
+    \item Log-likelihood: $\ell(\theta;y)=\ln L_n(\theta;y).$
+
+  \end{itemize}
+\end{itemize}
+
+
+% ==================================
+% Multivariate Gaussian distributions
+% ==================================
+\subsection{Multivariate Gaussian distributions}
+
+\begin{itemize}
+  \item \textbf{Multivariate Gaussian (normal) distribution}
+  \begin{itemize}
+    \item A random vector \(X=[X_1,\dots,X_n]^\top\) is multivariate Gaussian with mean \(\mu\in\mathbb{R}^n\)
+          and covariance \(\Sigma\in\mathbb{S}_{++}^n\) (symmetric positive definite), denoted
+          \(X\sim\mathcal{N}(\mu,\Sigma)\).
+    \item Its PDF is
+    \[
+      p(x;\mu,\Sigma)
+      =\frac{1}{(2\pi)^{n/2}|\Sigma|^{1/2}}
+      \exp\!\left(
+        -\frac{1}{2}(x-\mu)^\top\Sigma^{-1}(x-\mu)
+      \right).
+    \]
+    \item The exponent $-\frac{1}{2}(x-\mu)^\top\Sigma^{-1}(x-\mu)$
+
+    is a quadratic form in \(x\); for any \(x\neq \mu\), it is strictly negative.
+  \end{itemize}
+
+  \item \textbf{Interpretation of the covariance matrix}
+  \begin{itemize}
+    \item \textbf{Diagonal \(\Sigma\)}: can be viewed as \(n\) independent 1D Gaussians with means \(\mu_i\)
+          and variances \(\sigma_i^2\):
+    \[
+      p(x;\mu,\Sigma)=\prod_{i=1}^n
+      \frac{1}{\sqrt{2\pi}\,\sigma_i}
+      \exp\!\left(-\frac{(x_i-\mu_i)^2}{2\sigma_i^2}\right).
+    \]
+    % \item \textbf{Isocontours (equal-density sets)}
+    % \begin{itemize}
+    %   \item Diagonal \(\Sigma\): axis-aligned ellipsoids in \(\mathbb{R}^n\) centered at \(\mu\),
+    %         with axis lengths proportional to \(\sigma_1,\dots,\sigma_n\).
+    %   \item Non-diagonal \(\Sigma\): rotated ellipsoids in \(\mathbb{R}^n\) centered at \(\mu\),
+    %         with axis lengths proportional to the eigenvalues of \(\Sigma\).
+    % \end{itemize}
+    % \item \textbf{Examples (2D)}
+    % \[
+    %   \mu=\begin{bmatrix}3\\2\end{bmatrix},\quad
+    %   \Sigma=\begin{bmatrix}25&0\\0&9\end{bmatrix};
+    %   \qquad
+    %   \mu=\begin{bmatrix}3\\2\end{bmatrix},\quad
+    %   \Sigma=\begin{bmatrix}10&5\\5&5\end{bmatrix}.
+    % \]
+  \end{itemize}
+\end{itemize}
+\subsection{Optimization (GD):}\quad $\theta^{(t+1)}=\theta^{(t)}-\gamma\nabla_\theta J(\theta^{(t)})$.

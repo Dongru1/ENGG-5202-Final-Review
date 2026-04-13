@@ -1,0 +1,89 @@
+\section{Lecture 9: Nonlinear DR}
+
+\subsection{Core Idea}
+For manifold data, Euclidean distance can be misleading; geodesic or local-neighborhood structure is more meaningful.
+
+\subsection{MDS}
+Goal: preserve pairwise target distances $\delta_{ij}$ in low dimension.
+\[
+J_{\mathrm{MDS}}(Y)=\frac{\sum_{i<j}(d_{ij}-\delta_{ij})^2}{\sum_{i<j}\delta_{ij}^2},
+\qquad d_{ij}=\|y^{(i)}-y^{(j)}\|_2.
+\]
+Classical MDS reduces to PCA under Euclidean distance.
+
+\subsection{ISOMAP}
+Three steps:
+\begin{enumerate}[nosep,leftmargin=1.5em]
+\item Build a $k$-NN graph with local Euclidean edges.
+\item Compute shortest-path distances as geodesic estimates.
+\item Apply MDS to the geodesic distance matrix.
+\end{enumerate}
+Strength: preserves global manifold geometry. Weakness: sensitive to shortcut edges, graph disconnection, and computational cost.
+
+\subsection{ISOMAP Solve Template}
+For numeric questions: build the neighborhood graph, write the edge-weight matrix, run shortest paths to get geodesic distances, then feed that distance matrix into classical MDS. If the graph disconnects, ISOMAP fails.
+
+\subsection{LLE}
+Local reconstruction stage:
+\[
+\min_W \sum_{i=1}^m\left\|x^{(i)}-\sum_j w_{ij}x^{(j)}\right\|_2^2
+\]
+subject to $w_{ij}=0$ for non-neighbors and $\sum_j w_{ij}=1$.
+
+Embedding stage:
+\[
+\min_Y \sum_{i=1}^m\left\|y^{(i)}-\sum_j w_{ij}y^{(j)}\right\|_2^2
+\]
+subject to $\sum_i y^{(i)}=0$ and $\sum_i y^{(i)}(y^{(i)})^T=I_q$.
+Matrix form:
+\[
+\Phi(Y)=Y^TMY,
+\qquad M=(I-W)^T(I-W).
+\]
+Use the bottom $q+1$ eigenvectors of $M$, discard the trivial constant one, and keep the next $q$.
+
+\subsection{LLE Solve Template}
+For each sample, solve the local constrained least-squares problem over its neighbors with $\sum_j w_{ij}=1$. Assemble $W$, compute $M=(I-W)^T(I-W)$, discard the smallest trivial eigenvector, and use the next $q$ eigenvectors as coordinates.
+
+\subsection{Laplacian Eigenmaps}
+Objective:
+\[
+\min_f \frac12\sum_{i,j}(f_i-f_j)^2w_{ij}=\min_f f^TLf,
+\qquad L=D-W.
+\]
+Use the bottom nontrivial eigenvectors of the graph Laplacian. Preserves local smoothness on the graph.
+
+\subsection{SNE}
+High-dimensional conditional probability:
+\[
+p_{j|i}=\frac{\exp(-\|x^{(i)}-x^{(j)}\|_2^2/2\sigma_i^2)}{\sum_{k\ne i}\exp(-\|x^{(i)}-x^{(k)}\|_2^2/2\sigma_i^2)},\quad p_{i|i}=0.
+\]
+Symmetric probability:
+\[
+p_{ij}=\frac{p_{j|i}+p_{i|j}}{2N}.
+\]
+Perplexity:
+\[
+\mathrm{Perp}(P_i)=2^{H(P_i)},\qquad H(P_i)=-\sum_j p_{j|i}\log_2 p_{j|i}.
+\]
+Low-dimensional conditional probability uses a Gaussian kernel; objective is conditional KL divergence.
+
+\subsection{t-SNE}
+Replace Gaussian low-D similarity with Student-$t$:
+\[
+q_{ij}=\frac{(1+\|y_i-y_j\|_2^2)^{-1}}{\sum_k\sum_{\ell\ne k}(1+\|y_k-y_\ell\|_2^2)^{-1}}.
+\]
+Gradient:
+\[
+\frac{\partial L}{\partial y^{(i)}}=4\sum_j(p_{ij}-q_{ij})(y^{(i)}-y^{(j)})(1+\|y_i-y_j\|_2^2)^{-1}.
+\]
+Heavy tails reduce the crowding problem and improve local visualization, but global distances remain unreliable.
+
+\subsection{t-SNE Solve Template}
+If a pair has $p_{ij}>q_{ij}$, the gradient pulls the points together; if $p_{ij}<q_{ij}$, it pushes them apart. Perplexity tunes neighborhood size and should be interpreted as a soft local neighborhood count.
+
+\subsection{Method Comparison}
+ISOMAP preserves global geodesic distance; LLE preserves local reconstruction weights; Laplacian Eigenmaps preserve graph smoothness; SNE / t-SNE preserve neighborhood probabilities.
+
+\subsection{Exam Pitfalls}
+Geodesic $\neq$ Euclidean; ISOMAP can fail from shortcut edges; LLE needs the sum-to-one constraint and discards the trivial eigenvector; perplexity is a smooth neighborhood size, not exact $k$; t-SNE plots are excellent for visualization but inter-cluster distances should not be over-interpreted.

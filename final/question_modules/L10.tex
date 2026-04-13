@@ -1,0 +1,212 @@
+\section{Lecture 10: Hidden Markov Models}
+\subsection{Foundational Must-Know}
+\question{Q1. Multi-Select: Which are the standard components of an HMM $\lambda=(A,B,\pi)$?}
+\begin{itemize}
+\item A. Transition matrix.
+\item B. Emission or observation-probability matrix.
+\item C. Initial-state distribution.
+\item D. Principal-component covariance matrix.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are exactly the standard HMM parameters. D is false because covariance matrices belong to other models such as Gaussian methods or PCA.
+\end{itemize}
+\question{Q2. True or False: The first-order Markov assumption states that $q_t$ depends only on $q_{t-1}$.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} HMMs assume dependence only on the previous hidden state.
+\end{itemize}
+\question{Q3. True or False: In an HMM, $o_t$ depends directly on all previous hidden states.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Output independence says $o_t$ depends only on $q_t$.
+\end{itemize}
+\question{Q4. Definition: What does $\alpha_t(j)$ represent?}
+\begin{itemize}
+\item \textbf{Answer:} $P(o_1,\dots,o_t,q_t=j\mid\lambda)$.
+\item \textbf{Rationale:} It is the forward probability of partial observation plus current state.
+\end{itemize}
+\question{Q5. Definition: What does $\beta_t(i)$ represent?}
+\begin{itemize}
+\item \textbf{Answer:} $P(o_{t+1},\dots,o_T\mid q_t=i,\lambda)$.
+\item \textbf{Rationale:} It is the future observation likelihood from time $t+1$ onward.
+\end{itemize}
+\question{Q6. Multi-Select: Which statements about the forward initialization are correct?}
+\begin{itemize}
+\item A. $\alpha_1(j)=\pi_j b_j(o_1)$.
+\item B. It combines the prior probability of starting in state $j$ with the likelihood of the first observation from that state.
+\item C. It is computed separately for each possible initial hidden state.
+\item D. The standard initialization sets all $\alpha_1(j)$ to 1.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C correctly describe the forward start step. D is false because the initialization depends on both $\pi_j$ and the first emission probability.
+\end{itemize}
+\question{Q7. Multi-Select: Which statements about the backward boundary condition are correct?}
+\begin{itemize}
+\item A. The standard boundary condition is $\beta_T(i)=1$ for every state $i$.
+\item B. This works because there are no future observations after time $T$.
+\item C. The same boundary value is used for all terminal states in the standard formulation.
+\item D. The backward boundary condition should be $\beta_T(i)=\pi_i$.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because the backward variable represents the probability of an empty future suffix at time $T$. D is false because the initial distribution is used in the forward initialization, not here.
+\end{itemize}
+\question{Q8. Multi-Select: Which statements about decoding the most likely hidden-state sequence are correct?}
+\begin{itemize}
+\item A. The Viterbi algorithm is the standard dynamic-programming decoder for the best hidden path.
+\item B. It uses maximization and backpointers rather than summation over all paths.
+\item C. It differs from the forward algorithm, which computes total observation likelihood.
+\item D. PCA is the standard decoding algorithm for HMMs.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct descriptions of Viterbi decoding. D is false because PCA is unrelated to hidden-state sequence decoding.
+\end{itemize}
+\question{Q9. True or False: The forward algorithm computes the total observation likelihood by summing over all possible paths efficiently.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Dynamic programming avoids brute-force enumeration.
+\end{itemize}
+\question{Q10. Short Answer: Name the three standard HMM problems.}
+\begin{itemize}
+\item \textbf{Answer:} Evaluation (likelihood), decoding (best path), and learning (parameter estimation).
+\item \textbf{Rationale:} These correspond to forward, Viterbi, and Baum-Welch.
+\end{itemize}
+\subsection{Advanced Understanding / Calculation}
+\question{Q11. Formula: Write the forward recursion for $\alpha_t(j)$.}
+\begin{itemize}
+\item \textbf{Answer:} $\alpha_t(j)=\left[\sum_{i=1}^N\alpha_{t-1}(i)a_{ij}\right]b_j(o_t)$.
+\item \textbf{Rationale:} Sum over predecessor states, then apply emission.
+\end{itemize}
+\question{Q12. Formula: Write the backward recursion for $\beta_t(i)$.}
+\begin{itemize}
+\item \textbf{Answer:} $\beta_t(i)=\sum_{j=1}^N a_{ij}b_j(o_{t+1})\beta_{t+1}(j)$.
+\item \textbf{Rationale:} Sum over all possible next states.
+\end{itemize}
+\question{Q13. Calculation: If $\alpha_T=(0.2,0.5,0.3)$, what is $P(O\mid\lambda)$?}
+\begin{itemize}
+\item \textbf{Answer:} $1.0$
+\item \textbf{Rationale:} Sum the final forward values.
+\end{itemize}
+\question{Q14. Formula: Express $\gamma_t(j)$ using $\alpha$ and $\beta$.}
+\begin{itemize}
+\item \textbf{Answer:} $\gamma_t(j)=\alpha_t(j)\beta_t(j)/P(O\mid\lambda)$.
+\item \textbf{Rationale:} It is the posterior state occupancy probability.
+\end{itemize}
+\question{Q15. Formula: Express $\xi_t(i,j)$.}
+\begin{itemize}
+\item \textbf{Answer:} $\xi_t(i,j)=\alpha_t(i)a_{ij}b_j(o_{t+1})\beta_{t+1}(j)/P(O\mid\lambda)$.
+\item \textbf{Rationale:} It is the posterior probability of transition $i\to j$ at time $t$.
+\end{itemize}
+\question{Q16. True or False: In a two-state HMM, the Viterbi recursion uses $\max$, while the forward recursion uses $\sum$.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Decoding and likelihood require different DP operators.
+\end{itemize}
+\question{Q17. Formula: What is the Baum-Welch update for $\hat a_{ij}$?}
+\begin{itemize}
+\item \textbf{Answer:} $\hat a_{ij}=\frac{\sum_{t=1}^{T-1}\xi_t(i,j)}{\sum_{t=1}^{T-1}\gamma_t(i)}$.
+\item \textbf{Rationale:} Expected transitions from $i$ to $j$ divided by expected departures from $i$.
+\end{itemize}
+\question{Q18. Formula: What is the update for $\hat\pi_i$ in a single-sequence Baum-Welch iteration?}
+\begin{itemize}
+\item \textbf{Answer:} $\hat\pi_i=\gamma_1(i)$.
+\item \textbf{Rationale:} The posterior probability of starting in state $i$ becomes the new initial probability.
+\end{itemize}
+\question{Q19. Calculation: If $S=(\gamma_1(i),\gamma_2(i),\gamma_3(i))=(0.6,0.5,0.4)$ and expected transitions from $i$ to $j$ total $0.9$ over $t=1,2$, what is $\hat a_{ij}$?}
+\begin{itemize}
+\item \textbf{Answer:} $0.9/(0.6+0.5)=0.8182$ approximately.
+\item \textbf{Rationale:} Use only $t=1$ to $T-1$ in the denominator.
+\end{itemize}
+\question{Q20. Formula: In filtering, given previous belief $b_{t-1}(i)$, what is the prediction step?}
+\begin{itemize}
+\item \textbf{Answer:} $\bar b_t(j)=\sum_i a_{ij}b_{t-1}(i)$.
+\item \textbf{Rationale:} Propagate belief through the transition model before observing $o_t$.
+\end{itemize}
+\subsection{Common Pitfalls / Trap Questions}
+\question{Q21. True or False: The sequence formed by choosing $\arg\max_j\gamma_t(j)$ at each time is always the same as the Viterbi path.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Pointwise posterior maximization may violate global path optimality.
+\end{itemize}
+\question{Q22. Multi-Select: Which expressions equal $P(O\mid\lambda)$?}
+\begin{itemize}
+\item A. $\sum_Q P(Q,O\mid\lambda)$
+\item B. $\sum_j \alpha_T(j)$
+\item C. $\sum_i \pi_i b_i(o_1)\beta_1(i)$
+\item D. $\max_Q P(Q,O\mid\lambda)$
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are all valid ways to express the observation likelihood. D is false because maximizing over paths gives the best single-path joint probability, not the total marginalized likelihood.
+\end{itemize}
+\question{Q23. True or False: A row of the transition matrix may sum to less than 1 if some probability mass is reserved for stopping.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} In the standard HMM, each row must be a valid conditional distribution summing to 1.
+\end{itemize}
+\question{Q24. Multi-Select: What are the main numerical issues and remedies in long-sequence forward/backward computation?}
+\begin{itemize}
+\item A. Underflow can occur because many small probabilities are multiplied recursively.
+\item B. Log-space computation is a common remedy.
+\item C. Scaling coefficients are another common remedy.
+\item D. The main issue is covariance-matrix singularity.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are standard HMM numerical facts. D is false because covariance singularity is not the core numerical problem in discrete forward/backward recursion.
+\end{itemize}
+\question{Q25. True or False: If Baum-Welch is implemented correctly, the data likelihood should not decrease after an EM iteration.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} EM is monotone in likelihood under exact updates.
+\end{itemize}
+\question{Q26. Multi-Select: Why does the denominator of $\hat a_{ij}$ use $\sum_{t=1}^{T-1}\gamma_t(i)$ rather than $\sum_{t=1}^{T}\gamma_t(i)$?}
+\begin{itemize}
+\item A. Because the transition count from state $i$ is only defined when there is a next time step.
+\item B. Because there is no outgoing transition after time $T$.
+\item C. Because the denominator should count expected departures from state $i$, not all occupancies including the terminal time.
+\item D. Because $\gamma_T(i)$ is always zero.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C all describe the same counting logic in Baum-Welch transition re-estimation. D is false because $\gamma_T(i)$ need not be zero.
+\end{itemize}
+\question{Q27. True or False: Filtering at time $t$ uses future observations $o_{t+1:T}$.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Filtering is online and uses only $o_{1:t}$.
+\end{itemize}
+\question{Q28. Multi-Select: Which statements about the Viterbi score are correct?}
+\begin{itemize}
+\item A. It corresponds to the best joint score of a hidden path together with the observations.
+\item B. It is built recursively using maximization over predecessor states.
+\item C. It is not the same as the fully marginalized likelihood $P(O\mid\lambda)$.
+\item D. It directly equals the posterior probability $P(Q^*\mid O,\lambda)$ without normalization.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because Viterbi tracks the best path score, not the total likelihood or a normalized posterior. D is false because posterior normalization is different from the raw Viterbi dynamic-programming score.
+\end{itemize}
+\question{Q29. True or False: The backward initialization should use the initial distribution $\pi$.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} $\pi$ is used in forward initialization, not in backward termination.
+\end{itemize}
+\question{Q30. Short Answer: Give one common practical remedy when forward probabilities become numerically zero.}
+\begin{itemize}
+\item \textbf{Answer:} Use log-space computation or scaling coefficients.
+\item \textbf{Rationale:} Both stabilize long probability products.
+\end{itemize}
+\subsection{Midterm-Style Calculation Drills}
+\question{Q31. Calculation: In the umbrella filtering example, what are the posteriors after observing umbrella on Day 1 and again on Day 2?}
+\begin{itemize}
+\item \textbf{Answer:} Day 1: $(P(\text{sun}),P(\text{rain}))=(0.25,0.75)$; Day 2: $(0.154,0.846)$ approximately.
+\item \textbf{Rationale:} Apply predict-update-normalize twice using the lecture transition and emission probabilities.
+\end{itemize}
+\question{Q32. Calculation: Suppose $\alpha_{t-1}=(0.3,0.7)$, transition matrix $A=\begin{bmatrix}0.8&0.2\\0.1&0.9\end{bmatrix}$, and the current observation has emission probabilities $b_1(o_t)=0.5$, $b_2(o_t)=0.6$. Compute $\alpha_t$.}
+\begin{itemize}
+\item \textbf{Answer:} $\alpha_t=(0.155,0.414)$.
+\item \textbf{Rationale:} $\alpha_t(1)=(0.3\cdot0.8+0.7\cdot0.1)\cdot0.5=0.155$ and $\alpha_t(2)=(0.3\cdot0.2+0.7\cdot0.9)\cdot0.6=0.414$.
+\end{itemize}
+\question{Q33. Calculation: Using the same data as Q32 but Viterbi instead of forward, compute the next scores and backpointers.}
+\begin{itemize}
+\item \textbf{Answer:} $v_t(1)=0.12$ from state 1, and $v_t(2)=0.378$ from state 2.
+\item \textbf{Rationale:} Take maxima before multiplying by emissions: $\max(0.3\cdot0.8,0.7\cdot0.1)\cdot0.5=0.12$ and $\max(0.3\cdot0.2,0.7\cdot0.9)\cdot0.6=0.378$.
+\end{itemize}
+\question{Q34. Calculation: In Baum-Welch, suppose state 1 emits symbol $A$ at times $t=1,3$ and symbol $B$ at time $t=2$, with $\gamma_1(1)=0.6$, $\gamma_2(1)=0.2$, and $\gamma_3(1)=0.7$. Compute the re-estimated emission probability $\hat b_1(A)$.}
+\begin{itemize}
+\item \textbf{Answer:} $\hat b_1(A)=\frac{0.6+0.7}{0.6+0.2+0.7}=\frac{1.3}{1.5}\approx0.867$.
+\item \textbf{Rationale:} Sum posterior occupancies for times where symbol $A$ appears and divide by total posterior occupancy of state 1.
+\end{itemize}
+\question{Q35. True or False: The state sequence obtained by maximizing each $\gamma_t(j)$ separately must equal the Viterbi path.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Pointwise posterior maxima need not produce a globally valid or optimal path.
+\end{itemize}

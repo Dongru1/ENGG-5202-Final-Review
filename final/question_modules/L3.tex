@@ -1,0 +1,210 @@
+\section{Lecture 3: Supervised Learning, Regression, Logistic Regression, and kNN}
+\subsection{Foundational Must-Know}
+\question{Q1. True or False: Supervised learning requires labeled data.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} It learns from input-output pairs.
+\end{itemize}
+\question{Q2. Multi-Select: Which statements about linear regression are correct?}
+\begin{itemize}
+\item A. It predicts a continuous-valued output.
+\item B. Its raw prediction can take any real value.
+\item C. It is designed to output only discrete class labels.
+\item D. Even with polynomial features, it can remain linear in the parameters.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A and B are correct because linear regression outputs real-valued predictions rather than probabilities only. D is also correct: adding polynomial features changes the input representation, but the model can still be linear in its coefficients. C is false because ordinary linear regression is not a discrete-label classifier.
+\end{itemize}
+\question{Q3. True or False: The normal equation always has a unique solution.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} It can fail if $X^TX$ is singular.
+\end{itemize}
+\question{Q4. Multi-Select: Which statements about linear-regression training objectives are correct?}
+\begin{itemize}
+\item A. Mean squared error is the standard loss.
+\item B. Minimizing SSE and minimizing MSE give the same minimizer on a fixed dataset.
+\item C. Hinge loss is the standard objective for ordinary linear regression.
+\item D. Ridge regression keeps the squared-error fit term and adds regularization.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A and B are correct because linear regression is based on squared error, and scaling by a constant factor does not change the minimizer. D is also correct because ridge regression augments squared error with an $L_2$ penalty. C is false because hinge loss is associated with margin-based classifiers such as SVM.
+\end{itemize}
+\question{Q5. True or False: The sigmoid maps real numbers into $(0,1)$.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} That is why it is used for probabilities.
+\end{itemize}
+\question{Q6. Multi-Select: In logistic regression, which statements about $h(x)$ are correct?}
+\begin{itemize}
+\item A. It is commonly interpreted as $P(y=1\mid x)$.
+\item B. Its value lies in $(0,1)$.
+\item C. Thresholding it can produce a hard class label.
+\item D. It is the learning rate used by gradient descent.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A and B are correct because logistic regression passes a linear score through the sigmoid, producing a probability-like output in $(0,1)$. C is also correct because a decision threshold converts that score into a class prediction. D is false because the learning rate is an optimization hyperparameter, not the model output.
+\end{itemize}
+\question{Q7. True or False: The decision boundary of logistic regression is linear in input space.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} It is given by $\theta^Tx=0$.
+\end{itemize}
+\question{Q8. Short Answer: What does ridge regression add to linear regression?}
+\begin{itemize}
+\item \textbf{Answer:} An $L_2$ penalty on parameter size.
+\item \textbf{Rationale:} It shrinks coefficients and helps regularization.
+\end{itemize}
+\question{Q9. True or False: kNN is a nonparametric method.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} It stores training data instead of learning a finite parameter vector.
+\end{itemize}
+\question{Q10. Short Answer: Why is feature scaling important for kNN?}
+\begin{itemize}
+\item \textbf{Answer:} Large-range features otherwise dominate the distance.
+\item \textbf{Rationale:} kNN is distance-based.
+\end{itemize}
+\subsection{Advanced Understanding / Calculation}
+\question{Q11. Calculation: If $h(x)=5$, $y=3$, and $x_1=2$, what is $(h(x)-y)x_1$?}
+\begin{itemize}
+\item \textbf{Answer:} $4$.
+\item \textbf{Rationale:} $(5-3)\cdot2=4$.
+\end{itemize}
+\question{Q12. Calculation: If binary logistic regression predicts $h(x)=0.8$ for $y=1$, what is the sample cross-entropy?}
+\begin{itemize}
+\item \textbf{Answer:} $-\ln(0.8)\approx0.223$.
+\item \textbf{Rationale:} Only the positive term remains.
+\end{itemize}
+\question{Q13. Multi-Select: Which statements about gradient descent are true?}
+\begin{itemize}
+\item A. Batch GD uses all data per update
+\item B. SGD updates one sample at a time
+\item C. Mini-batch is a compromise
+\item D. SGD is always better than batch GD
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} D is too strong.
+\end{itemize}
+\question{Q14. True or False: Using MSE with sigmoid output can slow learning because of the sigmoid derivative factor.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Gradients can vanish near 0 or 1.
+\end{itemize}
+\question{Q15. Calculation: If softmax predicts $[0.7,0.2,0.1]$ and the true class is class 1, what is the loss?}
+\begin{itemize}
+\item \textbf{Answer:} $-\ln(0.7)\approx0.357$.
+\item \textbf{Rationale:} Cross-entropy uses the true-class probability.
+\end{itemize}
+\question{Q16. Calculation: If $\lambda\to\infty$ in ridge regression, what happens to $\hat\theta$?}
+\begin{itemize}
+\item \textbf{Answer:} It shrinks toward $0$.
+\item \textbf{Rationale:} The penalty dominates the fit term.
+\end{itemize}
+\question{Q17. Calculation: With learning rate $0.01$, $y=1$, $h(x)=0.5$, and $x_j=2$, what is the SGD change $\Delta\theta_j$?}
+\begin{itemize}
+\item \textbf{Answer:} $0.01$.
+\item \textbf{Rationale:} $0.01(1-0.5)2=0.01$.
+\end{itemize}
+\question{Q18. Multi-Select: When is softmax preferred over separate binary classifiers?}
+\begin{itemize}
+\item A. When the classes are mutually exclusive.
+\item B. When you want a normalized probability distribution across classes.
+\item C. When each example may independently belong to multiple labels at once.
+\item D. When exactly one class should be chosen among several candidates.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A, B, and D are correct because softmax is built for single-label multi-class settings and outputs probabilities that sum to 1. C is false because multi-label problems are usually handled by separate sigmoids or one-vs-rest formulations rather than a single softmax.
+\end{itemize}
+\question{Q19. Short Answer: What is the main trade-off when choosing $k$ in kNN?}
+\begin{itemize}
+\item \textbf{Answer:} Small $k$ gives low bias / high variance; large $k$ gives high bias / low variance.
+\item \textbf{Rationale:} It controls model smoothness.
+\end{itemize}
+\question{Q20. True or False: Standardization and ridge regression solve the same problem.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Scaling improves conditioning; ridge regularizes complexity.
+\end{itemize}
+\subsection{Common Pitfalls / Trap Questions}
+\question{Q21. True or False: A very small learning rate always guarantees a good practical solution.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} It may converge too slowly to be useful.
+\end{itemize}
+\question{Q22. Multi-Select: Which are true about using linear regression for classification?}
+\begin{itemize}
+\item A. outputs are unbounded
+\item B. predicted values can fall outside $[0,1]$
+\item C. it is always optimal for classification
+\item D. it lacks a proper probabilistic classification loss
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} C is false.
+\end{itemize}
+\question{Q23. True or False: Linear regression and logistic regression are equivalent because their update rules look similar.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Their hypotheses and losses differ.
+\end{itemize}
+\question{Q24. True or False: The normal equation needs feature scaling as much as gradient descent does.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Scaling matters much more for iterative optimization.
+\end{itemize}
+\question{Q25. True or False: A logistic regression prediction of $0.51$ for class 1 is highly confident.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} It is only barely above the decision threshold.
+\end{itemize}
+\question{Q26. True or False: Zero training error always guarantees good test performance.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Overfitting is possible.
+\end{itemize}
+\question{Q27. Multi-Select: On noisy data, which statements about using $k=1$ in kNN are correct?}
+\begin{itemize}
+\item A. It often leads to a high-variance classifier.
+\item B. It often overfits local noise in the training set.
+\item C. It can become very sensitive to outliers or mislabeled points.
+\item D. It always gives the best bias-variance trade-off.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because $k=1$ creates a very flexible decision rule that reacts strongly to local irregularities. D is false because such a choice is often too unstable on noisy data.
+\end{itemize}
+\question{Q28. True or False: Softmax probabilities for all classes sum to 1.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} That is the normalization property.
+\end{itemize}
+\question{Q29. Short Answer: Can ignoring an uninformative feature help kNN?}
+\begin{itemize}
+\item \textbf{Answer:} Yes.
+\item \textbf{Rationale:} Irrelevant features can distort distance calculations.
+\end{itemize}
+\question{Q30. True or False: Feature scaling remains useful even if the model is regularized.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Scaling and regularization address different issues.
+\end{itemize}
+\subsection{Original Midterm Multi-Select}
+\question{Q31. \midtermtag\ Multi-Select: Which of the following statements are true about logistic regression?}
+\begin{itemize}
+\item A. If the points are linearly separable (with a positive margin), then logistic regression can find a decision boundary with zero training error.
+\item B. The logistic cost function can be directly applied to three-class classification without modification.
+\item C. If we do not use regularization, the logistic regression cost function might have infinitely many minimizers.
+\item D. Logistic regression with quadratic features produces the same decision boundary as a quadratic discriminant analysis model.
+\item \textbf{Answer:} A, C
+\item \textbf{Rationale:} This is an original midterm-style question. A is correct because a linear separator with zero training error exists in the separable case. C is correct because separable data can drive parameters toward infinity without a unique finite minimizer. B is false because standard multi-class classification needs softmax or another extension. D is false because quadratic features in logistic regression do not make it identical to QDA.
+\end{itemize}
+\question{Q32. \midtermtag\ Multi-Select: Regarding logistic regression, which of the following statements are correct?}
+\begin{itemize}
+\item A. Logistic regression is a linear model used to solve regression problems and can predict arbitrary real-valued outputs.
+\item B. Logistic regression typically uses cross-entropy as the loss function, not mean squared error.
+\item C. Logistic regression maps a linear combination to $(0,1)$ via the sigmoid function, which can be interpreted as the probability of the positive class.
+\item D. Logistic regression is an unsupervised learning method and does not require labeled data for training.
+\item \textbf{Answer:} B, C
+\item \textbf{Rationale:} This is an original midterm-style question. B and C are correct because logistic regression is a supervised probabilistic classifier trained with cross-entropy. A is false because its output is bounded and class-oriented, not an arbitrary real-valued regression target. D is false because labeled data are required.
+\end{itemize}
+\question{Q33. \midtermtag\ Multi-Select: Which of the following statements about supervised learning and unsupervised learning are correct?}
+\begin{itemize}
+\item A. Support Vector Machines (SVM) can only be used for classification tasks in supervised learning.
+\item B. Naive Bayes classifiers require the assumption of conditional independence among features given the class label.
+\item C. Decision trees can be used for both classification and regression tasks within supervised learning.
+\item D. Unsupervised learning methods, such as clustering, can be applied to discover hidden structures in data that has no labeled outcomes.
+\item \textbf{Answer:} B, C, D
+\item \textbf{Rationale:} This is an original midterm-style question. B, C, and D are correct standard statements. A is false because SVMs also have regression variants such as SVR.
+\end{itemize}

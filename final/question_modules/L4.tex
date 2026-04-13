@@ -1,0 +1,197 @@
+\section{Lecture 4: SVM and Kernel Methods}
+\subsection{Foundational Must-Know}
+\question{Q1. Short Answer: What is the SVM decision boundary?}
+\begin{itemize}
+\item \textbf{Answer:} $w^Tx+b=0$.
+\item \textbf{Rationale:} Prediction is based on the sign of this expression.
+\end{itemize}
+\question{Q2. True or False: Functional margin is scale-invariant.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Rescaling $(w,b)$ changes functional margin.
+\end{itemize}
+\question{Q3. Short Answer: What is the geometric margin?}
+\begin{itemize}
+\item \textbf{Answer:} $y^{(i)}(w^Tx^{(i)}+b)/\|w\|_2$.
+\item \textbf{Rationale:} It is the signed distance to the hyperplane.
+\end{itemize}
+\question{Q4. True or False: Hard-margin SVM assumes the data are linearly separable.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Otherwise the constraints cannot all be satisfied.
+\end{itemize}
+\question{Q5. Multi-Select: What does minimizing $\frac12\|w\|^2$ achieve in SVM?}
+\begin{itemize}
+\item A. It is equivalent to maximizing the geometric margin under the standard constraints.
+\item B. It encourages a smaller weight norm.
+\item C. It increases the number of classes the SVM can predict.
+\item D. It often improves generalization by favoring a wider separating boundary.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A, B, and D are correct because the primal SVM objective directly controls the norm of $w$, which corresponds to margin width. C is false because the objective does not change the number of classes.
+\end{itemize}
+\question{Q6. Short Answer: What are support vectors?}
+\begin{itemize}
+\item \textbf{Answer:} Training samples with nonzero dual coefficients $\alpha_i$.
+\item \textbf{Rationale:} They determine the final hyperplane.
+\end{itemize}
+\question{Q7. True or False: Soft-margin SVM introduces slack variables.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} They allow margin violations.
+\end{itemize}
+\question{Q8. Multi-Select: In soft-margin SVM, what does a large $C$ usually imply?}
+\begin{itemize}
+\item A. Margin violations are penalized strongly.
+\item B. The model is less tolerant of training errors or slack.
+\item C. The separator can become more sensitive to outliers.
+\item D. The optimization problem becomes invalid.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because a large $C$ puts strong emphasis on fitting the training data closely, often at the cost of robustness. D is false because large $C$ changes the trade-off, not the validity of the optimization problem.
+\end{itemize}
+\question{Q9. Short Answer: What is hinge loss?}
+\begin{itemize}
+\item \textbf{Answer:} $\max\{0,1-y(w^Tx+b)\}$.
+\item \textbf{Rationale:} It penalizes samples inside or beyond the wrong side of the margin.
+\end{itemize}
+\question{Q10. Short Answer: What is the kernel trick?}
+\begin{itemize}
+\item \textbf{Answer:} Replace inner products by a kernel $k(x,z)=\langle\phi(x),\phi(z)\rangle$ without explicitly computing $\phi$.
+\item \textbf{Rationale:} This enables nonlinear boundaries efficiently.
+\end{itemize}
+\subsection{Advanced Understanding / Calculation}
+\question{Q11. Conceptual: Why is geometric margin more meaningful than functional margin?}
+\begin{itemize}
+\item \textbf{Answer:} It measures true distance to the hyperplane and is invariant to scaling.
+\item \textbf{Rationale:} Functional margin can be changed by rescaling parameters.
+\end{itemize}
+\question{Q12. Formula: Write the hard-margin primal optimization problem.}
+\begin{itemize}
+\item \textbf{Answer:} $\min_{w,b}\frac12\|w\|^2$ subject to $y^{(i)}(w^Tx^{(i)}+b)\ge1$.
+\item \textbf{Rationale:} This is the standard convex SVM form.
+\end{itemize}
+\question{Q13. Formula: Express $w^*$ from the dual solution.}
+\begin{itemize}
+\item \textbf{Answer:} $w^*=\sum_i\alpha_i^*y^{(i)}x^{(i)}$.
+\item \textbf{Rationale:} The optimal separator lies in the span of training points.
+\end{itemize}
+\question{Q14. Formula: What extra constraint appears in the soft-margin dual compared with hard-margin?}
+\begin{itemize}
+\item \textbf{Answer:} $0\le\alpha_i\le C$.
+\item \textbf{Rationale:} The upper bound comes from slack variables.
+\end{itemize}
+\question{Q15. Multi-Select: If $0<\alpha_i<C$, which statements about the sample are correct?}
+\begin{itemize}
+\item A. It is a support vector.
+\item B. It lies exactly on the margin boundary.
+\item C. It is correctly classified in the standard soft-margin KKT case.
+\item D. It must be misclassified.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because samples with $0<\alpha_i<C$ satisfy the margin equality and are typically correctly classified on the margin. D is false because misclassified points usually correspond to slack violations and often have $\alpha_i=C$.
+\end{itemize}
+\question{Q16. Calculation: If $k(x,z)=(x^Tz+1)^2$, what type of kernel is this?}
+\begin{itemize}
+\item \textbf{Answer:} Polynomial kernel of degree 2.
+\item \textbf{Rationale:} It matches the standard polynomial form.
+\end{itemize}
+\question{Q17. Conceptual: Why do kernels allow nonlinear boundaries in input space?}
+\begin{itemize}
+\item \textbf{Answer:} They make the classifier linear in feature space but nonlinear when mapped back to input space.
+\item \textbf{Rationale:} The mapping $\phi$ can be nonlinear even though the separator in feature space is linear.
+\end{itemize}
+\question{Q18. Multi-Select: Which statements explain why the RBF kernel is often treated as a flexible default?}
+\begin{itemize}
+\item A. It can model highly nonlinear decision boundaries.
+\item B. It corresponds to a rich similarity notion that is more flexible than a purely linear kernel.
+\item C. It is often a strong general-purpose starting point when the boundary is unknown.
+\item D. It is always the best choice regardless of the data distribution.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because the RBF kernel is expressive and often works well without manually crafting features. D is false because kernel choice remains data-dependent.
+\end{itemize}
+\question{Q19. True or False: A valid kernel matrix must be symmetric positive semidefinite.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Otherwise the dual optimization is not a proper convex kernel SVM problem.
+\end{itemize}
+\question{Q20. Short Answer: Why can averaging over several support vectors help estimate $b^*$?}
+\begin{itemize}
+\item \textbf{Answer:} It reduces numerical noise and instability.
+\item \textbf{Rationale:} One margin support vector can be noisy.
+\end{itemize}
+\subsection{Common Pitfalls / Trap Questions}
+\question{Q21. True or False: Doubling $(w,b)$ changes the decision boundary.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} It rescales the equation but keeps the same hyperplane.
+\end{itemize}
+\question{Q22. True or False: A larger functional margin always means a larger geometric margin.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Functional margin depends on parameter scaling.
+\end{itemize}
+\question{Q23. True or False: Every support vector is misclassified.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Many support vectors lie exactly on the margin and are correctly classified.
+\end{itemize}
+\question{Q24. True or False: Hard-margin SVM is robust to outliers.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} A single outlier can distort the separator badly.
+\end{itemize}
+\question{Q25. Multi-Select: Which sample types often have $\alpha_i=C$ in soft-margin SVM?}
+\begin{itemize}
+\item A. Samples inside the margin but still on the correct side.
+\item B. Misclassified samples.
+\item C. Samples with nonzero slack that are heavily penalized.
+\item D. Samples far outside the margin with no influence on the constraint.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because $\alpha_i=C$ is associated with active soft-margin constraints and margin violations. D is false because safely separated points usually have $\alpha_i=0$.
+\end{itemize}
+\question{Q26. True or False: The kernel trick removes the need to consider pairwise similarities among training points.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Kernel methods still rely on kernel values between training samples.
+\end{itemize}
+\question{Q27. True or False: A non-PSD kernel can break the SVM optimization formulation.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Valid kernels require positive semidefiniteness.
+\end{itemize}
+\question{Q28. Multi-Select: With a severe outlier, what can too-large $C$ cause?}
+\begin{itemize}
+\item A. Overfitting to the outlier.
+\item B. A distorted or overly narrow margin.
+\item C. Greater sensitivity of the separator to one anomalous training point.
+\item D. Automatic robustness against noisy samples.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because very large $C$ discourages slack so strongly that the classifier may contort to accommodate an outlier. D is false because robustness typically worsens, not improves.
+\end{itemize}
+\question{Q29. True or False: Kernel selection is purely automatic and never problem-dependent.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Domain knowledge and tuning still matter.
+\end{itemize}
+\question{Q30. Short Answer: Why is kernel choice often called partly an art?}
+\begin{itemize}
+\item \textbf{Answer:} Because many valid kernels and hyperparameters exist, and practical performance depends on domain structure and empirical tuning.
+\item \textbf{Rationale:} Theory helps, but selection is still application-dependent.
+\end{itemize}
+\subsection{Original Midterm Multi-Select}
+\question{Q31. \midtermtag\ Multi-Select: Which of the following changes would commonly cause an SVM's margin $1/\|w\|$ to shrink?}
+\begin{itemize}
+\item A. Soft-margin SVM: increasing the value of $C$.
+\item B. Hard-margin SVM: adding a sample point that violates the margin.
+\item C. Soft-margin SVM: decreasing the value of $C$.
+\item D. Hard-margin SVM: adding a new feature to each sample point.
+\item \textbf{Answer:} A, B
+\item \textbf{Rationale:} This is an original midterm-style question. A is correct because larger $C$ penalizes violations more and often drives a tighter margin. B is correct because adding a constraining point can force the boundary closer to the training set. C is false because smaller $C$ usually allows a softer, wider margin. D is not guaranteed to shrink the margin.
+\end{itemize}
+\question{Q32. \midtermtag\ Multi-Select: Which of the following is/are true regarding an SVM?}
+\begin{itemize}
+\item A. For two-dimensional data points, the separating hyperplane learnt by a linear SVM will be a straight line.
+\item B. In theory, a Gaussian kernel SVM can model any complex separating hyperplane.
+\item C. For every kernel function used in a SVM, one can obtain an equivalent closed-form basis expansion.
+\item D. Overfitting in an SVM is a function of number of support vectors.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} This is an original midterm-style question. A and B are standard SVM facts. D is reasonable because support-vector structure reflects boundary complexity and sensitivity. C is false because many kernels correspond to implicit or infinite-dimensional feature maps without a simple closed-form basis expansion.
+\end{itemize}

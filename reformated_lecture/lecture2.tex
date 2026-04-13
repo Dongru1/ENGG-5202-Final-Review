@@ -1,0 +1,903 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{longtable}
+\usepackage{multirow}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 2: Decision Tree}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Decision tree is one of the most classical and intuitive supervised learning methods.
+It is mainly used for classification, but it can also be extended to regression.
+
+The key idea is simple:
+solve a complex classification problem by asking a sequence of simple questions.
+Each internal node performs a test on one attribute or a set of attributes,
+and the sample is routed to a child node according to the test result.
+Eventually, the sample reaches a leaf node, where a prediction is made.
+
+This lecture focuses on four major parts:
+\begin{enumerate}
+    \item Basic introduction of decision tree,
+    \item Hunt's algorithm,
+    \item How to determine the splitting rule,
+    \item How to determine when to stop splitting.
+\end{enumerate}
+
+\section{Classification Problem Setting}
+
+Suppose we are given a training set of records.
+Each record contains:
+\begin{itemize}
+    \item several input attributes (features),
+    \item one class attribute (label).
+\end{itemize}
+
+Our goal is to learn a model that predicts the class label from the other attributes.
+
+Typical classification tasks include:
+\begin{itemize}
+    \item tumor classification: benign vs malignant,
+    \item fraud detection: legitimate vs fraudulent transaction,
+    \item email classification: spam vs normal,
+    \item news categorization: finance, sports, weather, entertainment, etc.
+\end{itemize}
+
+Usually, the dataset is split into:
+\begin{itemize}
+    \item training set: used to build the model,
+    \item test set: used to evaluate generalization performance.
+\end{itemize}
+
+\section{What is a Decision Tree?}
+
+\subsection{Tree Structure}
+
+A tree is a hierarchical data structure composed of nodes and edges.
+In this course, we mainly consider binary trees.
+
+A decision tree contains:
+\begin{itemize}
+    \item \textbf{root node}: the starting point,
+    \item \textbf{internal/split nodes}: perform tests,
+    \item \textbf{leaf nodes}: output predictions.
+\end{itemize}
+
+\subsection{Decision Process}
+
+For a given sample:
+\begin{enumerate}
+    \item start from the root node,
+    \item evaluate the test condition,
+    \item go left or right depending on the result,
+    \item repeat until a leaf node is reached,
+    \item output the predicted class.
+\end{enumerate}
+
+Thus, the decision tree partitions the feature space into a set of regions,
+and each leaf corresponds to one region.
+
+\section{Why Decision Trees are Intuitive}
+
+Decision trees are easy to understand because each decision corresponds to a human-readable rule, such as:
+\begin{itemize}
+    \item Is age $< 30$?
+    \item Is salary $\ge 50000$?
+    \item Is blood pressure high?
+\end{itemize}
+
+A complete path from root to leaf can be interpreted as an \textbf{if-then rule}.
+
+For example:
+\[
+\text{If age } < 30 \text{ and student = yes, then class = buy computer.}
+\]
+
+This interpretability is one of the biggest strengths of decision trees.
+
+\section{Decision Tree Induction}
+
+Many algorithms have been proposed for constructing decision trees, including:
+\begin{itemize}
+    \item Hunt's Algorithm,
+    \item CART,
+    \item ID3,
+    \item C4.5,
+    \item SLIQ,
+    \item SPRINT.
+\end{itemize}
+
+Although these algorithms differ in details, the core idea is similar:
+\begin{quote}
+Recursively split the training data so that the resulting subsets become purer and purer.
+\end{quote}
+
+\section{Hunt's Algorithm}
+
+\subsection{General Procedure}
+
+Let \(D_t\) denote the set of training records that reach node \(t\).
+
+Hunt's algorithm works recursively:
+
+\begin{enumerate}
+    \item If all records in \(D_t\) belong to the same class \(y_t\), then make node \(t\) a leaf labeled \(y_t\).
+    \item Otherwise, choose an attribute test condition to split \(D_t\) into smaller subsets.
+    \item Recursively apply the same procedure to each subset.
+\end{enumerate}
+
+\subsection{Greedy Nature}
+
+Decision tree induction usually uses a \textbf{greedy strategy}:
+at each node, choose the split that seems best at the current moment.
+
+This means:
+\begin{itemize}
+    \item it does not search all possible trees globally,
+    \item it makes a local best choice at each step.
+\end{itemize}
+
+This makes training efficient, but also means it may not find the globally optimal tree.
+
+\section{Key Questions in Tree Induction}
+
+Decision tree learning revolves around three essential questions:
+
+\begin{enumerate}
+    \item How to specify the attribute test condition?
+    \item How to determine the best split?
+    \item When should we stop splitting?
+\end{enumerate}
+
+We now study them one by one.
+
+\section{How to Specify the Attribute Test Condition}
+
+The form of the test condition depends on:
+\begin{itemize}
+    \item the attribute type,
+    \item the number of branches created by the split.
+\end{itemize}
+
+Attribute types include:
+\begin{itemize}
+    \item nominal,
+    \item ordinal,
+    \item continuous.
+\end{itemize}
+
+Split styles include:
+\begin{itemize}
+    \item 2-way split,
+    \item multi-way split.
+\end{itemize}
+
+\subsection{Nominal Attributes}
+
+Nominal attributes are unordered categorical variables, such as:
+\begin{itemize}
+    \item color: red, blue, green,
+    \item marital status: single, married, divorced.
+\end{itemize}
+
+Possible ways to split:
+\begin{itemize}
+    \item binary split: one category vs the others,
+    \item multi-way split: one child for each category.
+\end{itemize}
+
+\subsection{Ordinal Attributes}
+
+Ordinal attributes have a natural order, such as:
+\begin{itemize}
+    \item small, medium, large,
+    \item low, medium, high.
+\end{itemize}
+
+Since order matters, the split can exploit ranking information, e.g.
+\[
+A < v \quad \text{vs} \quad A \ge v.
+\]
+
+\subsection{Continuous Attributes}
+
+For continuous attributes, a common approach is to form a binary test:
+\[
+A < v \quad \text{or} \quad A \ge v,
+\]
+where \(v\) is a threshold.
+
+There are two common ways of handling continuous variables:
+\begin{enumerate}
+    \item \textbf{Discretization} into intervals,
+    \item \textbf{Direct threshold search} over candidate values.
+\end{enumerate}
+
+Discretization may be:
+\begin{itemize}
+    \item static: done once before training,
+    \item dynamic: repeated at every node.
+\end{itemize}
+
+Direct threshold search is often more flexible but computationally more expensive.
+
+\section{Split Function View}
+
+A more formal view is to represent each internal node by a split function:
+\[
+h(v,\theta_j): \mathbb{R}^d \to \{0,1\},
+\]
+where:
+\begin{itemize}
+    \item \(v\) is the input feature vector,
+    \item \(\theta_j\) is the parameter of node \(j\),
+    \item output 0 and 1 correspond to left/right child.
+\end{itemize}
+
+This split function is also called:
+\begin{itemize}
+    \item test function,
+    \item weak learner.
+\end{itemize}
+
+For example, a simple linear split can be written as:
+\[
+h(v,\theta)=\mathbf{1}[\tau_1 > \phi(v)\cdot \psi > \tau_2].
+\]
+
+A nonlinear split can also be designed, but the lecture mainly emphasizes simple tests.
+
+\section{How to Determine the Best Split}
+
+\subsection{Purity Principle}
+
+The key intuition is:
+\begin{quote}
+A good split makes child nodes purer.
+\end{quote}
+
+A pure node means:
+\begin{itemize}
+    \item most records belong to one class,
+    \item uncertainty is low,
+    \item impurity is low.
+\end{itemize}
+
+So we need a numerical measure of node impurity.
+
+\subsection{General Split Quality Formula}
+
+Suppose before splitting, the parent node impurity is \(P\).
+After splitting, the weighted impurity of children is \(M\).
+
+Then the split quality can be measured by:
+\[
+\text{Gain} = P - M.
+\]
+
+So:
+\begin{itemize}
+    \item larger gain means better split,
+    \item equivalently, smaller post-split impurity means better split.
+\end{itemize}
+
+\section{Impurity Measure 1: Gini Index}
+
+\subsection{Definition}
+
+For node \(t\), let \(p(j|t)\) denote the proportion of class \(j\) at node \(t\).
+Then the Gini index is
+\[
+\mathrm{GINI}(t)=1-\sum_j [p(j|t)]^2.
+\]
+
+\subsection{Interpretation}
+
+\begin{itemize}
+    \item If all samples in the node belong to one class, then Gini \(=0\).
+    \item If classes are evenly mixed, Gini is large.
+\end{itemize}
+
+Thus:
+\begin{itemize}
+    \item small Gini $\Rightarrow$ pure node,
+    \item large Gini $\Rightarrow$ impure node.
+\end{itemize}
+
+\subsection{Binary-Class Case}
+
+For two classes with proportions \(p\) and \(1-p\),
+\[
+\mathrm{GINI}=1-p^2-(1-p)^2 = 2p(1-p).
+\]
+
+Examples:
+\begin{itemize}
+    \item \(p=0\) or \(p=1\): Gini \(=0\),
+    \item \(p=0.5\): Gini \(=0.5\), which is the maximum for the binary case.
+\end{itemize}
+
+\subsection{Examples}
+
+If a node contains only one class, e.g.
+\[
+(C_1,C_2)=(0,6),
+\]
+then
+\[
+p(C_1)=0,\qquad p(C_2)=1,
+\]
+and therefore
+\[
+\mathrm{GINI}=1-0^2-1^2=0.
+\]
+
+If a node contains
+\[
+(C_1,C_2)=(1,5),
+\]
+then
+\[
+p(C_1)=\frac16,\qquad p(C_2)=\frac56,
+\]
+so
+\[
+\mathrm{GINI}=1-\left(\frac16\right)^2-\left(\frac56\right)^2=0.278.
+\]
+
+If a node contains
+\[
+(C_1,C_2)=(2,4),
+\]
+then
+\[
+\mathrm{GINI}=1-\left(\frac26\right)^2-\left(\frac46\right)^2=0.444.
+\]
+
+\subsection{Gini of a Split}
+
+If parent node \(p\) is split into \(k\) children, then the weighted impurity is
+\[
+\mathrm{GINI}_{\text{split}}
+=
+\sum_{i=1}^{k}\frac{n_i}{n}\mathrm{GINI}(i),
+\]
+where:
+\begin{itemize}
+    \item \(n_i\) = number of samples in child \(i\),
+    \item \(n\) = number of samples in parent node.
+\end{itemize}
+
+The preferred split is the one that minimizes this weighted Gini.
+
+\section{Impurity Measure 2: Entropy}
+
+\subsection{Definition}
+
+Another classical impurity measure is entropy:
+\[
+\mathrm{Entropy}(t)=-\sum_j p(j|t)\log p(j|t).
+\]
+
+Sometimes base-2 logarithm is used:
+\[
+\mathrm{Entropy}(t)=-\sum_j p(j|t)\log_2 p(j|t).
+\]
+
+\subsection{Interpretation}
+
+Entropy measures uncertainty.
+
+\begin{itemize}
+    \item If all samples belong to one class, entropy \(=0\).
+    \item If classes are equally distributed, entropy is maximal.
+\end{itemize}
+
+So entropy plays a similar role to Gini index:
+\begin{itemize}
+    \item small entropy $\Rightarrow$ pure node,
+    \item large entropy $\Rightarrow$ mixed node.
+\end{itemize}
+
+\subsection{Examples}
+
+For a pure node:
+\[
+(C_1,C_2)=(0,6),
+\]
+we have
+\[
+\mathrm{Entropy}=0.
+\]
+
+For
+\[
+(C_1,C_2)=(1,5),
+\]
+\[
+\mathrm{Entropy}=-\frac16\log_2\frac16-\frac56\log_2\frac56 \approx 0.65.
+\]
+
+For
+\[
+(C_1,C_2)=(2,4),
+\]
+\[
+\mathrm{Entropy}=-\frac26\log_2\frac26-\frac46\log_2\frac46 \approx 0.92.
+\]
+
+\section{Information Gain}
+
+\subsection{Definition}
+
+When entropy is used as impurity, the corresponding split criterion is information gain:
+\[
+\mathrm{GAIN}_{\text{split}}
+=
+\mathrm{Entropy}(p)
+-
+\sum_{i=1}^{k}\frac{n_i}{n}\mathrm{Entropy}(i).
+\]
+
+This is exactly:
+\[
+\text{parent impurity} - \text{weighted child impurity}.
+\]
+
+\subsection{Interpretation}
+
+A split is good if it greatly reduces uncertainty.
+
+So:
+\begin{itemize}
+    \item higher information gain means better split,
+    \item information gain is used in ID3 and C4.5-style methods.
+\end{itemize}
+
+\section{Problem of Too Many Partitions}
+
+A known issue of information gain is:
+it tends to prefer attributes with many distinct values.
+
+Example:
+\begin{itemize}
+    \item \texttt{Customer ID} is unique for each sample,
+    \item splitting by ID can create many tiny pure partitions,
+    \item child entropies may all become zero,
+    \item thus information gain becomes artificially high.
+\end{itemize}
+
+But such a split is useless for generalization.
+
+\section{Gain Ratio}
+
+To reduce the bias toward many-way splits, C4.5 uses \textbf{gain ratio}:
+\[
+\mathrm{GainRatio}
+=
+\frac{\mathrm{GAIN}_{\text{split}}}{\mathrm{SplitINFO}},
+\]
+where
+\[
+\mathrm{SplitINFO}
+=
+-\sum_{i=1}^{k}\frac{n_i}{n}\log\frac{n_i}{n}.
+\]
+
+Interpretation:
+\begin{itemize}
+    \item if a split creates too many small partitions,
+    \item then SplitINFO becomes large,
+    \item so the gain ratio penalizes that split.
+\end{itemize}
+
+Thus gain ratio is designed to compensate for the weakness of raw information gain.
+
+\section{Impurity Measure 3: Classification Error}
+
+Another impurity measure is classification error:
+\[
+\mathrm{Error}(t)=1-\max_i P(i|t).
+\]
+
+Interpretation:
+\begin{itemize}
+    \item look at the majority class in the node,
+    \item classification error is the proportion of non-majority samples.
+\end{itemize}
+
+Examples:
+\begin{itemize}
+    \item \((0,6)\): Error \(=0\),
+    \item \((1,5)\): Error \(=1-\frac56=\frac16\),
+    \item \((2,4)\): Error \(=1-\frac46=\frac13\).
+\end{itemize}
+
+Although classification error is intuitive, it is often less sensitive than Gini or entropy,
+so Gini and entropy are more commonly used during tree growth.
+
+\section{Comparison of Impurity Measures}
+
+The three common impurity measures are:
+
+\begin{enumerate}
+    \item Gini Index,
+    \item Entropy,
+    \item Classification Error.
+\end{enumerate}
+
+General comparison:
+\begin{itemize}
+    \item Gini and entropy are more sensitive to class distribution changes,
+    \item classification error is simpler but coarser,
+    \item CART often uses Gini,
+    \item ID3 / C4.5 often use entropy or gain ratio.
+\end{itemize}
+
+\section{How to Search for the Best Split}
+
+\subsection{For One-Dimensional Feature Selection}
+
+If the split only examines one feature dimension,
+a simple strategy is:
+\begin{enumerate}
+    \item try all candidate thresholds from the sample values,
+    \item compute the impurity/gain for each threshold,
+    \item choose the best one.
+\end{enumerate}
+
+\subsection{For Multiple Features}
+
+If the split function depends on multiple features,
+search becomes harder.
+
+A practical strategy is:
+\begin{itemize}
+    \item randomly sample several candidate split functions,
+    \item evaluate each candidate by the objective function,
+    \item choose the best one.
+\end{itemize}
+
+\subsection{Continuous Attribute Efficiency Issue}
+
+For a continuous attribute, a naive method is:
+\begin{itemize}
+    \item for each candidate threshold \(v\),
+    \item scan the whole dataset,
+    \item compute class counts for \(A < v\) and \(A \ge v\),
+    \item compute Gini or entropy.
+\end{itemize}
+
+This is straightforward but computationally inefficient because of repeated work.
+
+\section{Leaf Prediction Model for Classification}
+
+Once a sample reaches a leaf node, how should prediction be made?
+
+A natural approach is to estimate the class distribution in that leaf:
+\[
+p(c|v).
+\]
+
+Then predict using MAP (Maximum A Posteriori):
+\[
+c^*=\arg\max_c p(c|v).
+\]
+
+In practice, this usually means:
+\begin{itemize}
+    \item count class frequencies in the leaf,
+    \item choose the majority class.
+\end{itemize}
+
+\section{Decision Tree for Regression}
+
+Decision trees are not limited to classification.
+They can also be used for regression.
+
+\subsection{Regression Tree Idea}
+
+At each node, the split still divides the current set \(S\) into
+\[
+S^L,\quad S^R.
+\]
+
+But the split criterion is different.
+Instead of class impurity, we want to reduce output variability.
+
+\subsection{Standard Deviation Reduction}
+
+A common criterion is standard deviation reduction:
+\[
+R
+=
+\sigma(S)
+-
+\sum_{i\in\{L,R\}}
+\frac{|S^i|}{|S|}
+\sigma(S^i).
+\]
+
+Here:
+\[
+\bar{y}(S)=\frac{1}{|S|}\sum_{(v^{(i)},y^{(i)})\in S} y^{(i)},
+\]
+and
+\[
+\sigma(S)=
+\sqrt{
+\frac{
+\sum_{(v^{(i)},y^{(i)})\in S}
+(y^{(i)}-\bar{y}(S))^2
+}{|S|}
+}.
+\]
+
+A good split makes child nodes have lower variation in target values.
+
+\subsection{Leaf Prediction for Regression}
+
+At a regression leaf, a common prediction model is Gaussian:
+\[
+p(y|v)=\mathcal{N}\left(\bar{y}(S_{\text{leaf}}),\sigma^2(S_{\text{leaf}})\right).
+\]
+
+In simple implementations, we often just predict the mean target value of the leaf.
+
+\section{When to Stop Splitting}
+
+A decision tree cannot grow forever in practice.
+We need stopping criteria.
+
+Common stopping conditions include:
+\begin{itemize}
+    \item all records in the node belong to the same class,
+    \item all records have similar attribute values,
+    \item maximum tree depth has been reached,
+    \item impurity reduction is too small,
+    \item the node contains too few samples.
+\end{itemize}
+
+These criteria help avoid unnecessarily large trees.
+
+\section{Overfitting and Underfitting}
+
+\subsection{Overfitting}
+
+If the tree is too large:
+\begin{itemize}
+    \item it can memorize training data,
+    \item training error becomes very low,
+    \item test error may increase.
+\end{itemize}
+
+This is overfitting.
+
+\subsection{Underfitting}
+
+If the tree is too small:
+\begin{itemize}
+    \item it cannot capture real structure in data,
+    \item both training and test performance may be poor.
+\end{itemize}
+
+This is underfitting.
+
+\subsection{Complexity Control}
+
+To control model complexity, we can:
+\begin{itemize}
+    \item limit maximum depth,
+    \item require each leaf to contain at least a minimum number of samples,
+    \item prune the tree after growing it.
+\end{itemize}
+
+\section{Pruning}
+
+\subsection{Basic Idea}
+
+A common strategy is:
+\begin{enumerate}
+    \item first grow a large tree,
+    \item then remove unnecessary subtrees.
+\end{enumerate}
+
+When pruning an internal node \(n\):
+\begin{itemize}
+    \item remove all descendants of \(n\),
+    \item make \(n\) a leaf.
+\end{itemize}
+
+\subsection{CART-Style Pruning}
+
+One classical method is cost-complexity pruning.
+
+Let:
+\begin{itemize}
+    \item \(\hat{R}(T)\): empirical risk of tree \(T\),
+    \item \(|T|\): number of terminal nodes of tree \(T\),
+    \item \alpha \ge 0\): complexity penalty parameter.
+\end{itemize}
+
+Define:
+\[
+C_\alpha(T)=\hat{R}(T)+\alpha |T|.
+\]
+
+Interpretation:
+\begin{itemize}
+    \item empirical risk rewards data fitting,
+    \item \(\alpha|T|\) penalizes tree complexity.
+\end{itemize}
+
+Thus pruning solves a trade-off:
+\[
+\text{fit quality} \quad \text{vs} \quad \text{model complexity}.
+\]
+
+Usually, cross-validation is used to choose a suitable \(\alpha\).
+
+\section{Decision Boundary of Decision Trees}
+
+A decision boundary is the border between neighboring regions belonging to different classes.
+
+For standard decision trees with single-attribute tests:
+\begin{itemize}
+    \item each split depends on one attribute at a time,
+    \item therefore boundaries are parallel to coordinate axes.
+\end{itemize}
+
+This means decision trees are especially good at constructing piecewise axis-aligned partitions.
+
+\section{Advantages and Disadvantages of Decision Trees}
+
+\subsection{Advantages}
+
+\begin{itemize}
+    \item inexpensive to construct,
+    \item very fast during testing,
+    \item easy to interpret for small trees,
+    \item robust to some noise,
+    \item can handle irrelevant or redundant attributes reasonably well.
+\end{itemize}
+
+\subsection{Disadvantages}
+
+\begin{itemize}
+    \item search space of all possible trees is exponentially large,
+    \item greedy methods may not find the globally optimal tree,
+    \item standard trees often ignore attribute interactions,
+    \item decision boundaries are often axis-aligned and may be limited.
+\end{itemize}
+
+\section{Common Exam / Homework Focus}
+
+Important points from this lecture usually include:
+\begin{itemize}
+    \item definition and structure of a decision tree,
+    \item Hunt's algorithm,
+    \item how to handle nominal / ordinal / continuous attributes,
+    \item how to compute Gini index,
+    \item how to compute entropy,
+    \item how to compute information gain,
+    \item difference between Gini / entropy / classification error,
+    \item why gain ratio is needed,
+    \item stopping criteria,
+    \item overfitting and pruning,
+    \item regression tree criterion.
+\end{itemize}
+
+\section{Compact Formula Sheet}
+
+\subsection*{Gini Index}
+\[
+\mathrm{GINI}(t)=1-\sum_j [p(j|t)]^2
+\]
+
+\subsection*{Entropy}
+\[
+\mathrm{Entropy}(t)=-\sum_j p(j|t)\log p(j|t)
+\]
+
+\subsection*{Classification Error}
+\[
+\mathrm{Error}(t)=1-\max_i P(i|t)
+\]
+
+\subsection*{Weighted Gini After Split}
+\[
+\mathrm{GINI}_{\text{split}}
+=
+\sum_{i=1}^k \frac{n_i}{n}\mathrm{GINI}(i)
+\]
+
+\subsection*{Information Gain}
+\[
+\mathrm{GAIN}_{\text{split}}
+=
+\mathrm{Entropy}(p)-\sum_{i=1}^k\frac{n_i}{n}\mathrm{Entropy}(i)
+\]
+
+\subsection*{Gain Ratio}
+\[
+\mathrm{GainRatio}
+=
+\frac{\mathrm{GAIN}_{\text{split}}}{\mathrm{SplitINFO}}
+\]
+
+\subsection*{Split Information}
+\[
+\mathrm{SplitINFO}
+=
+-\sum_{i=1}^k \frac{n_i}{n}\log \frac{n_i}{n}
+\]
+
+\subsection*{Regression Tree Standard Deviation Reduction}
+\[
+R
+=
+\sigma(S)-\sum_{i\in\{L,R\}}\frac{|S^i|}{|S|}\sigma(S^i)
+\]
+
+\subsection*{Cost-Complexity Criterion}
+\[
+C_\alpha(T)=\hat{R}(T)+\alpha |T|
+\]
+
+\section{Final Summary}
+
+Decision tree is a classical supervised learning method that recursively partitions the data space by a sequence of tests.
+
+The overall training logic can be summarized as:
+\[
+\text{Start from root}
+\rightarrow
+\text{choose best split}
+\rightarrow
+\text{create child nodes}
+\rightarrow
+\text{repeat recursively}
+\rightarrow
+\text{stop / prune appropriately}.
+\]
+
+The most important ideas are:
+\begin{itemize}
+    \item decision trees use recursive partitioning,
+    \item a good split makes child nodes purer,
+    \item impurity can be measured by Gini, entropy, or classification error,
+    \item information gain and gain ratio are popular criteria,
+    \item stopping and pruning are essential to control overfitting,
+    \item decision trees can be used for both classification and regression.
+\end{itemize}
+
+\end{document}

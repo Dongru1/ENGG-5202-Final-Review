@@ -1,0 +1,87 @@
+\section{Lecture 3: Linear / Logistic / kNN}
+
+\subsection{Supervised Learning}
+Training set $D=\{(x^{(i)},y^{(i)})\}_{i=1}^m$. Regression predicts continuous $y$; classification predicts discrete labels.
+
+\subsection{Linear Regression}
+Augment with bias feature and use
+\[
+h(x)=\theta^Tx.
+\]
+MSE objective:
+\[
+J(\theta)=\frac12\sum_{i=1}^m(\theta^Tx^{(i)}-y^{(i)})^2=\frac12\|X\theta-\vec y\|_2^2.
+\]
+Normal equation:
+\[
+\hat\theta=(X^TX)^{-1}X^T\vec y
+\]
+if $X^TX$ is invertible.
+
+\subsection{Gradient Descent}
+SGD / batch update form:
+\[
+\theta_j\leftarrow\theta_j+\alpha\big(y^{(i)}-h(x^{(i)})\big)x_j^{(i)}.
+\]
+Batch GD is stable but slower; SGD is faster but noisier; mini-batch is the practical compromise.
+
+\subsection{Ridge Regression}
+\[
+J(\theta)=\frac12\sum_{i=1}^m(\theta^Tx^{(i)}-y^{(i)})^2+\frac{\lambda}{2}\|\theta\|_2^2.
+\]
+Closed form:
+\[
+\hat\theta=(X^TX+\lambda I)^{-1}X^T\vec y.
+\]
+Large $\lambda$ shrinks parameters toward zero.
+
+\subsection{Feature Scaling}
+Standardize feature $x_j$ by
+\[
+x_j\leftarrow \frac{x_j-\mu_j}{\sigma_j}.
+\]
+Important for gradient methods and distance-based methods like kNN.
+
+\subsection{Logistic Regression}
+Use sigmoid:
+\[
+g(z)=\frac{1}{1+e^{-z}},\qquad g'(z)=g(z)(1-g(z)).
+\]
+Hypothesis:
+\[
+h(x)=g(\theta^Tx)=P(y=1\mid x;\theta).
+\]
+Cross-entropy:
+\[
+H(\theta)=-\frac1m\sum_{i=1}^m\left[y^{(i)}\log h(x^{(i)})+(1-y^{(i)})\log(1-h(x^{(i)}))\right].
+\]
+Gradient ascent / descent update still uses
+\[
+\theta_j\leftarrow\theta_j+\alpha(y^{(i)}-h(x^{(i)}))x_j^{(i)}
+\]
+but now $h(x)$ is sigmoid, not linear.
+
+\subsection{Decision Boundary}
+For binary logistic regression:
+\[
+h(x)=0.5 \Longleftrightarrow \theta^Tx=0.
+\]
+The boundary is linear in input space.
+
+\subsection{Softmax}
+For mutually exclusive $k$-class classification:
+\[
+P(y=i\mid x;\Theta)=\frac{e^{\Theta_i^Tx}}{\sum_{j=1}^k e^{\Theta_j^Tx}}.
+\]
+Use one-hot labels and softmax cross-entropy.
+
+\subsection{kNN}
+Store training data. For a test point: compute distances, take the $k$ nearest neighbors, then majority vote / average.
+
+Distances include Euclidean, Manhattan, and cosine. Small $k$: low bias, high variance. Large $k$: high bias, low variance.
+
+\subsection{Parametric vs Nonparametric}
+Linear regression, logistic regression, and softmax are parametric. kNN is nonparametric: high memory, slow prediction, flexible local decision boundaries.
+
+\subsection{Exam Pitfalls}
+Normal equation can fail when $X^TX$ is singular; MSE is not ideal for logistic regression; feature scaling matters much more for gradient descent and kNN than for the normal equation; logistic probability output is not the same thing as a confident classification; very small $k$ overfits and very large $k$ underfits.

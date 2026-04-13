@@ -1,0 +1,955 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{longtable}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 7: Clustering}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+\subsection{Unsupervised Learning}
+
+Unlike supervised learning, which aims to learn a function for discrete or continuous prediction from labeled data, unsupervised learning seeks to discover hidden structure from unlabeled data.
+
+Typical unsupervised learning tasks include:
+\begin{itemize}
+    \item \textbf{Clustering}: grouping input feature vectors into several classes;
+    \item \textbf{Dimensionality reduction / feature learning}: learning a mapping that transforms input features into a more meaningful or more compact representation.
+\end{itemize}
+
+\subsection{Clustering}
+
+The basic idea of clustering is to group similar samples together.
+A common similarity measure is Euclidean distance:
+\[
+\mathrm{dist}\bigl(\mathbf{x}^{(i)}, \mathbf{x}^{(j)}\bigr)
+=
+\left\|\mathbf{x}^{(i)}-\mathbf{x}^{(j)}\right\|_2.
+\]
+
+Common clustering families include:
+\begin{itemize}
+    \item \textbf{Partition methods}: K-means, Gaussian mixtures, spectral clustering;
+    \item \textbf{Hierarchical methods}: agglomerative and divisive clustering;
+    \item \textbf{Density-based methods}: DBSCAN, Mean Shift;
+    \item \textbf{Soft clustering methods}: Fuzzy C-means.
+\end{itemize}
+
+\section{K-means Clustering}
+
+\subsection{Basic Idea}
+
+K-means is one of the most widely used clustering algorithms because it is simple and computationally efficient.
+Given a dataset of feature vectors, K-means partitions the data into \(K\) clusters, where each cluster is represented by its centroid.
+
+\subsection{Algorithm}
+
+The standard K-means algorithm proceeds as follows:
+\begin{enumerate}
+    \item Randomly initialize \(K\) cluster centers.
+    \item For each data point, compute its distance to all cluster centers.
+    \item Assign the point to the nearest cluster center.
+    \item Recompute each centroid as the mean of the points assigned to that cluster.
+    \item Repeat Steps 2--4 until the assignments or centroids no longer change.
+\end{enumerate}
+
+\subsection{Objective Function}
+
+K-means minimizes the within-cluster sum of squared errors:
+\[
+J(\{\bm{\mu}_i\}, \{C_i\})
+=
+\sum_{i=1}^{K}\sum_{\mathbf{x}\in C_i}
+\left\|\mathbf{x}-\bm{\mu}_i\right\|_2^2,
+\]
+where:
+\begin{itemize}
+    \item \(C_i\) is the \(i\)-th cluster,
+    \item \(\bm{\mu}_i\) is the centroid of cluster \(C_i\).
+\end{itemize}
+
+\subsection{Alternating Optimization Derivation}
+
+K-means uses alternating optimization.
+
+\subsubsection*{Step 1: Fix the centroids and optimize the assignments}
+
+If the centroids \(\{\bm{\mu}_i\}_{i=1}^K\) are fixed, then minimizing
+\[
+\sum_{i=1}^{K}\sum_{\mathbf{x}\in C_i}\|\mathbf{x}-\bm{\mu}_i\|_2^2
+\]
+with respect to the cluster assignments is equivalent to assigning each point to the nearest centroid:
+\[
+\mathbf{x}_n \in C_{k^\star},
+\qquad
+k^\star = \arg\min_{1\le k\le K}\|\mathbf{x}_n-\bm{\mu}_k\|_2^2.
+\]
+
+\subsubsection*{Step 2: Fix the assignments and optimize the centroids}
+
+Now fix the clusters \(C_1,\dots,C_K\), and optimize
+\[
+J
+=
+\sum_{i=1}^{K}\sum_{\mathbf{x}\in C_i}\|\mathbf{x}-\bm{\mu}_i\|_2^2
+\]
+with respect to \(\bm{\mu}_i\).
+For a fixed cluster \(C_i\),
+\[
+J_i(\bm{\mu}_i)
+=
+\sum_{\mathbf{x}\in C_i}\|\mathbf{x}-\bm{\mu}_i\|_2^2.
+\]
+Expand:
+\[
+J_i(\bm{\mu}_i)
+=
+\sum_{\mathbf{x}\in C_i}
+(\mathbf{x}-\bm{\mu}_i)^\top(\mathbf{x}-\bm{\mu}_i).
+\]
+Take derivative with respect to \(\bm{\mu}_i\):
+\[
+\frac{\partial J_i}{\partial \bm{\mu}_i}
+=
+\sum_{\mathbf{x}\in C_i} 2(\bm{\mu}_i-\mathbf{x})
+=
+2|C_i|\bm{\mu}_i - 2\sum_{\mathbf{x}\in C_i}\mathbf{x}.
+\]
+Set the derivative to zero:
+\[
+2|C_i|\bm{\mu}_i - 2\sum_{\mathbf{x}\in C_i}\mathbf{x} = 0.
+\]
+Hence,
+\[
+\bm{\mu}_i
+=
+\frac{1}{|C_i|}\sum_{\mathbf{x}\in C_i}\mathbf{x}.
+\]
+
+Therefore, the centroid of each cluster is the arithmetic mean of the points assigned to that cluster.
+
+\subsection{Convergence}
+
+Each iteration of K-means consists of:
+\begin{itemize}
+    \item assignment update,
+    \item centroid update.
+\end{itemize}
+Each step does not increase the objective function, so the algorithm is guaranteed to converge in a finite number of iterations to a local optimum.
+
+\subsection{Computational Complexity}
+
+For each iteration:
+\begin{itemize}
+    \item assigning all points to the nearest center costs approximately \(O(KM)\), where \(K\) is the number of clusters and \(M\) is the number of data points;
+    \item recomputing cluster centers costs \(O(M)\).
+\end{itemize}
+
+\subsection{Properties and Limitations}
+
+Advantages:
+\begin{itemize}
+    \item simple to implement,
+    \item efficient in practice,
+    \item guaranteed to converge.
+\end{itemize}
+
+Limitations:
+\begin{itemize}
+    \item sensitive to initialization,
+    \item requires the number of clusters \(K\) in advance,
+    \item sensitive to outliers,
+    \item works poorly for clusters with different sizes, densities, or non-globular shapes.
+\end{itemize}
+
+Typical remedies:
+\begin{itemize}
+    \item run K-means multiple times and choose the best solution;
+    \item use K-means++;
+    \item choose a better feature representation or distance metric.
+\end{itemize}
+
+\subsection{K-means for Image Segmentation}
+
+Each pixel can be treated as a feature vector, for example an RGB vector:
+\[
+(100,128,256)\in \mathbb{R}^3.
+\]
+Then K-means groups pixels with similar appearance into \(K\) regions.
+
+\section{K-medoids and PAM}
+
+\subsection{Motivation}
+
+K-means uses the arithmetic mean as cluster representative, which can be heavily influenced by outliers.
+An alternative is to use a \textbf{medoid}, i.e. an actual data point that is most centrally located within a cluster.
+
+\begin{itemize}
+    \item \textbf{K-means}: the cluster center may not be an original sample;
+    \item \textbf{K-medoids}: the cluster representative must be one of the samples.
+\end{itemize}
+
+\subsection{PAM: Partitioning Around Medoids}
+
+PAM starts from an initial set of medoids and iteratively attempts to replace one medoid with one non-medoid if this decreases the total clustering cost.
+
+A typical PAM procedure:
+\begin{enumerate}
+    \item Choose \(K\) initial medoids.
+    \item Assign each point to the nearest medoid.
+    \item Compute the total clustering cost.
+    \item Try swapping a medoid with a non-medoid.
+    \item If the swap reduces the cost, accept it.
+    \item Repeat until no improving swap exists.
+\end{enumerate}
+
+\subsection{Properties of PAM}
+
+Advantages:
+\begin{itemize}
+    \item more robust than K-means in the presence of noise and outliers.
+\end{itemize}
+
+Disadvantages:
+\begin{itemize}
+    \item computationally expensive,
+    \item suitable mainly for small datasets.
+\end{itemize}
+
+\section{CLARA and CLARANS}
+
+\subsection{CLARA}
+
+CLARA (\textbf{Clustering Large Applications}) extends PAM by sampling.
+
+Procedure:
+\begin{enumerate}
+    \item Draw multiple samples from the full dataset.
+    \item Apply PAM to each sample.
+    \item Evaluate the obtained medoids on the entire dataset.
+    \item Keep the medoid set with the lowest overall dissimilarity.
+\end{enumerate}
+
+Strengths:
+\begin{itemize}
+    \item scales better than PAM.
+\end{itemize}
+
+Weaknesses:
+\begin{itemize}
+    \item quality depends on sample quality,
+    \item if the sample is biased, the resulting medoids may be poor,
+    \item the globally best medoids may not appear in a sampled subset.
+\end{itemize}
+
+\subsection{CLARANS}
+
+CLARANS is a randomized search method for medoid-based clustering.
+
+Main ideas:
+\begin{itemize}
+    \item it explores neighbors dynamically instead of restricting search to a fixed sample,
+    \item when a local optimum is found, it restarts from another random node,
+    \item it is generally more scalable than PAM and CLARA.
+\end{itemize}
+
+Advantages:
+\begin{itemize}
+    \item more efficient and scalable than PAM and CLARA,
+    \item better search behavior under randomization.
+\end{itemize}
+
+Disadvantages:
+\begin{itemize}
+    \item still computationally expensive,
+    \item clustering quality depends on the randomized search process.
+\end{itemize}
+
+\section{Hierarchical Clustering}
+
+\subsection{Motivation}
+
+K-means requires a pre-specified number of clusters and may depend on random initialization.
+Hierarchical clustering provides an alternative:
+\begin{itemize}
+    \item no fixed \(K\) is required at the start,
+    \item the result is organized as a nested tree,
+    \item one can obtain different numbers of clusters by cutting the tree at different levels.
+\end{itemize}
+
+\subsection{Dendrogram}
+
+The result of hierarchical clustering is often visualized as a \textbf{dendrogram}, a tree-like diagram recording the sequence of cluster merges or splits.
+
+\subsection{Types of Hierarchical Clustering}
+
+\begin{itemize}
+    \item \textbf{Agglomerative clustering}: start with each point as a singleton cluster, then repeatedly merge the closest clusters.
+    \item \textbf{Divisive clustering}: start with one all-inclusive cluster, then repeatedly split clusters.
+\end{itemize}
+
+\subsection{Agglomerative Clustering Algorithm}
+
+A standard agglomerative algorithm is:
+\begin{enumerate}
+    \item Compute the proximity matrix.
+    \item Let each point form its own cluster.
+    \item Merge the two closest clusters.
+    \item Update the proximity matrix.
+    \item Repeat until only one cluster remains, or until the desired number of clusters is reached.
+\end{enumerate}
+
+The essential question is how to define the distance between two clusters.
+
+\subsection{Single Linkage}
+
+Single linkage defines the distance between clusters \(A\) and \(B\) as
+\[
+D_{\mathrm{single}}(A,B)
+=
+\min_{\mathbf{x}\in A,\ \mathbf{y}\in B}
+\|\mathbf{x}-\mathbf{y}\|_2.
+\]
+
+Strength:
+\begin{itemize}
+    \item can connect elongated or irregularly shaped clusters.
+\end{itemize}
+
+Limitation:
+\begin{itemize}
+    \item sensitive to noise and outliers,
+    \item suffers from the \textbf{chaining effect}.
+\end{itemize}
+
+\subsection{Complete Linkage}
+
+Complete linkage defines the cluster distance as
+\[
+D_{\mathrm{complete}}(A,B)
+=
+\max_{\mathbf{x}\in A,\ \mathbf{y}\in B}
+\|\mathbf{x}-\mathbf{y}\|_2.
+\]
+
+Strength:
+\begin{itemize}
+    \item tends to produce compact clusters.
+\end{itemize}
+
+Limitation:
+\begin{itemize}
+    \item tends to break large clusters,
+    \item sensitive to extreme points.
+\end{itemize}
+
+\subsection{Group Average}
+
+Group average defines the distance between clusters \(C_i\) and \(C_j\) as the average pairwise distance:
+\[
+\mathrm{proximity}(C_i,C_j)
+=
+\frac{
+\sum\limits_{\mathbf{p}\in C_i,\ \mathbf{q}\in C_j}
+\mathrm{proximity}(\mathbf{p},\mathbf{q})
+}{
+|C_i|\cdot |C_j|
+}.
+\]
+
+Strength:
+\begin{itemize}
+    \item compromises between single linkage and complete linkage,
+    \item less susceptible to noise than single linkage.
+\end{itemize}
+
+Limitation:
+\begin{itemize}
+    \item still biased toward globular clusters.
+\end{itemize}
+
+\subsection{Centroid Linkage}
+
+Centroid linkage defines the distance between two clusters by centroid distance:
+\[
+D_{\mathrm{centroid}}(A,B)
+=
+\|\mu_A-\mu_B\|_2,
+\]
+where \(\mu_A\) and \(\mu_B\) are centroids of clusters \(A\) and \(B\).
+
+\subsection{Ward's Method}
+
+Ward's method merges the cluster pair with the smallest increase in within-cluster squared error:
+\[
+\Delta(A,B)
+=
+\mathrm{SSE}(A\cup B)-\mathrm{SSE}(A)-\mathrm{SSE}(B).
+\]
+It tends to produce compact clusters with controlled variance.
+
+\section{Density-Based Clustering: DBSCAN}
+
+\subsection{Basic Idea}
+
+Density-based clustering views clusters as dense regions in feature space separated by sparse regions.
+A representative algorithm is DBSCAN:
+\[
+\text{Density-Based Spatial Clustering of Applications with Noise}.
+\]
+A DBSCAN cluster is a \textbf{maximal set of density-connected points}.
+
+\subsection{Definitions}
+
+\subsubsection*{\(\varepsilon\)-Neighborhood}
+
+For a point \(p\), define its \(\varepsilon\)-neighborhood as
+\[
+N_\varepsilon(p)
+=
+\{q\mid d(p,q)\le \varepsilon\}.
+\]
+
+\subsubsection*{Core Point}
+
+A point \(p\) is a core point if
+\[
+|N_\varepsilon(p)| \ge \mathrm{MinPts}.
+\]
+
+\subsubsection*{Border Point}
+
+A point \(p\) is a border point if:
+\begin{itemize}
+    \item \(p\) is not a core point, and
+    \item \(N_\varepsilon(p)\) contains at least one core point.
+\end{itemize}
+
+\subsubsection*{Noise Point}
+
+A point is noise if it is neither a core point nor a border point.
+
+\subsection{Density Reachability}
+
+\subsubsection*{Directly Density-Reachable}
+
+A point \(q\) is directly density-reachable from \(p\) if:
+\begin{itemize}
+    \item \(p\) is a core point,
+    \item \(q\in N_\varepsilon(p)\).
+\end{itemize}
+
+This relation is asymmetric.
+
+\subsubsection*{Density-Reachable}
+
+A point \(p\) is density-reachable from \(q\) if there exists a chain
+\[
+q \to p_1 \to p_2 \to \cdots \to p
+\]
+such that each point in the chain is directly density-reachable from the previous one.
+
+\subsection{DBSCAN Algorithm}
+
+\begin{enumerate}
+    \item Arbitrarily choose a point \(p\).
+    \item Retrieve all points density-reachable from \(p\) with respect to \(\varepsilon\) and \(\mathrm{MinPts}\).
+    \item If \(p\) is a core point, form a cluster.
+    \item If \(p\) is a border point, no new points are density-reachable from \(p\); move to the next unvisited point.
+    \item Repeat until all points have been processed.
+\end{enumerate}
+
+\subsection{Worked Example}
+
+Consider the 9 data points:
+\[
+x_1(0,0),\ x_2(1,0),\ x_3(1,1),\ x_4(2,2),\ x_5(3,1),\ x_6(3,0),\ x_7(0,1),\ x_8(3,2),\ x_9(6,3).
+\]
+Use Euclidean distance with \(\varepsilon=1\) and \(\mathrm{MinPts}=3\).
+
+Their neighborhoods are:
+\[
+N(x_1)=\{x_1,x_2,x_7\},\qquad
+N(x_2)=\{x_2,x_1,x_3\},
+\]
+\[
+N(x_3)=\{x_3,x_2,x_7\},\qquad
+N(x_4)=\{x_4,x_8\},
+\]
+\[
+N(x_5)=\{x_5,x_6,x_8\},\qquad
+N(x_6)=\{x_6,x_5\},
+\]
+\[
+N(x_7)=\{x_7,x_1,x_3\},\qquad
+N(x_8)=\{x_8,x_4,x_5\},
+\]
+\[
+N(x_9)=\{x_9\}.
+\]
+
+Hence:
+\begin{itemize}
+    \item core points:
+    \[
+    \{x_1,x_2,x_3,x_5,x_7,x_8\},
+    \]
+    \item border points:
+    \[
+    \{x_4,x_6\},
+    \]
+    \item noise point:
+    \[
+    \{x_9\}.
+    \]
+\end{itemize}
+
+The final clusters are:
+\[
+C_1=\{x_1,x_2,x_3,x_7\},
+\qquad
+C_2=\{x_5,x_4,x_8,x_6\}.
+\]
+
+\subsection{Advantages and Limitations}
+
+Advantages:
+\begin{itemize}
+    \item detects clusters of arbitrary shape,
+    \item naturally identifies noise and outliers,
+    \item does not require the number of clusters in advance.
+\end{itemize}
+
+Limitations:
+\begin{itemize}
+    \item requires two hyperparameters: \(\varepsilon\) and \(\mathrm{MinPts}\),
+    \item sensitive to parameter choice,
+    \item struggles with clusters of widely varying densities.
+\end{itemize}
+
+\section{Fuzzy Clustering}
+
+\subsection{Hard vs. Soft Clustering}
+
+In hard clustering, each point belongs to exactly one cluster.
+In soft or fuzzy clustering, a point may belong to multiple clusters with different degrees of membership.
+
+Let \(w_{ij}\) be the degree to which object \(x_i\) belongs to cluster \(c_j\).
+Then:
+\[
+0\le w_{ij}\le 1,
+\qquad
+\sum_{j=1}^{K} w_{ij}=1.
+\]
+
+\subsection{Soft Clustering Objective}
+
+A soft clustering objective can be written as
+\[
+\mathrm{SSE}
+=
+\sum_{j=1}^{K}\sum_{i=1}^{M}
+w_{ij}\,\mathrm{dist}(x_i,c_j)^2.
+\]
+Hard clustering is recovered when
+\[
+w_{ij}\in\{0,1\}.
+\]
+
+\section{Fuzzy C-means}
+
+\subsection{Objective Function}
+
+Fuzzy C-means minimizes
+\[
+J
+=
+\sum_{j=1}^{K}\sum_{i=1}^{M}
+w_{ij}^{\,p}\,\|x_i-c_j\|_2^2,
+\]
+subject to
+\[
+\sum_{j=1}^{K}w_{ij}=1,
+\qquad
+0\le w_{ij}\le 1,
+\qquad
+0<\sum_{i=1}^{M}w_{ij}<M,\ \forall j,
+\]
+where \(p>1\) is the fuzzifier.
+
+\subsection{Update Rules}
+
+Initialize the membership weights \(w_{ij}\) randomly.
+
+Then iterate:
+
+\subsubsection*{Centroid update}
+\[
+c_j
+=
+\frac{\sum_{i=1}^{M}w_{ij}^{\,p}x_i}
+{\sum_{i=1}^{M}w_{ij}^{\,p}}.
+\]
+
+\subsubsection*{Weight update}
+\[
+w_{ij}
+=
+\frac{
+\left(\dfrac{1}{\mathrm{dist}(x_i,c_j)^2}\right)^{\frac{1}{p-1}}
+}{
+\sum\limits_{\ell=1}^{K}
+\left(\dfrac{1}{\mathrm{dist}(x_i,c_\ell)^2}\right)^{\frac{1}{p-1}}
+}.
+\]
+
+\subsection{Interpretation}
+
+Compared with K-means, fuzzy C-means provides degrees of membership rather than hard assignments.
+
+Advantages:
+\begin{itemize}
+    \item more flexible than hard clustering,
+    \item useful when a point may naturally belong to multiple groups.
+\end{itemize}
+
+Limitations:
+\begin{itemize}
+    \item more computationally expensive than K-means,
+    \item still inherits some K-means-type weaknesses.
+\end{itemize}
+
+\section{EM View of Clustering}
+
+\subsection{K-means as a Two-Step Procedure}
+
+K-means can be interpreted as repeating:
+\begin{itemize}
+    \item \textbf{E-step}: assign each point to a cluster,
+    \item \textbf{M-step}: recompute the cluster centers.
+\end{itemize}
+
+\subsection{General EM Interpretation}
+
+The Expectation-Maximization (EM) algorithm is a general framework for parameter estimation in models with latent variables.
+
+In clustering:
+\begin{itemize}
+    \item the E-step estimates cluster memberships,
+    \item the M-step updates parameters to optimize an expected objective.
+\end{itemize}
+
+This perspective is especially natural for fuzzy clustering and probabilistic clustering.
+
+\subsection{Two-Cluster Soft Assignment Formula}
+
+For the two-cluster case with centers \(c_1\) and \(c_2\), one may define:
+\[
+w_{i1}
+=
+\frac{1/\mathrm{dist}(o_i,c_1)^2}
+{1/\mathrm{dist}(o_i,c_1)^2 + 1/\mathrm{dist}(o_i,c_2)^2}
+=
+\frac{\mathrm{dist}(o_i,c_2)^2}
+{\mathrm{dist}(o_i,c_2)^2 + \mathrm{dist}(o_i,c_1)^2},
+\]
+and
+\[
+w_{i2}
+=
+\frac{1/\mathrm{dist}(o_i,c_2)^2}
+{1/\mathrm{dist}(o_i,c_1)^2 + 1/\mathrm{dist}(o_i,c_2)^2}
+=
+\frac{\mathrm{dist}(o_i,c_1)^2}
+{\mathrm{dist}(o_i,c_2)^2 + \mathrm{dist}(o_i,c_1)^2}.
+\]
+Since there are only two clusters,
+\[
+w_{i2}=1-w_{i1}.
+\]
+
+\subsection{M-step Re-estimation Formula (Two-Cluster Example)}
+
+For the above two-cluster EM-style example (with fuzzifier \(p=2\)), the centroid update is
+\[
+c_j
+=
+\frac{\sum_o w_{o,j}^2\,o}{\sum_o w_{o,j}^2}.
+\]
+In general fuzzy C-means with fuzzifier \(p>1\), use
+\[
+c_j
+=
+\frac{\sum_o w_{o,j}^{\,p}\,o}{\sum_o w_{o,j}^{\,p}}.
+\]
+For 2D points \(o=(o_x,o_y)\), this becomes
+\[
+c_j
+=
+\left(
+\frac{\sum_o w_{o,j}^2\,o_x}{\sum_o w_{o,j}^2},
+\frac{\sum_o w_{o,j}^2\,o_y}{\sum_o w_{o,j}^2}
+\right).
+\]
+
+\section{Mean Shift}
+
+\subsection{Motivation}
+
+Mean Shift is a powerful non-parametric clustering algorithm.
+Unlike K-means, it does not require the number of clusters to be specified in advance.
+Instead, it moves points toward regions of high data density.
+
+\subsection{Basic Idea}
+
+Suppose we have data samples
+\[
+\{x^{(1)},x^{(2)},\dots,x^{(m)}\}
+\]
+drawn from an underlying probability density function.
+Mean Shift is a mode-seeking procedure:
+\begin{itemize}
+    \item initialize a window at some location,
+    \item compute the mean of points within the window,
+    \item shift the window to that mean,
+    \item repeat until convergence.
+\end{itemize}
+
+\subsection{Kernel Density Estimation}
+
+Let \(\{x^{(1)},\dots,x^{(m)}\}\) be i.i.d. samples from an unknown density \(f\).
+The kernel density estimator is
+\[
+P(x)
+=
+\frac{1}{m}\sum_{i=1}^{m}K\bigl(x-x^{(i)};h\bigr),
+\]
+where:
+\begin{itemize}
+    \item \(K\) is a kernel function,
+    \item \(h\) is the bandwidth.
+\end{itemize}
+
+Examples of kernels:
+
+\subsubsection*{Epanechnikov kernel}
+\[
+K_E(x;h)
+=
+1-\frac{\|x\|^2}{2h^2}.
+\]
+
+\subsubsection*{Tophat kernel}
+\[
+K_T(x;h)
+=
+\begin{cases}
+1, & \|x\|\le h,\\
+0, & \text{otherwise}.
+\end{cases}
+\]
+
+\subsubsection*{Gaussian-style kernel}
+\[
+K_N(x;h)
+=
+\exp\left(-\frac{\|x\|^2}{2h^2}\right).
+\]
+
+\subsection{Bandwidth Selection}
+
+The bandwidth \(h\) determines the scale of the density estimate.
+\begin{itemize}
+    \item small \(h\): sensitive to local detail, may overfit noise;
+    \item large \(h\): smoother estimate, may merge distinct modes.
+\end{itemize}
+
+\subsection{Kernel Density Gradient Derivation}
+
+Instead of estimating the density itself, Mean Shift estimates its gradient:
+\[
+\nabla P(x)
+=
+\frac{1}{m}\sum_{i=1}^{m}\nabla K\bigl(x-x^{(i)};h\bigr).
+\]
+
+Using the Gaussian-style kernel
+\[
+K\bigl(x-x^{(i)};h\bigr)
+=
+\exp\left(
+-\frac{1}{2}\left\|\frac{x-x^{(i)}}{h}\right\|^2
+\right),
+\]
+its gradient is
+\[
+\nabla K\bigl(x-x^{(i)};h\bigr)
+=
+K\bigl(x-x^{(i)};h\bigr)\cdot \frac{x^{(i)}-x}{h}.
+\]
+
+Therefore,
+\[
+\nabla P(x)
+=
+\frac{1}{hm}\sum_{i=1}^{m}
+K\bigl(x-x^{(i)};h\bigr)\bigl(x^{(i)}-x\bigr).
+\]
+Now expand:
+\[
+\nabla P(x)
+=
+\frac{1}{hm}
+\left(
+\sum_{i=1}^{m}K\bigl(x-x^{(i)};h\bigr)x^{(i)}
+-
+x\sum_{i=1}^{m}K\bigl(x-x^{(i)};h\bigr)
+\right).
+\]
+Factor out the scalar sum:
+\[
+\nabla P(x)
+=
+\frac{1}{hm}
+\left(
+\sum_{i=1}^{m}K\bigl(x-x^{(i)};h\bigr)
+\right)
+\left(
+\frac{\sum_{i=1}^{m}K\bigl(x-x^{(i)};h\bigr)x^{(i)}}
+{\sum_{i=1}^{m}K\bigl(x-x^{(i)};h\bigr)}
+-
+x
+\right).
+\]
+
+\subsection{Mean Shift Vector}
+
+The term in parentheses is the \textbf{mean shift vector}:
+\[
+m(x)
+=
+\frac{\sum_{i=1}^{m}K\bigl(x-x^{(i)};h\bigr)x^{(i)}}
+{\sum_{i=1}^{m}K\bigl(x-x^{(i)};h\bigr)}
+-
+x.
+\]
+
+Thus the density gradient is proportional to the mean shift vector.
+This vector points toward higher-density regions.
+
+\subsection{Mode Detection and Clustering}
+
+Mean Shift can be used for mode detection:
+\begin{itemize}
+    \item initialize windows from many seeds,
+    \item move each window according to the mean shift vector,
+    \item each trajectory converges to a mode,
+    \item prune nearby or unstable modes (e.g., saddle points/plateaus) before final assignment.
+\end{itemize}
+
+A cluster is then defined as the set of points whose trajectories converge to the same mode.
+
+\subsection{Attraction Basin}
+
+The \textbf{attraction basin} of a mode is the region in feature space such that all trajectories starting there converge to that mode.
+
+\subsection{Applications}
+
+\subsubsection*{Color-space clustering}
+Each pixel can be treated as a 3D vector in \(L^\ast u^\ast v^\ast\) space.
+
+\subsubsection*{Joint spatial-color segmentation}
+Each pixel can also be represented by a 5D vector:
+\[
+(\text{color features}, x, y).
+\]
+Different bandwidths may be used for color and spatial coordinates.
+
+\subsection{Advantages and Limitations}
+
+Advantages:
+\begin{itemize}
+    \item model-free,
+    \item does not require pre-specifying the number of clusters,
+    \item can detect an adaptive number of modes,
+    \item relatively robust to outliers.
+\end{itemize}
+
+Limitations:
+\begin{itemize}
+    \item bandwidth selection is nontrivial,
+    \item computationally expensive,
+    \item does not scale well to high-dimensional feature spaces.
+\end{itemize}
+
+\section{Comparison of Major Methods}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{3cm} m{2cm} m{4.1cm} m{4.1cm}}
+\toprule
+Method & Need \(K\)? & Main Strength & Main Limitation \\
+\midrule
+K-means & Yes & Fast and simple & Sensitive to initialization, outliers, and shape assumptions \\
+\addlinespace
+K-medoids / PAM & Yes & More robust to outliers & Expensive on large datasets \\
+\addlinespace
+CLARA & Yes & Scales better than PAM & Depends on sample quality \\
+\addlinespace
+CLARANS & Yes & More scalable randomized search & Still costly, search is stochastic \\
+\addlinespace
+Hierarchical clustering & No fixed \(K\) initially & Produces a dendrogram and multi-scale structure & Sensitive to linkage definition \\
+\addlinespace
+DBSCAN & No & Detects arbitrary-shape clusters and noise & Sensitive to \(\varepsilon\) and \(\mathrm{MinPts}\), struggles with varying densities \\
+\addlinespace
+Fuzzy C-means & Yes & Soft cluster memberships & More expensive than K-means \\
+\addlinespace
+Mean Shift & No & Non-parametric mode-seeking & Bandwidth selection and computational cost \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Conclusion}
+
+Lecture 7 presents clustering as a central topic in unsupervised learning.
+
+\begin{itemize}
+    \item K-means is simple and efficient, but assumes relatively regular cluster structure.
+    \item K-medoids improves robustness to outliers.
+    \item Hierarchical clustering builds a nested tree of clusters.
+    \item DBSCAN detects dense regions and identifies noise naturally.
+    \item Fuzzy clustering provides soft assignments.
+    \item Mean Shift is a non-parametric mode-seeking method based on density gradients.
+\end{itemize}
+
+These methods provide different trade-offs between efficiency, flexibility, robustness, and interpretability.
+
+\end{document}

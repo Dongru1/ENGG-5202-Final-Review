@@ -1,0 +1,854 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{longtable}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 9: Non-linear Dimension Reduction}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+\subsection{Why Low-Dimensional Representations?}
+
+Humans are good at analyzing data in two or three dimensions.
+However, most real datasets are high-dimensional.
+It would be useful if we could visualize the structure of the data in a low-dimensional space.
+
+Although data are often observed in high dimensions, their intrinsic dimension is usually much lower.
+For example, face images may live on a manifold with far fewer intrinsic degrees of freedom than the number of pixels.
+
+This motivates the study of nonlinear dimensionality reduction methods, whose goal is to preserve meaningful structure while embedding data into a low-dimensional space.
+
+\subsection{From Linear to Nonlinear Dimension Reduction}
+
+PCA and classical MDS rely on Euclidean distance.
+These methods work well when the data lie approximately in a linear subspace.
+
+However, when the data lie on a nonlinear manifold, Euclidean distance may be misleading.
+What matters more is often the \textbf{geodesic distance}, i.e. the shortest-path distance along the manifold rather than the straight-line Euclidean distance.
+
+Therefore, to preserve the true structure of the data, we should preserve manifold geometry rather than only global Euclidean coordinates.
+
+\subsection{Outline of This Lecture}
+
+This lecture covers:
+\begin{itemize}
+    \item Multidimensional Scaling (MDS),
+    \item ISOMAP,
+    \item Local Linear Embedding (LLE),
+    \item Laplacian Eigenmaps,
+    \item SNE and t-SNE,
+    \item representative examples.
+\end{itemize}
+
+\section{Multidimensional Scaling (MDS)}
+
+\subsection{Basic Idea}
+
+Multidimensional Scaling aims to find low-dimensional points
+\[
+y^{(1)},y^{(2)},\dots,y^{(n)}
+\]
+such that the pairwise distances among the embedded points match the original pairwise distances as closely as possible.
+
+Suppose the target distances are \(\delta_{ij}\), and the distances in the embedding are
+\[
+d_{ij} = \|y^{(i)} - y^{(j)}\|_2.
+\]
+A possible objective is the stress function
+\[
+J_{\mathrm{MDS}}(Y)
+=
+\frac{\sum_{i<j}(d_{ij}-\delta_{ij})^2}
+{\sum_{i<j}\delta_{ij}^2}.
+\]
+
+This objective is not always trivial to optimize directly, and gradient-based optimization may be required.
+
+A good initialization can be obtained by taking the two or three coordinates of the original data with the largest variance.
+
+\subsection{Relationship Between MDS and PCA}
+
+Under Euclidean distance, classical MDS is equivalent to PCA.
+Thus MDS can be viewed as a geometric distance-preserving interpretation of linear dimensionality reduction.
+
+\subsection{Manifold Viewpoint}
+
+Many datasets lie on low-dimensional manifolds embedded in high-dimensional spaces.
+A manifold is locally flat even if globally nonlinear.
+A sphere is a standard example:
+although globally curved, it appears locally flat in a small neighborhood.
+
+This observation motivates methods that preserve local geometry or manifold geodesics.
+
+\section{ISOMAP}
+
+\subsection{Key Idea}
+
+ISOMAP replaces Euclidean distances in MDS by approximate geodesic distances.
+
+The key intuition is:
+\begin{itemize}
+    \item for nearby points, Euclidean distance is a good approximation to geodesic distance;
+    \item for distant points, geodesic distance can be approximated by a sequence of short hops between neighboring points.
+\end{itemize}
+
+Therefore, instead of directly measuring Euclidean distances, ISOMAP:
+\begin{enumerate}
+    \item constructs a neighborhood graph,
+    \item computes shortest-path distances on the graph,
+    \item applies MDS to those distances.
+\end{enumerate}
+
+\subsection{Assumptions}
+
+ISOMAP assumes:
+\begin{itemize}
+    \item the graph is connected,
+    \item graph neighborhoods reflect neighborhoods on the manifold.
+\end{itemize}
+
+\subsection{Step 1: Build the Adjacency Graph}
+
+Common neighborhood selection strategies include:
+\begin{itemize}
+    \item \(k\)-nearest neighbors,
+    \item fixed radius \(r\),
+    \item prior knowledge.
+\end{itemize}
+
+The graph serves as a discretized approximation of the manifold.
+
+\subsection{Step 2: Estimate Geodesic Distances}
+
+Each edge in the graph is weighted by the local Euclidean distance between neighboring points.
+
+Then geodesic distances are estimated by shortest paths in the graph.
+
+Common shortest-path algorithms include:
+\begin{itemize}
+    \item Dijkstra's algorithm,
+    \item Floyd's algorithm.
+\end{itemize}
+
+Denser sampling usually yields better geodesic approximations.
+
+\subsection{Step 3: Apply MDS}
+
+After obtaining the estimated geodesic distance matrix, apply MDS.
+
+The top \(d\) eigenvectors of the corresponding Gram matrix provide the \(d\)-dimensional embedding.
+
+The number of significant eigenvalues can also help estimate the intrinsic dimensionality of the manifold.
+
+\subsection{Summary of ISOMAP}
+
+The ISOMAP pipeline is:
+\begin{enumerate}
+    \item construct a \(k\)-nearest neighbor graph,
+    \item compute shortest paths through the graph,
+    \item run MDS on the estimated geodesic distances.
+\end{enumerate}
+
+\subsection{Computational Notes (Exam-Oriented)}
+
+Typical costs to remember:
+\begin{itemize}
+    \item neighborhood graph construction (depends on nearest-neighbor method),
+    \item all-pairs shortest paths (e.g., Dijkstra from each node or Floyd--Warshall),
+    \item top-\(d\) eigendecomposition in the MDS step.
+\end{itemize}
+Hence ISOMAP is often substantially more expensive than local spectral methods.
+
+\subsection{Properties of ISOMAP}
+
+Strengths:
+\begin{itemize}
+    \item preserves global manifold structure,
+    \item performs a global optimization,
+    \item non-parametric except for neighborhood size,
+    \item has convergence guarantees under sufficiently dense sampling.
+\end{itemize}
+
+Weaknesses:
+\begin{itemize}
+    \item computationally expensive,
+    \item sensitive to noise and shortcut edges,
+    \item performance depends strongly on graph construction.
+\end{itemize}
+
+\section{Local Linear Embedding (LLE)}
+
+\subsection{Basic Assumption}
+
+LLE assumes that the data lie on a manifold such that each sample and its neighbors lie approximately on a locally linear patch.
+
+Instead of preserving global distances, LLE preserves local linear reconstruction relationships.
+
+\subsection{Main Idea}
+
+The method proceeds in two conceptual stages:
+\begin{enumerate}
+    \item characterize each point by reconstructing it from its neighbors in the original space;
+    \item find low-dimensional coordinates that preserve the same reconstruction weights.
+\end{enumerate}
+
+Thus LLE glues together local linear patches into a global low-dimensional embedding.
+
+\subsection{Input and Output}
+
+Suppose the data matrix is
+\[
+X \in \mathbb{R}^{m \times p},
+\]
+where each row \(x^{(i)} \in \mathbb{R}^{p}\) is a data point.
+
+The output is a low-dimensional matrix
+\[
+Y \in \mathbb{R}^{m \times q},
+\]
+where each row \(y^{(i)} \in \mathbb{R}^{q}\), with \(q < p\).
+
+\subsection{Step 1: Nearest Neighbor Search}
+
+For each point \(x^{(i)}\):
+\begin{enumerate}
+    \item compute distances to all other points,
+    \item find the \(k\) nearest neighbors,
+    \item treat those points as the neighborhood of \(x^{(i)}\).
+\end{enumerate}
+
+Efficient \(k\)-NN algorithms or approximate nearest neighbor methods are often used in practice.
+
+\subsection{Step 2: Compute Reconstruction Weights}
+
+For each point \(x^{(i)}\), LLE reconstructs it as a linear combination of its neighbors:
+\[
+x^{(i)} \approx \sum_j w_{ij} x^{(j)}.
+\]
+
+The weights are found by minimizing the reconstruction error:
+\[
+\min_{W}
+\sum_{i=1}^{m}
+\left\|
+x^{(i)} - \sum_j w_{ij}x^{(j)}
+\right\|_2^2,
+\]
+subject to:
+\begin{itemize}
+    \item \(w_{ij}=0\) if \(x^{(j)}\) is not a neighbor of \(x^{(i)}\),
+    \item \(\sum_j w_{ij}=1\) for each \(i\).
+\end{itemize}
+
+The sum-to-one constraint ensures translation invariance.
+
+These optimal weights are also invariant to rotations, rescalings, and translations of a point together with its neighborhood.
+Therefore, they capture intrinsic geometric properties of each local patch.
+
+\subsection{Step 3: Compute the Low-Dimensional Embedding}
+
+After computing the reconstruction weights, LLE finds low-dimensional coordinates \(y^{(i)} \in \mathbb{R}^q\) that preserve the same local relationships:
+\[
+\min_Y
+\sum_{i=1}^{m}
+\left\|
+y^{(i)} - \sum_{j=1}^{m} w_{ij}y^{(j)}
+\right\|_2^2.
+\]
+
+The usual constraints are:
+\[
+\sum_{i=1}^{m} y^{(i)} = 0,
+\]
+and
+\[
+\sum_{i=1}^{m} y^{(i)}(y^{(i)})^T = I_q.
+\]
+
+These constraints center the embedding and enforce unit covariance.
+
+\subsection{Matrix Form of the Objective}
+
+Define the weight matrix \(W = [w_{ij}] \in \mathbb{R}^{m \times m}\).
+Then the objective can be written as
+\[
+\Phi(Y)
+=
+\sum_{i=1}^{m}
+\left\|
+y^{(i)} - \sum_j w_{ij}y^{(j)}
+\right\|_2^2.
+\]
+
+In matrix form,
+\[
+\Phi(Y)
+=
+Y^T(I-W)^T(I-W)Y.
+\]
+
+Define
+\[
+M = (I-W)^T(I-W).
+\]
+Then
+\[
+\Phi(Y)=Y^T M Y.
+\]
+
+\subsection{Eigenvalue Solution}
+
+To minimize \(\Phi(Y)\) under the covariance constraint, use Lagrange multipliers.
+This leads to the eigenvalue problem
+\[
+MY = \lambda Y.
+\]
+
+Since we are minimizing \(Y^T M Y\), we choose the eigenvectors corresponding to the smallest eigenvalues.
+
+The smallest eigenvalue is always \(0\), with eigenvector equal to the constant vector \(\mathbf{1}\).
+Therefore, for a \(q\)-dimensional embedding, we take the bottom \(q+1\) eigenvectors, discard the trivial constant eigenvector, and use the next \(q\) eigenvectors as embedding coordinates.
+
+\subsection{Properties of LLE}
+
+Advantages:
+\begin{itemize}
+    \item can produce highly nonlinear embeddings,
+    \item deterministic,
+    \item not prone to poor local minima in the final eigen-step,
+    \item sparse graphs lead to sparse optimization problems.
+\end{itemize}
+
+Limitations:
+\begin{itemize}
+    \item strongly depends on neighborhood quality,
+    \item may be sensitive to noise and irregular sampling,
+    \item does not explicitly preserve global distances.
+\end{itemize}
+
+\section{Laplacian Eigenmaps}
+
+\subsection{Connection to Spectral Methods}
+
+Laplacian Eigenmaps are a central component of spectral clustering.
+They provide a nonlinear dimensionality reduction method based on a similarity graph.
+
+The general spectral clustering pipeline is:
+\begin{enumerate}
+    \item construct a similarity graph,
+    \item embed the data using Laplacian Eigenmaps,
+    \item apply K-means to the embedded points.
+\end{enumerate}
+
+Unlike ISOMAP, spectral methods use the graph adjacency information directly rather than shortest-path distances.
+
+\subsection{Similarity Graph Construction}
+
+A similarity graph can be constructed in several ways:
+\begin{itemize}
+    \item connect points closer than a threshold \(\varepsilon\),
+    \item connect \(k\)-nearest neighbors,
+    \item use a fully connected graph with Gaussian kernel weights.
+\end{itemize}
+
+A common weight definition is
+\[
+w_{ij}
+=
+\exp\left(
+-\frac{\|x^{(i)}-x^{(j)}\|_2^2}{\sigma^2}
+\right).
+\]
+
+Let \(W=[w_{ij}]\) denote the weighted adjacency matrix.
+
+\subsection{Degree Matrix and Graph Laplacian}
+
+The degree matrix is diagonal:
+\[
+D = \mathrm{diag}(d_{11},d_{22},\dots,d_{mm}),
+\]
+where
+\[
+d_{ii} = \sum_{j=1}^{m} w_{ij}.
+\]
+
+The unnormalized graph Laplacian is
+\[
+L = D - W.
+\]
+
+A normalized form is also common, for example
+\[
+L_{\mathrm{norm}} = I - D^{-1}W,
+\]
+although here we focus on the unnormalized Laplacian.
+
+\subsection{Objective of Laplacian Eigenmaps}
+
+Suppose we want a one-dimensional embedding with mapped coordinates \(f_1,\dots,f_m\), collected into a vector
+\[
+f = (f_1,\dots,f_m)^T.
+\]
+
+The objective is to minimize
+\[
+\frac{1}{2}\sum_{i,j}(f_i-f_j)^2 w_{ij},
+\]
+subject to a scaling constraint such as
+\[
+f^T f = 1.
+\]
+
+This objective encourages neighboring points with large similarity \(w_{ij}\) to stay close after embedding.
+
+\subsection{Vector Form of the Objective}
+
+Expand the objective:
+\[
+\frac{1}{2}\sum_{i,j}(f_i-f_j)^2w_{ij}
+=
+\frac{1}{2}\sum_{i,j}(f_i^2 - 2f_if_j + f_j^2)w_{ij}.
+\]
+
+Rearranging gives
+\[
+=
+\sum_{i=1}^{m} f_i^2 \deg(i) - \sum_{i,j} f_i f_j w_{ij}
+=
+f^T D f - f^T W f
+=
+f^T L f.
+\]
+
+Therefore the optimization becomes
+\[
+\min_f f^T L f
+\quad
+\text{subject to}
+\quad
+f^T f = 1.
+\]
+
+\subsection{Eigenvalue Problem}
+
+Using a Lagrange multiplier \(\lambda\), define
+\[
+\mathcal{L}(f,\lambda)
+=
+f^T L f - \lambda(f^T f - 1).
+\]
+
+Taking derivative and setting it to zero:
+\[
+\frac{\partial \mathcal{L}}{\partial f}
+=
+2Lf - 2\lambda f = 0.
+\]
+Hence,
+\[
+Lf = \lambda f.
+\]
+
+Thus \(f\) must be an eigenvector of the graph Laplacian.
+
+Since we are minimizing \(f^T L f\), we choose the eigenvectors corresponding to the smallest eigenvalues.
+The smallest eigenvector is the constant all-ones vector, so for a \(d\)-dimensional embedding we take the smallest \(d+1\) eigenvectors and discard the trivial first one.
+
+\subsection{Summary}
+
+Laplacian Eigenmaps preserve local neighborhood structure by minimizing weighted distances after embedding.
+They are closely related to spectral clustering and graph-based learning.
+
+\section{SNE and t-SNE}
+
+\subsection{Motivation}
+
+PCA tries to preserve global structure, but this may cause local inconsistencies.
+In low dimensions, points that were originally far apart may become nearest neighbors.
+
+SNE and t-SNE aim to preserve \textbf{local neighborhood structure}.
+They are primarily used for visualization rather than general-purpose embedding.
+
+A major practical limitation is that there is no simple parametric mapping for embedding new points unless an additional model is learned.
+
+\subsection{Basic Idea of SNE}
+
+The core idea of Stochastic Neighbor Embedding is:
+\begin{itemize}
+    \item encode neighborhood relationships in the high-dimensional space as a probability distribution,
+    \item find low-dimensional points whose neighborhood distribution is similar,
+    \item compare the two distributions using Kullback--Leibler divergence.
+\end{itemize}
+
+\subsection{High-Dimensional Neighborhood Probabilities}
+
+For each input point \(x^{(i)}\), define a conditional probability that it chooses \(x^{(j)}\) as its neighbor:
+\[
+p_{j|i}
+=
+\frac{
+\exp\left(
+-\|x^{(i)}-x^{(j)}\|_2^2 / 2\sigma_i^2
+\right)
+}{
+\sum_{k\ne i}
+\exp\left(
+-\|x^{(i)}-x^{(k)}\|_2^2 / 2\sigma_i^2
+\right)
+},
+\qquad
+p_{i|i}=0.
+\]
+
+The parameter \(\sigma_i\) controls neighborhood size around point \(x^{(i)}\):
+\begin{itemize}
+    \item very small \(\sigma_i\): probability mass concentrates on nearest neighbors,
+    \item very large \(\sigma_i\): probabilities become nearly uniform.
+\end{itemize}
+
+A symmetric joint probability is then defined as
+\[
+p_{ij}
+=
+\frac{p_{j|i}+p_{i|j}}{2N}.
+\]
+
+\subsection{Perplexity}
+
+For each distribution \(p_{j|i}\), define the perplexity by
+\[
+\mathrm{Perp}(P_i)
+=
+2^{H(P_i)},
+\]
+where
+\[
+H(P_i)
+=
+-\sum_j p_{j|i}\log_2 p_{j|i}.
+\]
+
+Interpretation:
+\begin{itemize}
+    \item if the distribution is uniform over \(k\) points, the perplexity is \(k\),
+    \item perplexity acts like a smooth version of the \(k\) in \(k\)-NN.
+\end{itemize}
+
+Low perplexity means the method focuses only on immediate neighbors.
+High perplexity means neighborhoods become too broad and global groups may get mixed.
+
+In practice, perplexity values between 5 and 50 often work well.
+For a chosen target perplexity, each \(\sigma_i\) is typically solved by binary search so that
+\(\mathrm{Perp}(P_i)\) matches the target.
+
+\subsection{Low-Dimensional Distribution in SNE}
+
+In the original SNE formulation, low-dimensional similarities are conditional:
+\[
+q_{j|i}
+=
+\frac{
+\exp\left(-\|y^{(i)}-y^{(j)}\|_2^2\right)
+}{
+\sum_{k\ne i}
+\exp\left(-\|y^{(i)}-y^{(k)}\|_2^2\right)
+}.
+\]
+\[
+q_{i|i}=0.
+\]
+
+The goal is to make \(Q\) close to \(P\).
+
+\subsection{SNE Objective}
+
+SNE minimizes conditional KL divergence
+\[
+\mathcal{C}_{\mathrm{SNE}}
+=
+\sum_i \mathrm{KL}(P_i\|Q_i)
+=
+\sum_i\sum_{j\ne i} p_{j|i}\log\frac{p_{j|i}}{q_{j|i}}.
+\]
+
+The low-dimensional coordinates \(y^{(1)},\dots,y^{(N)}\) are the optimization variables.
+
+\subsection{Gradient of SNE}
+
+The lecture notes give the gradient in the form
+\[
+\frac{\partial L}{\partial y^{(i)}}
+=
+\sum_j (p_{ij}-q_{ij})(y^{(i)}-y^{(j)}).
+\]
+
+This is a non-convex optimization problem, so multiple random restarts may be helpful.
+
+\subsection{Crowding Problem}
+
+One major issue with SNE is the \textbf{crowding problem}.
+
+In high dimensions, a point may have many different nearby neighbors.
+When embedding into 2D or 1D, there may not be enough room to preserve all these neighborhood relationships simultaneously.
+
+As a result, local neighborhoods may become compressed or distorted.
+
+\section{t-SNE}
+
+\subsection{Main Improvement Over SNE}
+
+t-SNE addresses the crowding problem by replacing the Gaussian-based similarity in the low-dimensional space with a heavy-tailed Student-\(t\) distribution.
+
+For degree of freedom \(v=1\), the density behaves like
+\[
+p(x) \propto \frac{1}{1+x^2},
+\]
+which decays much more slowly than a Gaussian.
+
+This gives more flexibility for placing moderately distant points apart in the embedding.
+
+\subsection{Low-Dimensional Distribution in t-SNE}
+
+In t-SNE, the high-dimensional probabilities \(p_{ij}\) are kept as before, but the low-dimensional probabilities are redefined as
+\[
+q_{ij}
+=
+\frac{
+\left(1+\|y_i-y_j\|_2^2\right)^{-1}
+}{
+\sum_k \sum_{\ell \ne k}
+\left(1+\|y_k-y_\ell\|_2^2\right)^{-1}
+}.
+\]
+
+\subsection{Gradient of t-SNE}
+
+The gradient becomes
+\[
+\frac{\partial L}{\partial y^{(i)}}
+=
+4\sum_j
+(p_{ij}-q_{ij})
+(y^{(i)}-y^{(j)})
+\left(1+\|y_i-y_j\|_2^2\right)^{-1}.
+\]
+
+Compared with SNE, the extra heavy-tail factor reduces the excessive attraction that causes crowding.
+The constant factor 4 can be absorbed into the learning rate in implementations.
+
+\subsection{Practical Remarks}
+
+t-SNE is widely used for visualization because:
+\begin{itemize}
+    \item it preserves local structure very well,
+    \item it often reveals visually distinct clusters,
+    \item it is useful for analyzing feature spaces of black-box models such as deep neural networks.
+\end{itemize}
+
+However:
+\begin{itemize}
+    \item optimization is non-convex,
+    \item the result is stochastic,
+    \item distances between clusters in the 2D plot are not always reliable,
+    \item it is more computationally expensive than linear methods.
+\end{itemize}
+
+Gradient descent with momentum is commonly used in practice.
+
+\section{Comparison of Nonlinear Dimension Reduction Methods}
+
+\subsection{Global vs. Local Methods}
+
+Different methods preserve different aspects of structure.
+
+\begin{itemize}
+    \item \textbf{MDS}: preserves pairwise distances; linear under Euclidean geometry.
+    \item \textbf{ISOMAP}: preserves global geodesic distances.
+    \item \textbf{LLE}: preserves local linear reconstruction weights.
+    \item \textbf{Laplacian Eigenmaps}: preserves local graph structure via weighted smoothness.
+    \item \textbf{t-SNE}: preserves local neighborhood distributions for visualization.
+\end{itemize}
+
+\subsection{Qualitative Summary}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{2.9cm} m{3.2cm} m{4.1cm} m{4.1cm}}
+\toprule
+Method & Main Idea & Strength & Limitation \\
+\midrule
+MDS & Preserve pairwise distances & Conceptually simple & May fail on nonlinear manifolds \\
+\addlinespace
+ISOMAP & MDS on geodesic distances & Preserves global manifold structure & Expensive and sensitive to graph errors \\
+\addlinespace
+LLE & Preserve local reconstruction weights & Captures nonlinear manifolds & Depends strongly on local neighborhoods \\
+\addlinespace
+Laplacian Eigenmaps & Minimize weighted graph distortion & Good for local manifold structure and spectral clustering & Embedding depends on similarity graph design \\
+\addlinespace
+SNE / t-SNE & Match neighborhood distributions & Excellent for visualization & Stochastic, expensive, not ideal for preserving global geometry \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Examples and Review Problems}
+
+The final part of the lecture contains several review-style examples that connect this lecture with earlier topics such as PCA, hierarchical clustering, LDA, DBSCAN, and fuzzy clustering.
+
+\subsection{Example 1: PCA Computation}
+
+Given a design matrix
+\[
+X=
+\begin{bmatrix}
+4 & 1 \\
+2 & 3 \\
+5 & 4 \\
+1 & 0
+\end{bmatrix},
+\]
+the tasks are:
+\begin{itemize}
+    \item compute the covariance matrix,
+    \item find eigenvalues and eigenvectors,
+    \item obtain the principal component direction,
+    \item project all points onto the principal direction.
+\end{itemize}
+
+This is a standard PCA workflow review problem.
+
+\subsection{Example 2: Hierarchical Clustering}
+
+Use complete linkage and single linkage hierarchical clustering on a given distance matrix and draw the dendrograms.
+
+This problem reviews the effect of different linkage rules.
+
+\subsection{Example 3: Geometric Interpretation of Principal Components}
+
+Part (a): draw arrows from the sample mean to indicate the directions and relative magnitudes of the principal components.
+
+Part (b): given only principal components, infer what data ellipse or point arrangement might have produced them.
+
+This problem emphasizes geometric intuition behind PCA.
+
+\subsection{Example 4: LDA Derivations}
+
+The lecture asks to show:
+\begin{itemize}
+    \item the form of scatter matrices for projected samples in multiclass LDA,
+    \item for the two-class case, the optimal projection axis
+    \[
+    v^\ast = S_W^{-1}(\mu_1-\mu_0).
+    \]
+\end{itemize}
+
+This is a theoretical derivation review for LDA.
+
+\subsection{Example 5: Simple PCA in 2D}
+
+Given three points
+\[
+(-1,-1),\ (0,0),\ (1,1),
+\]
+the tasks are:
+\begin{itemize}
+    \item find the first principal component,
+    \item compute the 1D projected coordinates,
+    \item compute the variance of the projected data,
+    \item reconstruct the data in 2D and compute the reconstruction error.
+\end{itemize}
+
+Since all three points lie exactly on the line \(y=x\), the first principal component is along that direction, and the reconstruction error from the 1D projection is zero.
+
+\subsection{Example 6: DBSCAN Review}
+
+Given a dataset and Manhattan distance, determine core points, border points, and noise points for several settings of:
+\begin{itemize}
+    \item \(\varepsilon = 1.1\),
+    \item \(\mathrm{minPts} = 2,3,4\).
+\end{itemize}
+
+This illustrates how DBSCAN is highly sensitive to the parameter \(\mathrm{minPts}\).
+
+\subsection{Example 7: Fuzzy Clustering Review}
+
+Given one-dimensional data
+\[
+x=[2,3,4,8,10],
+\]
+with initial cluster centers
+\[
+c_1=4,\qquad c_2=10,
+\]
+the task is to illustrate the first step of fuzzy clustering.
+This reviews the computation of soft memberships in Fuzzy C-means.
+
+\section{Summary}
+
+This lecture introduces major nonlinear dimensionality reduction methods.
+
+\begin{itemize}
+    \item \textbf{MDS} preserves pairwise distances and is closely related to PCA under Euclidean geometry.
+    \item \textbf{ISOMAP} replaces Euclidean distance by graph-based geodesic distance and preserves global manifold structure.
+    \item \textbf{LLE} preserves local linear reconstruction weights.
+    \item \textbf{Laplacian Eigenmaps} preserve local graph smoothness and are closely related to spectral clustering.
+    \item \textbf{SNE and t-SNE} preserve neighborhood distributions and are especially useful for visualization.
+\end{itemize}
+
+A concise conceptual summary is:
+\begin{itemize}
+    \item LLE and Laplacian Eigenmaps are mainly concerned with preserving local neighborhood structure and are deterministic;
+    \item t-SNE excels at visualization by alleviating the crowding problem and producing visually separated clusters;
+    \item however, t-SNE is more expensive, stochastic, and less reliable for preserving true inter-cluster distances.
+\end{itemize}
+
+\section{Final Comparison Table}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{2.8cm} m{2.5cm} m{4.2cm} m{4.2cm}}
+\toprule
+Method & Type & Preserved Structure & Typical Use \\
+\midrule
+PCA / MDS & Linear / metric & Global Euclidean variance or distances & Compression and visualization \\
+\addlinespace
+ISOMAP & Nonlinear / graph-based & Global geodesic distances & Manifold unfolding \\
+\addlinespace
+LLE & Nonlinear / local & Local linear reconstruction relations & Nonlinear manifold learning \\
+\addlinespace
+Laplacian Eigenmaps & Nonlinear / spectral & Local graph smoothness & Embedding before clustering \\
+\addlinespace
+t-SNE & Nonlinear / probabilistic & Local neighborhood distributions & Visualization in 2D or 3D \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

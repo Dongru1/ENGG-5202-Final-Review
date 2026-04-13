@@ -1,0 +1,859 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{longtable}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 8: Dimension Reduction}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction to Feature Reduction}
+
+\subsection{Motivation}
+
+In practical multicategory pattern recognition problems, it is common to encounter data with tens, hundreds, or even thousands of features.
+Examples include:
+\begin{itemize}
+    \item images: one feature per pixel,
+    \item videos: image dimensions multiplied by the number of frames,
+    \item documents: thousands or tens of thousands of dimensions,
+    \item student records: dimension related to the number of courses or attributes.
+\end{itemize}
+
+Intuitively, it may seem that each feature is useful for some discrimination task.
+Therefore, when performance is inadequate, a natural idea is to add more features.
+
+However, in practice it is often observed that beyond a certain point, adding more features leads to worse rather than better performance.
+This phenomenon is known as the \textbf{curse of dimensionality}.
+
+\subsection{Why High Dimension Can Hurt Performance}
+
+Potential reasons for increased error include:
+\begin{itemize}
+    \item wrong assumptions in model selection,
+    \item estimation errors caused by finite training samples in high-dimensional spaces,
+    \item overfitting.
+\end{itemize}
+
+Potential solutions include:
+\begin{itemize}
+    \item reducing the dimensionality,
+    \item simplifying the estimation procedure.
+\end{itemize}
+
+\subsection{Ways to Reduce Dimensionality}
+
+Dimensionality can be reduced by:
+\begin{itemize}
+    \item redesigning the features,
+    \item selecting an appropriate subset of the existing features,
+    \item combining existing features.
+\end{itemize}
+
+Estimation can be simplified by:
+\begin{itemize}
+    \item assuming equal covariance for all classes in the Gaussian case,
+    \item using regularization,
+    \item using prior information and Bayes estimates,
+    \item using heuristic assumptions such as conditional independence.
+\end{itemize}
+
+\subsection{Purpose of Dimensionality Reduction}
+
+Dimensionality reduction is useful because it can:
+\begin{itemize}
+    \item avoid the curse of dimensionality,
+    \item reduce computation time and memory cost,
+    \item make data easier to visualize,
+    \item remove irrelevant features,
+    \item reduce noise.
+\end{itemize}
+
+Two major linear techniques are:
+\begin{itemize}
+    \item \textbf{Principal Component Analysis (PCA)}: seeks a projection that best represents the data in a least-squares sense;
+    \item \textbf{Linear Discriminant Analysis (LDA)}: seeks a projection that best separates the data.
+\end{itemize}
+
+\section{Principal Component Analysis (PCA)}
+
+\subsection{Basic Idea}
+
+PCA converts a set of observations of possibly correlated variables into a set of linearly uncorrelated variables called \textbf{principal components}.
+
+It computes an \(n\)-dimensional subspace such that the projection of the data onto that subspace has the largest variance among all \(n\)-dimensional subspaces.
+
+In other words, PCA finds directions that preserve as much variability of the data as possible.
+
+\subsection{Problem Formulation}
+
+Suppose we have \(n\) data points, each of dimension \(p\):
+\[
+X = \{x_1, x_2, \dots, x_n\}, \qquad x_i \in \mathbb{R}^{p \times 1}.
+\]
+Equivalently, we may write the data matrix as
+\[
+X \in \mathbb{R}^{p \times n}.
+\]
+
+We want to find a unit vector \(\alpha_1 \in \mathbb{R}^{p \times 1}\) such that the variance of the projected data is maximized:
+\[
+\alpha_1
+=
+\arg\max_{\alpha}
+\mathrm{var}(\alpha^T X),
+\qquad
+\|\alpha\|_2 = 1.
+\]
+
+\subsection{Covariance Matrix and Principal Direction}
+
+Assume the data have been mean-centered.
+Let the covariance matrix be
+\[
+C = \frac{1}{n-1}XX^T.
+\]
+
+Then the variance of the projection onto direction \(\alpha\) is
+\[
+\mathrm{var}(\alpha^T X) = \alpha^T C \alpha.
+\]
+
+Therefore the optimization problem becomes
+\[
+\max_{\alpha} \alpha^T C \alpha
+\quad
+\text{subject to}
+\quad
+\alpha^T \alpha = 1.
+\]
+
+Using Lagrange multipliers, define
+\[
+\mathcal{L}(\alpha,\lambda)
+=
+\alpha^T C \alpha - \lambda(\alpha^T\alpha - 1).
+\]
+Take derivative with respect to \(\alpha\):
+\[
+\frac{\partial \mathcal{L}}{\partial \alpha}
+=
+2C\alpha - 2\lambda \alpha = 0.
+\]
+Hence,
+\[
+C\alpha = \lambda \alpha.
+\]
+
+So the optimal direction \(\alpha_1\) is the eigenvector of \(C\) corresponding to the largest eigenvalue.
+
+\subsection{Principal Components}
+
+The eigenvectors of the covariance matrix form an orthogonal basis of \textbf{principal directions}
+(also called loading vectors).
+The transformed variables
+\[
+z_j=u_j^T x,\qquad j=1,\dots,p
+\]
+are the \textbf{principal components}.
+
+Under this coordinate system:
+\begin{itemize}
+    \item the new axes are orthogonal,
+    \item the transformed variables are uncorrelated.
+\end{itemize}
+
+If the eigenvalues are ordered as
+\[
+\lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_p,
+\]
+then the first principal component corresponds to the direction of maximum variance, the second to the next largest variance, and so on.
+
+\subsection{Projection onto Principal Components}
+
+Let
+\[
+U = [u_1, u_2, \dots, u_p]
+\]
+be the matrix whose columns are the eigenvectors of the covariance matrix.
+Then the PCA-transformed representation of the data is
+\[
+Y = U^T X.
+\]
+
+If only the first \(k\) principal components are retained, then
+\[
+U_k = [u_1, u_2, \dots, u_k],
+\]
+and the reduced-dimensional representation is
+\[
+Y_k = U_k^T X.
+\]
+
+This provides a \(k\)-dimensional approximation of the original data.
+
+\subsection{Interpretation of Dimensionality Reduction}
+
+If only the first principal component is retained, then the data are projected onto the one-dimensional direction with the largest variance.
+More generally, keeping only the top \(k\) components preserves most of the energy or variance of the data while reducing dimensionality.
+
+\section{PCA Procedure}
+
+A standard PCA pipeline is:
+
+\begin{enumerate}
+    \item Mean-center the data.
+    \item Compute the covariance matrix.
+    \item Compute its eigenvalues and eigenvectors.
+    \item Sort eigenvectors according to descending eigenvalues.
+    \item Select the top \(k\) eigenvectors.
+    \item Project the data onto the selected directions.
+\end{enumerate}
+
+In summary:
+\begin{itemize}
+    \item find directions of maximum variance,
+    \item transform features onto those directions,
+    \item keep only the directions with the largest variance.
+\end{itemize}
+
+\section{PCA Example 1: General Remarks}
+
+PCA finds a new coordinate system aligned with the dominant directions of variation.
+In the new system, the coordinates are linearly uncorrelated.
+If only the first few principal components are retained, then the dimensionality is reduced while preserving the dominant structure of the data.
+
+\section{PCA Example 2}
+
+Suppose the covariance matrix is
+\[
+A
+=
+\frac{1}{n-1}XX^T
+=
+\begin{bmatrix}
+0.6166 & 0.6154 \\
+0.6154 & 0.7166
+\end{bmatrix}.
+\]
+
+To find the eigenvalues, solve
+\[
+\det(A-\lambda I)=0.
+\]
+This gives
+\[
+\lambda^2 - 1.3332\lambda + 0.0631 = 0.
+\]
+Hence,
+\[
+\lambda_1 = 1.284,
+\qquad
+\lambda_2 = 0.049.
+\]
+
+\subsection{Eigenvector for \(\lambda_1 = 1.284\)}
+
+Solve
+\[
+\begin{bmatrix}
+-0.6674 & 0.6154 \\
+0.6154 & -0.5674
+\end{bmatrix}
+\begin{bmatrix}
+u_1 \\ v_1
+\end{bmatrix}
+=
+\begin{bmatrix}
+0 \\ 0
+\end{bmatrix}.
+\]
+
+One solution direction is
+\[
+\begin{bmatrix}
+u_1 \\ v_1
+\end{bmatrix}
+=
+\begin{bmatrix}
+1 \\ 1.0845
+\end{bmatrix}.
+\]
+After normalization,
+\[
+\begin{bmatrix}
+u_1 \\ v_1
+\end{bmatrix}
+=
+\begin{bmatrix}
+0.6779 \\ 0.7352
+\end{bmatrix}.
+\]
+
+\subsection{Eigenvector for \(\lambda_2 = 0.049\)}
+
+Solve
+\[
+\begin{bmatrix}
+0.5674 & 0.6154 \\
+0.6154 & 0.6674
+\end{bmatrix}
+\begin{bmatrix}
+u_2 \\ v_2
+\end{bmatrix}
+=
+\begin{bmatrix}
+0 \\ 0
+\end{bmatrix}.
+\]
+
+One solution direction is
+\[
+\begin{bmatrix}
+u_2 \\ v_2
+\end{bmatrix}
+=
+\begin{bmatrix}
+-1 \\ 0.9220
+\end{bmatrix}.
+\]
+After normalization,
+\[
+\begin{bmatrix}
+u_2 \\ v_2
+\end{bmatrix}
+=
+\begin{bmatrix}
+-0.7352 \\ 0.6779
+\end{bmatrix}.
+\]
+
+Thus the first principal component is the direction associated with the larger eigenvalue, and the second principal component is orthogonal to it.
+
+\subsection{Projected Coordinates for Example 2}
+
+Let
+\[
+P=
+\begin{bmatrix}
+0.6779 & 0.7352\\
+-0.7352 & 0.6779
+\end{bmatrix},
+\]
+and let \(X_c\) be the mean-centered data matrix. Then
+\[
+Y=PX_c.
+\]
+For this dataset:
+\[
+Y_1\approx
+(0.8280,\,-1.7776,\,0.9922,\,0.2742,\,1.6758,\,0.9129,\,-0.0991,\,-1.1446,\,-0.4380,\,-1.2238),
+\]
+\[
+Y_2\approx
+(-0.1751,\,0.1429,\,0.3844,\,0.1304,\,-0.2095,\,0.1753,\,-0.3498,\,0.0464,\,0.0178,\,-0.1627).
+\]
+
+\section{PCA Example 3}
+
+Assume the data pairs are
+\[
+(1,1),\ (1,2),\ (3,2),\ (4,2),\ (6,3).
+\]
+
+\subsection{Step 1: Compute the Mean}
+
+The sample means are
+\[
+\mu_X = \frac{15}{5}=3,
+\qquad
+\mu_Y = \frac{10}{5}=2.
+\]
+
+\subsection{Step 2: Mean-Center the Data}
+
+The mean-centered data become
+\[
+(-2,-1),\ (-2,0),\ (0,0),\ (1,0),\ (3,1).
+\]
+
+Therefore the data matrix is
+\[
+X=
+\begin{bmatrix}
+-2 & -2 & 0 & 1 & 3 \\
+-1 & 0 & 0 & 0 & 1
+\end{bmatrix}.
+\]
+
+\subsection{Step 3: Compute the Covariance Matrix}
+
+The covariance matrix is
+\[
+\frac{1}{4}XX^T
+=
+\frac{1}{4}
+\begin{bmatrix}
+18 & 5 \\
+5 & 2
+\end{bmatrix}.
+\]
+
+\subsection{Step 4: Compute Eigenvalues}
+
+The covariance matrix is
+\[
+C
+=
+\frac{1}{4}
+\begin{bmatrix}
+18 & 5 \\
+5 & 2
+\end{bmatrix}
+=
+\begin{bmatrix}
+4.5 & 1.25 \\
+1.25 & 0.5
+\end{bmatrix}.
+\]
+
+So the characteristic equation is
+\[
+\det(C-\lambda I)
+=
+\det\!\begin{bmatrix}
+4.5-\lambda & 1.25 \\
+1.25 & 0.5-\lambda
+\end{bmatrix}=0.
+\]
+\[
+(4.5-\lambda)(0.5-\lambda)-1.25^2=0
+\quad\Longrightarrow\quad
+\lambda^2-5\lambda+0.6875=0.
+\]
+Hence,
+\[
+\lambda_1 \approx 4.8585,
+\qquad
+\lambda_2 \approx 0.1415.
+\]
+
+We always choose eigenvalues in decreasing order:
+\[
+\lambda_1 > \lambda_2 > \cdots
+\]
+
+\subsection{Step 5: Compute Eigenvectors}
+
+The first eigenvalue \(\lambda_1 \approx 4.8585\) corresponds to an eigenvector parallel to
+\[
+(1,\,0.29).
+\]
+
+The second eigenvalue \(\lambda_2 \approx 0.1415\) corresponds to an eigenvector parallel to
+\[
+(-0.29,\,1).
+\]
+
+Thus the first direction is the dominant direction of variation, and the second direction captures the residual variance orthogonal to the first.
+
+\section{The Eigenfaces Algorithm}
+
+\subsection{Face Recognition Motivation}
+
+Suppose we have a database of face images with corresponding labels.
+Given a new query image, the task is to identify its label.
+
+Key ideas behind the Eigenfaces method:
+\begin{itemize}
+    \item images in the original pixel space are highly correlated,
+    \item therefore they can be compressed into a low-dimensional subspace,
+    \item PCA is used to estimate this subspace,
+    \item faces are compared in the projected subspace using Euclidean distance.
+\end{itemize}
+
+\subsection{Training Phase}
+
+Assume there are \(N\) training images, each represented as a vector.
+Let the mean face be
+\[
+\mu = \frac{1}{N}\sum_{i=1}^{N} x_i.
+\]
+
+Mean-center each image:
+\[
+\tilde{x}_i = x_i - \mu.
+\]
+
+Apply PCA to the centered training set and compute the top \(K\) eigenvectors:
+\[
+\phi_1,\phi_2,\dots,\phi_K.
+\]
+These are called the \textbf{eigenfaces}.
+
+Each training image is projected into the eigenface space:
+\[
+x_i \mapsto
+\left(
+(x_i-\mu)\cdot \phi_1,\,
+(x_i-\mu)\cdot \phi_2,\,
+\dots,\,
+(x_i-\mu)\cdot \phi_K
+\right).
+\]
+
+\subsection{Testing Phase}
+
+Given a query image \(t\):
+\begin{enumerate}
+    \item subtract the mean face,
+    \item project the result into the eigenface space.
+\end{enumerate}
+
+The projection is
+\[
+t \mapsto
+\left(
+(t-\mu)\cdot \phi_1,\,
+(t-\mu)\cdot \phi_2,\,
+\dots,\,
+(t-\mu)\cdot \phi_K
+\right)
+\equiv
+(w_1,w_2,\dots,w_K).
+\]
+
+Then compare the projected query vector \(w\) with all training projections.
+
+Typical choices:
+\begin{itemize}
+    \item distance metric: Euclidean distance,
+    \item classification rule: \(k\)-Nearest Neighbors.
+\end{itemize}
+\textit{Notation note: the \(K\) used for retained principal components is different from the \(k\) in \(k\)-NN.}
+
+\subsection{Reconstruction and Error}
+
+If only the top \(P\) eigenfaces are retained, dimensionality is reduced.
+However:
+\begin{itemize}
+    \item fewer eigenfaces imply more information loss,
+    \item too much compression may reduce discrimination ability.
+\end{itemize}
+
+\subsection{Summary of Eigenfaces}
+
+Advantages:
+\begin{itemize}
+    \item non-iterative,
+    \item globally optimal for low-rank reconstruction.
+\end{itemize}
+
+Limitation:
+\begin{itemize}
+    \item PCA is optimal for reconstruction, but not necessarily optimal for discrimination.
+\end{itemize}
+
+\section{Linear Discriminant Analysis (LDA)}
+
+\subsection{Basic Idea}
+
+Whereas PCA seeks directions that are efficient for representation, LDA seeks directions that are efficient for discrimination.
+
+Fisher's Linear Discriminant aims to find a projection that best separates classes.
+
+For the two-class case, the goal is to find a direction along which:
+\begin{itemize}
+    \item class means are far apart,
+    \item within-class variation is small.
+\end{itemize}
+
+\subsection{Notation}
+
+Suppose we have \(N\) samples
+\[
+\{x_1,\dots,x_N\},
+\]
+belonging to \(c\) classes
+\[
+\{\chi_1,\dots,\chi_c\}.
+\]
+
+Let \(N_i\) be the number of samples in class \(\chi_i\).
+
+The mean of class \(\chi_i\) is
+\[
+\mu_i
+=
+\frac{1}{N_i}\sum_{x_k \in \chi_i} x_k.
+\]
+
+The global mean is
+\[
+\mu
+=
+\frac{1}{N}\sum_{k=1}^{N} x_k.
+\]
+
+\subsection{Scatter Matrices}
+
+\subsubsection*{Within-Class Scatter Matrix}
+
+The within-class scatter matrix is
+\[
+S_W
+=
+\sum_{i=1}^{c}
+\sum_{x_k \in \chi_i}
+(x_k-\mu_i)(x_k-\mu_i)^T.
+\]
+
+It measures the spread of samples around their own class means.
+
+\subsubsection*{Between-Class Scatter Matrix}
+
+The between-class scatter matrix is
+\[
+S_B
+=
+\sum_{i=1}^{c}
+N_i(\mu_i-\mu)(\mu_i-\mu)^T.
+\]
+
+It measures the spread of class means relative to the global mean.
+
+\subsection{Optimization Objective}
+
+LDA seeks a projection direction \(w\) maximizing the ratio
+\[
+J(w)
+=
+\frac{w^T S_B w}{w^T S_W w}.
+\]
+
+This is Fisher's criterion:
+\begin{itemize}
+    \item maximize between-class separation,
+    \item minimize within-class scatter.
+\end{itemize}
+
+\subsection{Lagrangian Formulation}
+
+Maximizing
+\[
+J(w)=\frac{w^T S_B w}{w^T S_W w}
+\]
+is equivalent to maximizing the numerator while keeping the denominator constant:
+\[
+\max_w w^T S_B w
+\qquad
+\text{subject to}
+\qquad
+w^T S_W w = K.
+\]
+
+Define the Lagrangian
+\[
+\mathcal{L}
+=
+w^T S_B w - \lambda(w^T S_W w - K).
+\]
+
+This can be rewritten as
+\[
+\mathcal{L}
+=
+w^T(S_B-\lambda S_W)w + \lambda K.
+\]
+
+Taking gradient with respect to \(w\) and setting it to zero gives
+\[
+\nabla_w \mathcal{L}
+=
+2(S_B-\lambda S_W)w = 0.
+\]
+Hence,
+\[
+S_B w = \lambda S_W w.
+\]
+
+This is a generalized eigenvalue problem.
+
+\subsection{Two-Class Closed-Form Solution}
+
+In the two-class case, if \(S_W^{-1}\) exists, then
+\[
+S_W^{-1}S_B w = \lambda w.
+\]
+
+For two classes, one can show that the optimal direction is proportional to
+\[
+w^\ast = S_W^{-1}(\mu_1-\mu_0).
+\]
+
+If the class covariance matrices are denoted by \(\Sigma_1\) and \(\Sigma_0\), then
+\[
+w^\ast
+=
+(\Sigma_1+\Sigma_0)^{-1}(\mu_1-\mu_0).
+\]
+
+Since only the direction matters, the magnitude of \(w^\ast\) is irrelevant.
+
+\section{Interpretation of LDA}
+
+PCA and LDA have different goals:
+\begin{itemize}
+    \item \textbf{PCA}: preserve the largest variance in the data,
+    \item \textbf{LDA}: maximize class separability.
+\end{itemize}
+
+Thus a direction with large variance is not necessarily the best direction for classification.
+
+\section{LDA Example: General Procedure}
+
+For a two-dimensional two-class dataset, the standard LDA steps are:
+\begin{enumerate}
+    \item compute the class means,
+    \item compute the covariance matrix of each class,
+    \item compute the within-class scatter matrix,
+    \item compute the between-class scatter matrix,
+    \item solve the generalized eigenvalue problem
+    \[
+    S_B w = \lambda S_W w,
+    \]
+    or directly compute
+    \[
+    w^\ast = S_W^{-1}(\mu_1-\mu_0).
+    \]
+\end{enumerate}
+
+The resulting vector \(w^\ast\) defines the projection direction.
+
+\section{LDA Example: Numerical Result}
+
+For a 2D two-class example, suppose we obtain
+\[
+S_W=
+\begin{bmatrix}
+3.3 & -0.3\\
+-0.3 & 5.5
+\end{bmatrix},
+\qquad
+S_B=
+\begin{bmatrix}
+29.16 & 20.52\\
+20.52 & 14.44
+\end{bmatrix}.
+\]
+
+Solve
+\[
+S_W^{-1}S_Bw=\lambda w.
+\]
+The eigenvalues are
+\[
+\lambda_1\approx 12.2007,
+\qquad
+\lambda_2=0.
+\]
+Use the eigenvector corresponding to the largest eigenvalue as the LDA projection direction, for example
+\[
+w^\ast\propto
+\begin{bmatrix}
+0.9088\\
+0.4173
+\end{bmatrix}.
+\]
+Equivalent direct form:
+\[
+w^\ast=S_W^{-1}(\mu_1-\mu_0).
+\]
+
+\section{PCA vs. LDA}
+
+A concise comparison:
+
+\begin{itemize}
+    \item \textbf{PCA} is unsupervised and uses only the input data distribution.
+    \item \textbf{LDA} is supervised and uses class labels.
+    \item \textbf{PCA} maximizes total scatter or variance.
+    \item \textbf{LDA} maximizes between-class scatter while minimizing within-class scatter.
+\end{itemize}
+
+In face recognition terminology:
+\begin{itemize}
+    \item \textbf{Eigenfaces} use PCA and exploit maximum scatter of training images;
+    \item \textbf{Fisherfaces} use LDA and attempt to maximize between-class scatter while minimizing within-class scatter.
+\end{itemize}
+
+\section{Summary}
+
+This lecture introduces dimensionality reduction as an important tool for handling high-dimensional data.
+
+\subsection*{Key Points}
+
+\begin{itemize}
+    \item High-dimensional data may suffer from the curse of dimensionality.
+    \item PCA finds orthogonal directions that preserve maximum variance.
+    \item PCA is useful for compact representation and reconstruction.
+    \item Eigenfaces apply PCA to face recognition.
+    \item LDA uses label information to find discriminative projection directions.
+    \item LDA is particularly useful for classification-oriented dimension reduction.
+\end{itemize}
+
+\subsection*{What Comes Next}
+\begin{itemize}
+    \item MDS (multidimensional scaling),
+    \item Isomap,
+    \item LLE.
+\end{itemize}
+
+\subsection*{Final Comparison}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{2.6cm} m{5.4cm} m{5.4cm}}
+\toprule
+Method & PCA & LDA \\
+\midrule
+Type & Unsupervised & Supervised \\
+\addlinespace
+Goal & Preserve variance / reconstruction quality & Improve class separability \\
+\addlinespace
+Uses labels & No & Yes \\
+\addlinespace
+Optimization target & Maximize projected variance & Maximize \(\dfrac{w^T S_B w}{w^T S_W w}\) \\
+\addlinespace
+Typical use & Compression, visualization, denoising & Classification-oriented projection \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}

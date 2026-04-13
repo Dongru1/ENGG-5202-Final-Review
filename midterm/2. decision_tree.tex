@@ -1,0 +1,48 @@
+% decision_tree.tex
+% (建议主文件导言区确保有：\usepackage{amsmath,amssymb})
+
+\section{Decision Trees}
+\subsection{Measure of Node Impurity}
+\begin{itemize}
+    \item Gini Index ($t$ is node) $\text{GINI}(t)=1-\sum_j [p(j|t)]^2$
+
+    \item when a node $p$ is split into $k$ partitions $\text{GINI}_{split}=\sum_{i=1}^k\frac{n_i}{n}\text{GINI}(i)$, where $n_i=$ number of records as child $i$, $n=$ number of records at parent node $p$.
+    \item Entropy (quantifies uncertainty) $\text{Entorpy}(t) = -\sum_j p(j|t)\log p(j|t)$
+    \item Information Gain: $\text{GAIN}_\text{split}=\text{Entropy}(p)-(\sum_{i=1}^k\frac{n_i}{n}\text{Entropy}(i))$
+    \item Gain Ratio: $\text{GainRATIO}_\text{split}=\frac{\text{GAIN}_\text{split}}{\text{SplitINFO}}$
+    \item $\text{SplitINFO}=-\sum_{i=1}^k\frac{n_i}{n}\log\frac{n_i}{n}$
+    \item Misclassification error: $\text{Error}(t)=1-\text{max}_i P(i|t)$
+\end{itemize}
+
+\subsection{Determine When to Stop Splitting}
+
+\begin{itemize}
+    \item Stop expanding a node when all the records belong to the same class 
+    \item Stop expanding a node when all the records have similar attribute values
+\end{itemize}
+
+\subsection{Adv and Disadvantages}
+\subsubsection{Advantages}
+\begin{itemize}
+    \item Inexpensive to construct 
+    \item Extremely fast at classifying unknown records 
+    \item Easy to interpret for small-sized trees 
+    \item Robust to noise 
+    \item Can easily handle redundant or irrelevant attributes (unless the attributes are interacting)
+\end{itemize}
+\subsubsection{Disadvantages}
+\begin{itemize}
+    \item Space of possible decision trees is exponentially large. Greedy approaches are often unable to find the best tree.
+    \item Does not take into account interactions between attributes 
+    \item Each decision boundary involves only a single attribute
+\end{itemize}
+
+\subsection{Regression Tree}
+
+\begin{itemize}
+    \item Training criterion: Information gain/GINI gain $\rightarrow$ \textbf{standard deviation reduction}: $R=\sigma(\mathcal{S})-\sum_{i\in{L,R}}\frac{|\mathcal{S}^i|}{\mathcal{S}}\sigma(\mathcal{S}^i)$
+    \item Mean: $\bar{y}(\mathcal{S})=\frac{1}{\mathcal{S}}\sum_{(v^{(i)},y^{(i)})\in \mathcal{S}}y^{(i)}$, 
+    \item Standard Deviation: $\sigma(\mathcal{S})=\sqrt{\frac{\sum_{(v^{(i)},y^{(i)})\in \mathcal{S}}(y^{(i)}-\bar{y})^2}{|\mathcal{S}|}}$
+    \item Leaf prediction model: $p(y \mid \mathbf{v}) = \mathcal{N}\!\left(\bar{y}\!\left(S^{\text{leaf}}\right),\, \sigma^2\!\left(S^{\text{leaf}}\right)\right)$
+    \item \textbf{cost complexity criterion} with parameter $\alpha$ is: $C_\alpha(T)=\hat{R}(T)+\alpha|T|$
+\end{itemize}

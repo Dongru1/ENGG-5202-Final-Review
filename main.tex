@@ -88,9 +88,22 @@
 \subsection{Probability \& Estimation}
 \begin{itemize}
   \item Bayes' theorem: $P(A|B)=\frac{P(B|A)P(A)}{P(B)}$.
+  \item Continuous form: $f_{Y|X}(y|x)=\frac{f_{X|Y}(x|y)f_Y(y)}{\int f_{X|Y}(x|y')f_Y(y')\,dy'}$.
   \item Multivariate Gaussian: $p(\mathbf{x})=\frac{1}{\sqrt{(2\pi)^d|\Sigma|}}\exp\!\bigl(-\tfrac{1}{2}(\mathbf{x}-\boldsymbol\mu)^T\Sigma^{-1}(\mathbf{x}-\boldsymbol\mu)\bigr)$.
-  \item \textbf{MLE}: $\theta^*=\arg\max_\theta\prod_i p(x^{(i)}|\theta)$.
+  \item Covariance isocontours: diagonal $\Sigma$ $\to$ axis-aligned ellipsoids; non-diagonal $\to$ rotated, axes $\propto$ eigenvalues of $\Sigma$.
+  \item \textbf{MLE}: $\theta^*=\arg\max_\theta\prod_i p(x^{(i)}|\theta)$. Equivalently maximise log-likelihood $\ell(\theta)=\sum_i\ln p(x^{(i)}|\theta)$.
   \item \textbf{MAP}: $\theta^*=\arg\max_\theta P(X|\theta)P(\theta)$. Uniform prior $\Rightarrow$ MAP $=$ MLE.
+\end{itemize}
+
+\subsection{Mathematical Background}
+\begin{itemize}
+  \item \textbf{Eigendecomposition}: symmetric $A=U\Lambda U^T$; eigenvalues real, eigenvectors orthonormal. $\operatorname{tr}(A)=\sum\lambda_i$, $\det(A)=\prod\lambda_i$, $A^{-1}$ has eigenvalues $1/\lambda_i$.
+  \item \textbf{Quadratic forms}: $\mathbf{x}^TA\mathbf{x}>0\;\forall\mathbf{x}\ne0 \Leftrightarrow A\succ0$ (positive definite). PSD iff all eigenvalues $\ge0$. Gram matrix $A^TA$ is always PSD.
+  \item \textbf{Rayleigh quotient}: $\max_{\|\mathbf{x}\|=1}\mathbf{x}^TA\mathbf{x}=\lambda_{\max}$, attained at corresponding eigenvector. Basis for PCA.
+  \item \textbf{Matrix calculus}: $\nabla_{\mathbf{x}}(\mathbf{b}^T\mathbf{x})=\mathbf{b}$; $\nabla_{\mathbf{x}}(\mathbf{x}^TA\mathbf{x})=2A\mathbf{x}$ (symmetric $A$).
+  \item \textbf{Least squares}: $\min_{\mathbf{x}}\|A\mathbf{x}-\mathbf{b}\|^2\Rightarrow\mathbf{x}=(A^TA)^{-1}A^T\mathbf{b}$. Template for linear/ridge regression.
+  \item \textbf{Gradient descent}: $\theta^{(t+1)}=\theta^{(t)}-\gamma\nabla_\theta J(\theta^{(t)})$. Convergence depends on step size and convexity.
+  \item \textbf{Norms}: $\|\mathbf{x}\|_p=\bigl(\sum|x_i|^p\bigr)^{1/p}$; $L_1$ (sparsity), $L_2$ (shrinkage). Frobenius: $\|A\|_F=\sqrt{\operatorname{tr}(A^TA)}$.
 \end{itemize}
 
 % -------------------------------------------------------
@@ -104,14 +117,16 @@
 
 \subsection{Impurity Measures}
 \begin{itemize}
-  \item \textbf{Gini} (CART): $\mathrm{GINI}(t)=1-\sum_j[p(j|t)]^2$.
+  \item \textbf{Gini} (CART): $\mathrm{GINI}(t)=1-\sum_j[p(j|t)]^2$. Split: $\mathrm{GINI}_{\text{split}}=\sum_i\frac{n_i}{n}\mathrm{GINI}(i)$.
   \item \textbf{Entropy} (ID3/C4.5): $H(t)=-\sum_j p(j|t)\log_2 p(j|t)$.
   \item \textbf{Information Gain}: $\mathrm{Gain}=H(\text{parent})-\sum_i\frac{n_i}{n}H(i)$. Biased toward multi-valued attributes.
   \item \textbf{Gain Ratio} (C4.5): $\mathrm{GainRatio}=\frac{\mathrm{Gain}}{\mathrm{SplitINFO}}$, $\mathrm{SplitINFO}=-\sum_i\frac{n_i}{n}\log_2\frac{n_i}{n}$.
+  \item \textbf{Misclassification Error}: $\mathrm{Error}(t)=1-\max_j p(j|t)$. Less sensitive than Gini/Entropy to node-purity changes.
+  \item \textbf{Continuous attributes}: sort values, scan candidate thresholds, pick split with best impurity reduction.
 \end{itemize}
 
 \subsection{Regression Tree}
-Split criterion: reduction in standard deviation; leaf prediction = mean.
+Split criterion: choose split maximising $\sigma(S)-\sum_{i\in\{L,R\}}\frac{|S_i|}{|S|}\sigma(S_i)$ where $\sigma(S)=\sqrt{\frac{1}{|S|}\sum(y^{(i)}-\bar y)^2}$. Leaf prediction = mean of leaf samples.
 
 \subsection{Pruning}
 Cost-complexity: $C_\alpha(T)=\hat R(T)+\alpha|T|$; choose $\alpha$ by cross-validation.
@@ -120,19 +135,30 @@ Cost-complexity: $C_\alpha(T)=\hat R(T)+\alpha|T|$; choose $\alpha$ by cross-val
 \section{Linear \& Logistic Regression (Lecture 3)}
 
 \subsection{Linear Regression}
-\[h(\mathbf{x})=\boldsymbol\theta^T\mathbf{x},\quad J(\boldsymbol\theta)=\frac{1}{2m}\sum_i(h(\mathbf{x}^{(i)})-y^{(i)})^2\]
-Closed-form: $\boldsymbol\theta^*=(X^TX)^{-1}X^T\vec{y}$. \quad Ridge: $\boldsymbol\theta^*=(X^TX+\lambda I)^{-1}X^T\vec{y}$.
+\[h(\mathbf{x})=\boldsymbol\theta^T\mathbf{x},\quad J(\boldsymbol\theta)=\frac{1}{2m}\sum_i(h(\mathbf{x}^{(i)})-y^{(i)})^2=\frac{1}{2m}\|X\boldsymbol\theta-\vec{y}\|^2\]
+Closed-form: $\boldsymbol\theta^*=(X^TX)^{-1}X^T\vec{y}$. \quad Ridge ($L_2$): $\boldsymbol\theta^*=(X^TX+\lambda I)^{-1}X^T\vec{y}$.
 
-Gradient descent: $\theta_j:=\theta_j-\alpha\frac{\partial J}{\partial\theta_j}$.
+Lasso ($L_1$): $J=\|X\theta-y\|^2+\lambda\|\theta\|_1$ — promotes sparsity (no closed-form).
+
+Gradient update: $\theta_j:=\theta_j+\alpha(y^{(i)}-h(\mathbf{x}^{(i)}))x_j^{(i)}$. \quad Ridge adds $-\lambda\alpha\theta_j$ (weight decay).
+
+SGD: 1 sample/update. Mini-batch: $B$ samples/update. Epoch = full pass.
 
 \subsection{Logistic Regression}
-\[\sigma(z)=\frac{1}{1+e^{-z}},\quad P(y=1|\mathbf{x})=\sigma(\boldsymbol\theta^T\mathbf{x})\]
-Cross-entropy loss: $J=-\frac{1}{m}\sum_i[y^{(i)}\log h^{(i)}+(1-y^{(i)})\log(1-h^{(i)})]$.
+\[\sigma(z)=\frac{1}{1+e^{-z}},\quad \sigma'(z)=\sigma(z)(1-\sigma(z)),\quad P(y=1|\mathbf{x})=\sigma(\boldsymbol\theta^T\mathbf{x})\]
+MLE: $p(y|\mathbf{x})=h(\mathbf{x})^y(1-h(\mathbf{x}))^{1-y}$; log-likelihood $\ell=\sum_i[y^{(i)}\log h^{(i)}+(1-y^{(i)})\log(1-h^{(i)})]$.
 
-Gradient: $\frac{\partial\ell}{\partial\theta_j}=(y-h(\mathbf{x}))x_j$.
+Cross-entropy loss (negate): $J=-\frac{1}{m}\ell$. Gradient: $\frac{\partial\ell}{\partial\theta_j}=(y-h(\mathbf{x}))x_j$ — same form as LR but $h=\sigma(\theta^Tx)$.
+
+CE avoids vanishing gradient (MSE with sigmoid: gradient $\propto\sigma'$ vanishes near 0/1).
 
 \subsection{Softmax (Multi-class)}
-$p_k=\frac{e^{\theta_k^T\mathbf{x}}}{\sum_j e^{\theta_j^T\mathbf{x}}}$; loss $=-\sum_i\log p_{y^{(i)}}$.
+$p_k=\frac{e^{\theta_k^T\mathbf{x}}}{\sum_j e^{\theta_j^T\mathbf{x}}}$; loss $=-\sum_i\sum_l\mathbf{1}\{y^{(i)}=l\}\log p_l$.
+
+Gradient: $(p_k-\mathbf{1}\{y=k\})\mathbf{x}$. With $k=2$, softmax reduces to logistic regression.
+
+\subsection{$k$-Nearest Neighbours}
+Classify by majority vote of $k$ nearest training points (Euclidean distance). Lazy learner: no training, expensive at test. Small $k$=noise-sensitive; large $k$=over-smooth. Decision boundaries are Voronoi-shaped.
 
 % -------------------------------------------------------
 \section{SVM (Lecture 4)}
@@ -144,20 +170,36 @@ Geometric margin: $\gamma^{(i)}=y^{(i)}\frac{\mathbf{w}^T\mathbf{x}^{(i)}+b}{\|\
 \subsection{Hard-Margin SVM}
 $\min\frac{1}{2}\|\mathbf{w}\|^2$ s.t.\ $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\ge1$.
 
+Lagrangian: $L=\frac{1}{2}\|\mathbf{w}\|^2-\sum_i\alpha_i[y^{(i)}(\mathbf{w}^Tx^{(i)}+b)-1]$. Setting $\nabla_w L=0$: $\mathbf{w}=\sum_i\alpha_i y^{(i)}\mathbf{x}^{(i)}$; $\frac{\partial L}{\partial b}=0$: $\sum_i\alpha_i y^{(i)}=0$.
+
 Dual: $\max_\alpha\sum_i\alpha_i-\frac{1}{2}\sum_{i,j}y^{(i)}y^{(j)}\alpha_i\alpha_j\langle\mathbf{x}^{(i)},\mathbf{x}^{(j)}\rangle$ s.t.\ $\alpha_i\ge0,\sum_i\alpha_i y^{(i)}=0$.
 
 \subsection{KKT \& Support Vectors}
 Complementary slackness: $\alpha_i[y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)-1]=0$.
-Support vectors: $\alpha_i>0$.
+Support vectors: $\alpha_i>0$. Recover $b^*=y^{(i)}-\mathbf{w}^{*T}\mathbf{x}^{(i)}$ from any SV.
+
+\textbf{Soft-margin KKT trichotomy:}
+\begin{itemize}
+  \item $\alpha_i=0$: correctly classified, not SV ($y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\ge1$).
+  \item $0<\alpha_i<C$: on margin, free SV ($y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)=1$).
+  \item $\alpha_i=C$: inside margin or misclassified ($y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\le1$).
+\end{itemize}
+
+\subsection{Prediction}
+$f(\mathbf{x})=\operatorname{sign}\!\bigl(\sum_{i\in SV}\alpha_i y^{(i)}k(\mathbf{x}^{(i)},\mathbf{x})+b\bigr)$. Only SVs contribute.
 
 \subsection{Kernels}
 $k(\mathbf{x},\mathbf{z})=\langle\phi(\mathbf{x}),\phi(\mathbf{z})\rangle$. Polynomial: $(x^Tz+c)^d$. RBF: $\exp(-\|x-z\|^2/2\sigma^2)$.
-Mercer: valid iff kernel matrix is symmetric PSD.
+Mercer: valid iff kernel matrix $K_{ij}=k(x^{(i)},x^{(j)})$ is symmetric PSD for any finite set.
+
+Kernelized dual: replace $\langle x^{(i)},x^{(j)}\rangle$ with $K_{ij}$; computation $O(n)$ vs explicit $\phi$: $O(n^d)$.
 
 \subsection{Soft-Margin}
 $\min\frac{1}{2}\|\mathbf{w}\|^2+C\sum_i\xi_i$ s.t.\ $y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\ge1-\xi_i$. Dual: $0\le\alpha_i\le C$.
 
-Hinge loss: $\max\{0,1-y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\}$.
+Hinge loss form: $\min\frac{1}{2}\|\mathbf{w}\|^2+C\sum_i\max\{0,1-y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\}$.
+
+$C\to\infty$: hard margin (overfits noise); $C\to0$: widest margin (underfits). Large RBF $\gamma$: tight fit, few SVs; small $\gamma$: smooth boundary, many SVs.
 
 % -------------------------------------------------------
 \section{Na\"ive Bayes (Lecture 5)}
@@ -169,10 +211,20 @@ Hinge loss: $\max\{0,1-y^{(i)}(\mathbf{w}^T\mathbf{x}^{(i)}+b)\}$.
 \subsection{Na\"ive Bayes}
 $y=\arg\max_y p(y)\prod_j p(x_j|y)$ assuming conditional independence.
 
-Laplace smoothing: $p(x_j=1|y=k)=\frac{\#\{y=k\wedge x_j=1\}+1}{\#\{y=k\}+2}$.
+Log-likelihood decomposes: $\ell=\sum_i\log p(y^{(i)})+\sum_i\sum_j\log p(x_j^{(i)}|y^{(i)})$ — each parameter optimised separately.
+
+\textbf{Bernoulli NB} (binary features): $p(y\!=\!k)=\frac{N_k}{m}$, $p(x_j\!=\!1|y\!=\!k)=\frac{N_{jk}}{N_k}$.
+
+\textbf{Gaussian NB} (continuous features): $p(x_j|y\!=\!k)=\frac{1}{\sqrt{2\pi\sigma_{jk}^2}}\exp\!\bigl(-\frac{(x_j-\mu_{jk})^2}{2\sigma_{jk}^2}\bigr)$, per-feature per-class $\mu,\sigma^2$.
+
+Laplace smoothing: $p(x_j\!=\!1|y\!=\!k)=\frac{N_{jk}+1}{N_k+2}$ (avoids zero probabilities).
 
 \subsection{Gaussian Discriminant Analysis (GDA)}
-$x|y=k\sim\mathcal{N}(\mu_k,\Sigma)$. Shared $\Sigma\Rightarrow$ linear boundary; different $\Sigma_k\Rightarrow$ quadratic.
+$x|y\!=\!k\sim\mathcal{N}(\mu_k,\Sigma)$. MLE: $\phi_k=\frac{N_k}{m}$, $\mu_k=\frac{\sum_{y^{(i)}=k}x^{(i)}}{N_k}$, $\Sigma=\frac{1}{m}\sum_i(x^{(i)}-\mu_{y^{(i)}})(x^{(i)}-\mu_{y^{(i)}})^T$.
+
+Shared $\Sigma\Rightarrow$ linear boundary (quadratic terms cancel); different $\Sigma_k\Rightarrow$ quadratic (QDA).
+
+Shared-$\Sigma$ GDA $\Rightarrow$ $p(y\!=\!1|x)$ has sigmoid form $\Rightarrow$ equivalent to logistic regression. GDA is stronger assumption; better with small data, less robust.
 
 \newpage
 
@@ -183,6 +235,20 @@ $x|y=k\sim\mathcal{N}(\mu_k,\Sigma)$. Shared $\Sigma\Rightarrow$ linear boundary
 \part{Calculation Focus (Lectures 7--13)}
 
 \section{Clustering (Lecture 7)}
+
+\subsection{Unsupervised Learning Overview}
+\begin{itemize}
+  \item \textbf{Goal}: discover structure from unlabeled data (no class labels $y$).
+  \item Two major tasks: \textbf{clustering} (group similar samples) and \textbf{representation learning} (e.g., dimension reduction).
+  \item Similarity is usually defined by a distance in feature space (often Euclidean distance).
+  \item Typical clustering families in this lecture:
+  \begin{itemize}
+    \item \textbf{Partition-based}: k-means, k-medoids.
+    \item \textbf{Hierarchical}: agglomerative / divisive with dendrogram.
+    \item \textbf{Density-based}: DBSCAN, Mean Shift.
+    \item \textbf{Soft assignment}: Fuzzy C-means.
+  \end{itemize}
+\end{itemize}
 
 % -------------------------------------------------------
 \subsection{k-Means}
@@ -199,6 +265,11 @@ $x|y=k\sim\mathcal{N}(\mu_k,\Sigma)$. Shared $\Sigma\Rightarrow$ linear boundary
 \end{enumerate}
 \begin{itemize}
   \item $J$ is non-increasing; convergence guaranteed in finite steps.
+  \item Alternating optimisation view:
+  \begin{itemize}
+    \item Fix centres $\{\mu_i\}$, best assignment is nearest-centre assignment.
+    \item Fix assignments $\{C_i\}$, minimiser is cluster mean $\mu_i=\frac{1}{|C_i|}\sum_{x\in C_i}x$.
+  \end{itemize}
   \item Sensitive to initialisation; use multiple restarts or $k$-means++.
   \item Complexity per iteration: $O(KM)$ (assign) $+O(M)$ (update).
   \item Limitations: assumes globular shapes; sensitive to outliers.
@@ -230,16 +301,65 @@ M-step --- update centres: $\mu_1=(\frac{1+2}{2},\frac{1+1}{2})=(1.5,1)$, $\mu_2
 \textbf{(b)} SSE $=\|(1,1)-(1.5,1)\|^2+\|(2,1)-(1.5,1)\|^2+\|(4,3)-(4.5,3.5)\|^2+\|(5,4)-(4.5,3.5)\|^2$
 $=0.25+0.25+0.5+0.5=1.5$.
 
-\textbf{(c)} Re-assign with new centres: $(2,1)$: $d(\mu_1)=0.5$, $d(\mu_2)=\sqrt{12.5}\approx3.54\Rightarrow C_1$. All other assignments also unchanged. $\Rightarrow$ \textbf{Converged}.
+\textbf{(c)} Re-assign with updated centres $\mu_1=(1.5,1)$, $\mu_2=(4.5,3.5)$:
+\begin{itemize}
+  \item $(1,1)$: $d(\mu_1)=\sqrt{0.25+0}=0.5$, $d(\mu_2)=\sqrt{12.25+6.25}=\sqrt{18.5}\approx4.30$ $\Rightarrow C_1$ (unchanged).
+  \item $(2,1)$: $d(\mu_1)=\sqrt{0.25+0}=0.5$, $d(\mu_2)=\sqrt{6.25+6.25}=\sqrt{12.5}\approx3.54$ $\Rightarrow C_1$ (unchanged).
+  \item $(4,3)$: $d(\mu_1)=\sqrt{6.25+4}=\sqrt{10.25}\approx3.20$, $d(\mu_2)=\sqrt{0.25+0.25}=\sqrt{0.5}\approx0.71$ $\Rightarrow C_2$ (unchanged).
+  \item $(5,4)$: $d(\mu_1)=\sqrt{12.25+9}=\sqrt{21.25}\approx4.61$, $d(\mu_2)=\sqrt{0.25+0.25}=\sqrt{0.5}\approx0.71$ $\Rightarrow C_2$ (unchanged).
+\end{itemize}
+All assignments identical to previous step $\Rightarrow$ \textbf{Converged} (algorithm terminates after one iteration).
 \end{exambox}
 
 % -------------------------------------------------------
 \subsection{k-Medoids / PAM}
 
 \begin{itemize}
-  \item Centre must be an \emph{actual data point} $\Rightarrow$ robust to outliers.
-  \item \textbf{PAM}: try swapping each medoid with each non-medoid; accept if total cost decreases.
-  \item \textbf{CLARA}: sample + PAM on sample. \textbf{CLARANS}: dynamic neighbourhood sampling.
+  \item \textbf{Motivation}: k-means is sensitive to outliers because means are pulled by extreme values.
+  \item In k-medoids, each cluster centre is a \emph{medoid} (an actual sample), so it is more robust to noise/outliers.
+\end{itemize}
+
+\subsubsection{Objective}
+Given medoid set $M=\{m_1,\ldots,m_k\}$, minimise total dissimilarity
+\[
+J(M)=\sum_{x\in\mathcal D}\min_{m\in M} d(x,m),
+\]
+where $d(\cdot,\cdot)$ can be Manhattan/Euclidean/other distances.
+
+\subsubsection{PAM (Partitioning Around Medoids)}
+\begin{enumerate}
+  \item Choose initial $k$ medoids.
+  \item Assign each point to its nearest medoid.
+  \item For each medoid $m\in M$ and each non-medoid $h\notin M$, evaluate swap $m\leftrightarrow h$.
+  \item Compute swap cost: $\Delta J=J_{\text{new}}-J_{\text{old}}$.
+  \item If any swap has $\Delta J<0$, perform the best improving swap and repeat.
+  \item Stop when no swap decreases cost.
+\end{enumerate}
+\begin{itemize}
+  \item Acceptance rule: \textbf{accept swap iff} $\Delta J<0$; reject if $\Delta J\ge 0$.
+  \item PAM is effective on small datasets but does not scale well to very large datasets.
+\end{itemize}
+
+\subsubsection{k-Means vs k-Medoids}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+& \textbf{k-means} & \textbf{k-medoids (PAM)} \\
+\midrule
+Center type & Mean (not necessarily data point) & Actual data point \\
+Objective & Sum of squared distances & Sum of dissimilarities \\
+Outlier robustness & Lower & Higher \\
+Scalability & Better & Worse (plain PAM) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{CLARA and CLARANS}
+\begin{itemize}
+  \item \textbf{CLARA} (Clustering LARge Applications): draw multiple samples, run PAM on each sample, then evaluate clustering cost on the \textbf{entire dataset}; keep the best medoids.
+  \item CLARA strength: handles larger data than PAM. Weakness: quality depends on sampling; if best medoid is not sampled, optimum may be missed.
+  \item \textbf{CLARANS}: randomized neighbour search over medoid sets; explores neighbours dynamically and restarts from new random nodes after local optimum.
+  \item CLARANS is usually more scalable/effective than PAM and CLARA, but complexity can still be high and quality depends on random search.
 \end{itemize}
 
 \begin{exambox}[Q2: PAM Swap Evaluation]
@@ -265,10 +385,16 @@ $=0.25+0.25+0.5+0.5=1.5$.
 \subsection{Hierarchical Clustering}
 
 \begin{itemize}
+  \item No need to pre-specify $k$; choose $k$ later by cutting the dendrogram.
   \item \textbf{Agglomerative} (bottom-up): start with $n$ singletons; merge closest pair; repeat.
-  \item Linkage: \textbf{Single (MIN)}: $\min_{x\in C_i,y\in C_j}d(x,y)$ --- chaining.
-    \textbf{Complete (MAX)}: $\max$ --- breaks large clusters.
-    \textbf{Average}: mean pairwise distance --- compromise.
+  \item \textbf{Divisive} (top-down): start with all points in one cluster; recursively split.
+  \item Linkage definitions:
+  \begin{itemize}
+    \item \textbf{Single (MIN)}: $d(C_i,C_j)=\min_{x\in C_i,y\in C_j}d(x,y)$ (may cause chaining).
+    \item \textbf{Complete (MAX)}: $d(C_i,C_j)=\max_{x\in C_i,y\in C_j}d(x,y)$ (can split large clusters).
+    \item \textbf{Group Average}: $d(C_i,C_j)=\frac{1}{|C_i||C_j|}\sum_{x\in C_i,y\in C_j}d(x,y)$.
+  \end{itemize}
+  \item Trade-off: single link is noise-sensitive, complete link is stricter, average link is a practical compromise.
   \item Produces a \textbf{dendrogram}; cut at desired level for $k$ clusters.
 \end{itemize}
 
@@ -317,7 +443,10 @@ Step 4: min $=5$. Merge all.
   \item \textbf{Core point}: $|N_\varepsilon(p)|\ge\mathrm{MinPts}$.
   \item \textbf{Border point}: not core but in some core point's $\varepsilon$-neighbourhood.
   \item \textbf{Noise}: neither core nor border.
-  \item \textbf{Density-reachable}: chain of core points connecting $p$ to $q$.
+  \item \textbf{Directly density-reachable}: $q\in N_\varepsilon(p)$ and $p$ is core (asymmetric relation).
+  \item \textbf{Density-reachable}: reachable through a chain of directly density-reachable steps.
+  \item \textbf{Density-connected}: $p,q$ are both density-reachable from some point $o$.
+  \item Practical algorithm: if starting point is border/noise, it does not expand a cluster; only core points initiate expansion.
   \item Pros: arbitrary shapes; auto-detects outliers; no need for $k$. Cons: sensitive to $\varepsilon$, MinPts; varying density.
 \end{itemize}
 
@@ -356,11 +485,40 @@ Core $x_5\text{--}x_8$ linked, plus borders $x_4,x_6$ $\to$ \textbf{Cluster 2}: 
 % -------------------------------------------------------
 \subsection{Fuzzy C-Means}
 
+\subsubsection{Objective}
 \[
 \mathrm{SSE}=\sum_{j=1}^{k}\sum_{i=1}^{m}w_{ij}^p\,d(\mathbf{x}_i,\mathbf{c}_j)^2,\quad\sum_j w_{ij}=1
 \]
+with constraints $0\le w_{ij}\le1$, and for each cluster $j$, $0<\sum_i w_{ij}<m$ (avoid empty/full degenerate clusters).
+
+\subsubsection{Why Exponent $p$?}
+When $p=1$, the objective is \emph{linear} in $w_{ij}$: minimum is always at a corner ($w=0$ or $1$), degenerating to hard clustering.
+$p>1$ makes the objective strictly convex in $w$, producing genuine soft assignments.
+\begin{itemize}
+  \item $p\to1^+$: approaches hard clustering (winner-take-all).
+  \item Larger $p$: weights become more uniform (fuzzier).
+  \item $p\to\infty$: all $w_{ij}\to1/k$ (every point equally belongs to every cluster).
+  \item Common default: $p=2$.
+\end{itemize}
+
+\subsubsection{Update Rules}
 Centre update: $\mathbf{c}_j=\frac{\sum_i w_{ij}^p\mathbf{x}_i}{\sum_i w_{ij}^p}$.\quad
-Weight update: $w_{ij}=\frac{(1/d_{ij}^2)^{1/(p-1)}}{\sum_k(1/d_{ik}^2)^{1/(p-1)}}$.
+Weight update: $w_{ij}=\frac{(1/d_{ij}^2)^{1/(p-1)}}{\sum_l(1/d_{il}^2)^{1/(p-1)}}$.
+
+\textbf{Shortcut for $k=2$, $p=2$}: $w_{i,1}=\frac{d(x_i,c_2)^2}{d(x_i,c_1)^2+d(x_i,c_2)^2}$, $w_{i,2}=1-w_{i,1}$.
+
+\subsubsection{Algorithm \& Properties}
+\begin{enumerate}
+  \item Initialise $k$ centres randomly.
+  \item \textbf{E-step}: compute soft memberships $w_{ij}$.
+  \item \textbf{M-step}: update centres $c_j$ using weighted formula.
+  \item Repeat until centres converge (change $<\varepsilon$).
+\end{enumerate}
+\begin{itemize}
+  \item Hard clustering ($w_{ij}\in\{0,1\}$) and k-means are special cases.
+  \item Similar strengths/weaknesses to k-means: sensitive to initialisation, needs $k$ specified, assumes roughly spherical clusters.
+  \item More computationally expensive than k-means (maintains full partition matrix).
+\end{itemize}
 
 \begin{exambox}[Q5: Fuzzy C-Means]
 \textbf{Given}: Points $a(1,3)$, $b(2,5)$, $c(9,6)$. Fuzziness $p=2$, $k=2$. Initial centres $c_1=(1,3)$, $c_2=(3,5)$.
@@ -389,10 +547,19 @@ $w_{c,1}=\frac{1/73}{1/73+1/37}=\frac{37}{110}\approx0.336$, $w_{c,2}\approx0.66
 
 \begin{itemize}
   \item Kernel density estimate: $\hat P(\mathbf{x})=\frac{1}{m}\sum_i K(\mathbf{x}-\mathbf{x}^{(i)};h)$.
+  \item \textbf{Common kernels} (bandwidth $h$ controls smoothness):
+  \begin{itemize}
+    \item Tophat (flat): $K(x;h)=\begin{cases}1&\|x\|\le h\\0&\text{otherwise}\end{cases}$
+    \item Epanechnikov: $K(x;h)=1-\frac{\|x\|^2}{2h^2}$ (for $\|x\|\le h$)
+    \item Gaussian: $K(x;h)=\exp\!\bigl(-\tfrac{1}{2}\|\tfrac{x}{h}\|^2\bigr)$
+    \item Exponential: $K(x;h)=\exp(-x/h)$
+  \end{itemize}
   \item Mean shift vector: $\mathbf{m}(\mathbf{x})=\frac{\sum_i K(\mathbf{x}-\mathbf{x}^{(i)})\mathbf{x}^{(i)}}{\sum_i K(\mathbf{x}-\mathbf{x}^{(i)})}-\mathbf{x}$.
+  \item For Gaussian kernel, $\nabla \hat P(\mathbf{x})$ is proportional to the mean shift vector, so the update performs gradient-ascent on density.
   \item Iterate: shift window to $\mathbf{x}+\mathbf{m}(\mathbf{x})$ until convergence.
-  \item Cluster: all points whose trajectories converge to the same mode.
-  \item Pros: non-parametric; auto-determines \# clusters. Cons: expensive; bandwidth $h$ sensitive.
+  \item Cluster: all points whose trajectories converge to the same mode (same attraction basin).
+  \item Pros: non-parametric, no preset $k$, can find arbitrary-shape clusters, robust to outliers.
+  \item Cons: bandwidth selection is difficult; relatively expensive; scales poorly in high dimensions.
 \end{itemize}
 
 \begin{exambox}[Q6: Mean Shift Clustering]
@@ -416,6 +583,42 @@ Iter 3: window $[2,6]$, points $\{3,4,5\}$. Mean $=4$. \textbf{Converged} at mod
 Thus Mean Shift finds 2 modes/clusters: $\{1,3,4,5\}$ near mode 4 and $\{8\}$ at mode 8.
 \end{exambox}
 
+\subsection{Lecture 7 Exam-Focused Supplement}
+
+\begin{keybox}[High-Frequency Pitfalls]
+\begin{itemize}
+  \item \textbf{k-means vs k-medoids}: k-means centre is the \emph{mean} (not necessarily a data point), while k-medoids centre must be an \emph{existing sample}.
+  \item \textbf{Single-link chaining}: one short bridge can merge two globally separated clusters.
+  \item \textbf{Complete-link over-separation}: one far pair can block merging of otherwise close clusters.
+  \item \textbf{DBSCAN asymmetry}: directly density-reachable is asymmetric because the source point must be core.
+  \item \textbf{DBSCAN border point}: border points belong to a cluster but cannot expand one.
+  \item \textbf{Fuzzy C-means}: memberships for each sample must sum to 1; hard clustering is the special case $w_{ij}\in\{0,1\}$.
+  \item \textbf{Mean Shift}: no preset number of clusters, but bandwidth $h$ effectively controls mode count.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[Quick Method Selection Guide]
+\begin{itemize}
+  \item Data roughly spherical + need speed $\Rightarrow$ \textbf{k-means}.
+  \item Need robustness to outliers in centre definition $\Rightarrow$ \textbf{k-medoids/PAM}.
+  \item Need tree structure / multi-resolution view $\Rightarrow$ \textbf{hierarchical clustering}.
+  \item Unknown $k$ + noise/outlier detection needed $\Rightarrow$ \textbf{DBSCAN}.
+  \item Need soft membership across multiple clusters $\Rightarrow$ \textbf{Fuzzy C-means}.
+  \item Need mode-seeking without preset $k$ and can afford more compute $\Rightarrow$ \textbf{Mean Shift}.
+\end{itemize}
+\end{keybox}
+
+\begin{keybox}[DBSCAN and Mean Shift Parameter Intuition]
+\begin{itemize}
+  \item \textbf{DBSCAN $\varepsilon$ too small}: many points become noise, clusters fragment.
+  \item \textbf{DBSCAN $\varepsilon$ too large}: distinct groups merge into one cluster.
+  \item \textbf{DBSCAN MinPts too small}: noise can be absorbed as pseudo-clusters.
+  \item \textbf{DBSCAN MinPts too large}: sparse valid clusters disappear.
+  \item \textbf{Mean Shift $h$ too small}: too many local modes (over-segmentation).
+  \item \textbf{Mean Shift $h$ too large}: modes merge (under-segmentation).
+\end{itemize}
+\end{keybox}
+
 
 % ====================================================================
 \section{Dimension Reduction: PCA \& LDA (Lecture 8)}
@@ -423,22 +626,47 @@ Thus Mean Shift finds 2 modes/clusters: $\{1,3,4,5\}$ near mode 4 and $\{8\}$ at
 
 \subsection{PCA (Principal Component Analysis)}
 
-\subsubsection{Formulation}
-\begin{itemize}
-  \item Find unit vector $\boldsymbol\alpha$ maximising $\mathrm{var}(\boldsymbol\alpha^TX)=\boldsymbol\alpha^TC\boldsymbol\alpha$, where $C=\frac{1}{n}XX^T$ (covariance).
-  \item Solution: $\boldsymbol\alpha_1$ is eigenvector of $C$ for the \textbf{largest} eigenvalue $\lambda_1$.
-  \item Top-$k$ eigenvectors $\Rightarrow$ project to $k$ dimensions.
-  \item \textbf{Unsupervised}; optimal for reconstruction (minimises MSE).
-\end{itemize}
+\subsubsection{Objective}
+Find a unit vector $\boldsymbol\alpha$ that maximises the projected variance:
+\[
+  \max_{\boldsymbol\alpha}\;\mathrm{var}(\boldsymbol\alpha^T\mathbf{x})
+  = \max_{\boldsymbol\alpha}\;\boldsymbol\alpha^T C\boldsymbol\alpha,\quad
+  \text{where }C=\frac{1}{n-1}\sum_i(\mathbf{x}^{(i)}-\bar{\mathbf{x}})(\mathbf{x}^{(i)}-\bar{\mathbf{x}})^T.
+\]
+PCA is \textbf{unsupervised} and optimal for reconstruction (minimises MSE).
 
-\subsubsection{PCA Steps}
+\subsubsection{Derivation (Why Eigenvectors?)}
+Constrain $\boldsymbol\alpha^T\boldsymbol\alpha=1$ and form the Lagrangian:
+\[
+  L=\boldsymbol\alpha^T C\boldsymbol\alpha-\lambda(\boldsymbol\alpha^T\boldsymbol\alpha-1).
+\]
+Setting $\frac{\partial L}{\partial\boldsymbol\alpha}=2C\boldsymbol\alpha-2\lambda\boldsymbol\alpha=\mathbf{0}$ gives
+\[
+  \boxed{C\boldsymbol\alpha=\lambda\boldsymbol\alpha}.
+\]
+Substituting back: $\mathrm{var}(\boldsymbol\alpha^T\mathbf{x})=\boldsymbol\alpha^T C\boldsymbol\alpha=\lambda$.
+Maximising variance $\Leftrightarrow$ choosing the \textbf{largest eigenvalue} $\lambda_1$.
+The $k$-th PC is the eigenvector for the $k$-th largest eigenvalue; all PCs are mutually orthogonal (uncorrelated).
+
+\subsubsection{Step-by-Step PCA Algorithm}
 \begin{enumerate}
-  \item Centre data: $\bar{\mathbf{x}}=\frac{1}{n}\sum_i\mathbf{x}^{(i)}$; $\tilde{\mathbf{x}}^{(i)}=\mathbf{x}^{(i)}-\bar{\mathbf{x}}$.
-  \item Compute covariance: $C=\frac{1}{n}\tilde X\tilde X^T$.
-  \item Eigendecompose $C$; sort eigenvalues $\lambda_1\ge\lambda_2\ge\cdots$.
-  \item Keep top $k$ eigenvectors $\to$ projection matrix $W\in\mathbb{R}^{d\times k}$.
-  \item Project: $\mathbf{z}^{(i)}=W^T\tilde{\mathbf{x}}^{(i)}$.
+  \item \textbf{Centre} the data: $\bar{\mathbf{x}}=\frac{1}{n}\sum_i\mathbf{x}^{(i)}$; $\tilde{\mathbf{x}}^{(i)}=\mathbf{x}^{(i)}-\bar{\mathbf{x}}$.
+  \item \textbf{Covariance matrix}: $C=\frac{1}{n-1}\tilde X\tilde X^T \in\mathbb{R}^{d\times d}$.
+  \item \textbf{Eigendecompose} $C$: solve $|C-\lambda I|=0$; sort $\lambda_1\ge\lambda_2\ge\cdots\ge\lambda_d\ge0$.
+  \item \textbf{Select} top $k$ eigenvectors $W=[\boldsymbol\alpha_1,\ldots,\boldsymbol\alpha_k]\in\mathbb{R}^{d\times k}$.
+  \item \textbf{Project}: $\mathbf{z}^{(i)}=W^T\tilde{\mathbf{x}}^{(i)}\in\mathbb{R}^k$.
+  \item \textbf{Reconstruct} (optional): $\hat{\mathbf{x}}^{(i)}=\bar{\mathbf{x}}+W\mathbf{z}^{(i)}$;\quad reconstruction error $=\sum_{j>k}\lambda_j$.
 \end{enumerate}
+
+\textbf{Explained variance}: eigenvalue $\lambda_k$ = variance along PC $k$.
+\[
+  \text{Variance ratio of PC }k = \frac{\lambda_k}{\sum_{j=1}^{d}\lambda_j}.
+  \qquad
+  \text{Keep smallest }k\text{ s.t.\ }\frac{\sum_{j=1}^k\lambda_j}{\sum_{j=1}^d\lambda_j}\ge\text{threshold}.
+\]
+
+\textit{Tip for} $2{\times}2$ \textit{covariance matrix}: characteristic equation
+$\lambda^2-\mathrm{tr}(C)\,\lambda+\det(C)=0$; eigenvector via $(C-\lambda I)\mathbf{v}=\mathbf{0}$, then normalise.
 
 \begin{exambox}[Q7: PCA Computation]
 \textbf{Given}: Data points $(1,1),\;(1,2),\;(3,2),\;(4,2),\;(6,3)$.
@@ -490,9 +718,33 @@ For $\lambda_1=3.89$: $(C-3.89I)\mathbf{v}=0\Rightarrow -0.29v_1+v_2=0$, so $\ma
   \item Between-class scatter: $S_B=\sum_{i=1}^{c}N_i(\boldsymbol\mu_i-\boldsymbol\mu)(\boldsymbol\mu_i-\boldsymbol\mu)^T$.
   \item Fisher criterion: $\max_{\mathbf{w}}\frac{\mathbf{w}^TS_B\mathbf{w}}{\mathbf{w}^TS_W\mathbf{w}}$.
   \item Solution: $S_W^{-1}S_B\mathbf{w}=\lambda\mathbf{w}$ (generalised eigenvalue problem).
-  \item Two-class shortcut: $\mathbf{w}^*=S_W^{-1}(\boldsymbol\mu_1-\boldsymbol\mu_2)$.
+  \item Two-class shortcut: $S_B=(\boldsymbol\mu_1-\boldsymbol\mu_2)(\boldsymbol\mu_1-\boldsymbol\mu_2)^T$ so $S_B\mathbf{w}\propto(\boldsymbol\mu_1-\boldsymbol\mu_2)$, hence $\mathbf{w}^*=S_W^{-1}(\boldsymbol\mu_1-\boldsymbol\mu_2)$.
   \item For $K$ classes: at most $K-1$ discriminant directions.
+  \item Total scatter: $S_T=S_W+S_B$.
 \end{itemize}
+
+\subsubsection{Derivation (Lagrange Multiplier)}
+Maximise $\mathbf{w}^TS_B\mathbf{w}$ subject to $\mathbf{w}^TS_W\mathbf{w}=\text{const}$.
+Lagrangian: $L=\mathbf{w}^TS_B\mathbf{w}-\lambda(\mathbf{w}^TS_W\mathbf{w}-\text{const})$.
+Setting $\nabla_{\mathbf{w}}L=2(S_B-\lambda S_W)\mathbf{w}=\mathbf{0}$ yields the \textbf{generalised eigenvalue problem}:
+\[
+  S_B\mathbf{w}=\lambda S_W\mathbf{w}
+  \quad\Longleftrightarrow\quad
+  S_W^{-1}S_B\mathbf{w}=\lambda\mathbf{w}
+  \quad(\text{when }S_W\text{ is invertible}).
+\]
+
+\subsubsection{Step-by-Step Solution (Two-Class)}
+\begin{enumerate}
+  \item Compute class means $\boldsymbol\mu_1,\boldsymbol\mu_2$ and overall mean $\boldsymbol\mu$.
+  \item Compute within-class scatter: $S_i=\sum_{\mathbf{x}\in\mathcal{C}_i}(\mathbf{x}-\boldsymbol\mu_i)(\mathbf{x}-\boldsymbol\mu_i)^T$, \;$S_W=S_1+S_2$.
+  \item Compute between-class scatter: $S_B=(\boldsymbol\mu_1-\boldsymbol\mu_2)(\boldsymbol\mu_1-\boldsymbol\mu_2)^T$.
+  \item \textbf{Method A (Direct shortcut)}: $\mathbf{w}^*=S_W^{-1}(\boldsymbol\mu_1-\boldsymbol\mu_2)$.
+  \item \textbf{Method B (Eigenvalue)}: form $A=S_W^{-1}S_B$, solve $|A-\lambda I|=0$. Take the eigenvector for the largest $\lambda$.
+  \item Both methods yield the same direction (up to scaling).
+\end{enumerate}
+
+\textit{Tip}: For $2{\times}2$ matrix inverse: $\begin{pmatrix}a&b\\c&d\end{pmatrix}^{-1}=\frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$.
 
 \begin{exambox}[Q9: Two-Class LDA]
 \textbf{Given}: Class 1: $(1,2),(2,3),(3,3)$. Class 2: $(5,5),(6,5),(7,6)$.
@@ -512,12 +764,21 @@ Class 1 deviations: $(-1,-\frac{2}{3}),(0,\frac{1}{3}),(1,\frac{1}{3})$. $S_{W_1
 
 By symmetry $S_{W_2}=S_{W_1}$. $S_W=S_{W_1}+S_{W_2}=\begin{pmatrix}4&\frac{2}{3}\\\frac{2}{3}&\frac{4}{3}\end{pmatrix}$.
 
-\textbf{(b)} Two-class shortcut: $\mathbf{w}^*=S_W^{-1}(\mu_1-\mu_2)$.
+\textbf{(b)} \underline{Method A --- Direct shortcut}: $\mathbf{w}^*=S_W^{-1}(\mu_1-\mu_2)$.
 
 $\mu_1-\mu_2=(-4,-\frac{8}{3})$. $\det(S_W)=\frac{16}{3}-\frac{4}{9}=\frac{44}{9}$.
 $S_W^{-1}=\frac{9}{44}\begin{pmatrix}\frac{4}{3}&-\frac{2}{3}\\-\frac{2}{3}&4\end{pmatrix}=\begin{pmatrix}\frac{3}{11}&-\frac{3}{22}\\-\frac{3}{22}&\frac{9}{11}\end{pmatrix}$.
 
 $\mathbf{w}^*\propto S_W^{-1}\begin{pmatrix}-4\\-8/3\end{pmatrix}=\begin{pmatrix}-\frac{8}{11}\\-\frac{18}{11}\end{pmatrix}\propto\mathbf{(4,9)}$.
+
+\underline{Method B --- Eigenvalue}: $S_B=(\mu_1{-}\mu_2)(\mu_1{-}\mu_2)^T=\begin{pmatrix}16&\frac{32}{3}\\\frac{32}{3}&\frac{64}{9}\end{pmatrix}$.
+
+$A=S_W^{-1}S_B=\begin{pmatrix}\frac{3}{11}&-\frac{3}{22}\\-\frac{3}{22}&\frac{9}{11}\end{pmatrix}\begin{pmatrix}16&\frac{32}{3}\\\frac{32}{3}&\frac{64}{9}\end{pmatrix}
+=\begin{pmatrix}\frac{32}{11}&\frac{64}{33}\\-\frac{72}{11}&-\frac{48}{11}\end{pmatrix}$.
+
+$|A-\lambda I|=0\;\Rightarrow\;\lambda^2+\frac{16}{33}\lambda=0\;\Rightarrow\;\lambda_1=0,\;\lambda_2=-\frac{16}{33}$.
+
+Eigenvector for $\lambda_2$: solve $(A-\lambda_2 I)\mathbf{w}=\mathbf{0}\;\Rightarrow\;\mathbf{w}\propto(4,9)$. \textbf{Same direction.}
 
 \textbf{(c)} PCA finds maximum variance direction (ignoring labels), which follows the overall data spread. LDA maximises $\frac{\mathbf{w}^T S_B\mathbf{w}}{\mathbf{w}^T S_W\mathbf{w}}$, so it specifically separates class means relative to within-class spread --- generally a different direction.
 \end{exambox}
@@ -548,28 +809,99 @@ Max components & $\min(m,d)$ & $K-1$ \\
   \item Under Euclidean distance, MDS $\equiv$ PCA.
 \end{itemize}
 
-\subsection{ISOMAP}
+\subsection{ISOMAP (Isometric Mapping)}
+\textbf{Core idea}: replace Euclidean distances with \textbf{geodesic distances} in MDS --- preserve the manifold's intrinsic geometry.
+
+\textbf{Assumptions}: (i) graph is connected; (ii) neighbourhoods on the graph reflect neighbourhoods on the manifold; (iii) data sampled sufficiently densely.
+
 \begin{enumerate}
-  \item Build $k$-NN graph with Euclidean edge weights.
-  \item Compute \textbf{geodesic} distances via shortest paths (Dijkstra $O(kn^2\log n)$).
-  \item Apply classical MDS on the geodesic distance matrix.
+  \item \textbf{Build $k$-NN graph} with Euclidean edge weights --- captures local geometry.\\
+        Neighbourhood options: $k$-NN, $\varepsilon$-ball, or prior knowledge.\\
+        Complexity: naïve $O(n^2 d)$; fast structures $O(nd+kn)$.
+  \item \textbf{Estimate geodesic distances} via all-pairs shortest paths.\\
+        Dijkstra $O(kn^2\log n)$; Floyd $O(n^3)$.\\
+        Denser sampling $=$ better geodesic estimates.
+  \item \textbf{Apply classical MDS} on the geodesic distance matrix.\\
+        Top $d$ eigenvectors of the Gram matrix give the embedding.\\
+        Number of significant eigenvalues (large spectral gap) $\to$ estimate intrinsic dimensionality.\\
+        Complexity: $O(n^2 d)$.
 \end{enumerate}
-Pros: captures global non-linear structure. Cons: sensitive to noise/short-circuits; slow.
+
+\textbf{Strengths}:
+\begin{itemize}
+  \item Preserves \textbf{global} data structure (pairwise geodesic distances).
+  \item Performs global optimisation (unlike LLE / LE which are local).
+  \item Non-parametric: only parameter is neighbourhood size $k$.
+  \item Provable convergence guarantee: as sampling density $\to\infty$, geodesic estimates converge to true manifold distances.
+\end{itemize}
+
+\textbf{Weaknesses}:
+\begin{itemize}
+  \item Very slow: pairwise shortest paths $O(n^3)$ dominates.
+  \item Sensitive to noise / \textbf{short-circuits}: a single spurious edge can drastically under-estimate geodesic distance, collapsing distant manifold regions.
+  \item Requires connected graph; disconnected components cause failure.
+  \item Holes in the manifold can distort shortest-path estimates.
+\end{itemize}
+
+\textbf{vs.\ other methods}: ISOMAP = MDS + geodesic distances. Laplacian Eigenmaps uses the adjacency matrix ``as-is'' (no shortest paths). LLE preserves local reconstruction weights, not distances. $t$-SNE focuses on local cluster separation, not metric preservation.
 
 \subsection{LLE (Locally Linear Embedding)}
+\textbf{Core idea}: each point and its neighbours lie on an approximately linear local patch of the manifold. LLE first learns how to reconstruct each point from its neighbours, then finds a low-dimensional embedding that preserves the \textbf{same reconstruction weights}. Thus it preserves \textbf{local geometry}, not global distances.
+
+\textbf{Assumptions}: data lie on a manifold, and each sample with its neighbours lies on an approximately linear subspace.
+
 \begin{enumerate}
-  \item Find $k$ nearest neighbours for each point.
-  \item Compute reconstruction weights: $\min_W\sum_i\|\mathbf{x}_i-\sum_j W_{ij}\mathbf{x}_j\|^2$ s.t.\ $\sum_j W_{ij}=1$, $W_{ij}=0$ if $j$ not neighbour.
-  \item Find embedding: $\min_Y\sum_i\|\mathbf{y}_i-\sum_j W_{ij}\mathbf{y}_j\|^2$ with $\sum_i\mathbf{y}_i=0$, $\frac{1}{n}Y^TY=I$.
+  \item \textbf{Nearest-neighbour search}: for each point, find its $k$ nearest neighbours.
+  \item \textbf{Reconstruction weights}: solve
+  \[
+    \min_W \sum_i \left\|\mathbf{x}_i-\sum_j W_{ij}\mathbf{x}_j\right\|^2
+  \]
+  subject to $\sum_j W_{ij}=1$ and $W_{ij}=0$ if $j$ is not a neighbour of $i$.
+  The sum-to-one constraint gives \textbf{translation invariance}.
+  \item \textbf{Low-dimensional embedding}: solve
+  \[
+    \min_Y \sum_i \left\|\mathbf{y}_i-\sum_j W_{ij}\mathbf{y}_j\right\|^2
+  \]
+  subject to $\sum_i \mathbf{y}_i=0$ and $\frac{1}{n}Y^T Y=I$.
+  These constraints center the embedding at the origin and impose unit covariance / uncorrelated output coordinates.
 \end{enumerate}
-Solution: bottom eigenvectors of $M=(I-W)^T(I-W)$; discard the zero eigenvalue.
+
+\textbf{Matrix form}: define
+\[
+  \Phi(Y)=\sum_i \left\|\mathbf{y}_i-\sum_j W_{ij}\mathbf{y}_j\right\|^2
+  = Y^T (I-W)^T(I-W) Y.
+\]
+Let $M=(I-W)^T(I-W)$. Then minimizing $\Phi(Y)=Y^T M Y$ under the constraints yields the eigenproblem
+\[
+  M Y = \lambda Y.
+\]
+Take the \textbf{bottom $q+1$ eigenvectors} of $M$, discard the trivial eigenvector $\mathbf{1}$ with eigenvalue $0$, and keep the remaining $q$ eigenvectors as the embedding.
+
+\textbf{Strengths}:
+\begin{itemize}
+  \item Preserves local neighborhood relationships / intrinsic manifold structure.
+  \item Can produce highly non-linear embeddings.
+  \item Deterministic once the neighbourhood graph is fixed.
+  \item Sparse neighbourhood graph leads to sparse matrices, so the method scales relatively well.
+  \item Not prone to poor local minima in the final eigendecomposition step.
+\end{itemize}
+
+\textbf{Weaknesses / limitations}:
+\begin{itemize}
+  \item Does \textbf{not} preserve global pairwise distances; weaker than ISOMAP for global geometry.
+  \item Quality depends strongly on neighbourhood selection ($k$ too small or too large both hurt).
+  \item Relies on the local-linearity assumption; can fail when neighbourhood patches are not approximately linear.
+  \item Usually less suitable than $t$-SNE when the goal is visually separated clusters rather than manifold-structure preservation.
+\end{itemize}
+
+\textbf{vs.\ other methods}: ISOMAP preserves global geodesic distances; LLE preserves local reconstruction relations; Laplacian Eigenmaps preserves local graph connectivity and minimises a closely related local objective.
 
 \subsection{Laplacian Eigenmaps / Spectral Clustering}
 \begin{itemize}
   \item Build similarity graph: $W_{ij}=\exp(-\|x_i-x_j\|^2/\sigma)$ for neighbours.
   \item Graph Laplacian: $L=D-W$; $D_{ii}=\sum_j W_{ij}$.
   \item Minimise $\frac{1}{2}\sum_{ij}(f_i-f_j)^2 w_{ij}=\mathbf{f}^TL\mathbf{f}$.
-  \item Solve $L\mathbf{f}=\lambda D\mathbf{f}$; use eigenvectors for smallest non-zero eigenvalues.
+  \item Solve $L\mathbf{f}=\lambda D\mathbf{f}$; use eigenvectors for smallest non-zero eigenvalues (discard trivial all-ones eigenvector $\lambda=0$).
   \item \textbf{Spectral Clustering}: (1) Build graph. (2) Laplacian embedding. (3) Apply $k$-means on embedded points.
 \end{itemize}
 
@@ -658,6 +990,13 @@ $\lambda=(\boldsymbol\pi, A, B)$:
   \item \textbf{Assumptions}: Markov ($q_t$ depends only on $q_{t-1}$); output independence ($o_t$ depends only on $q_t$).
 \end{itemize}
 
+\subsection{Three Canonical HMM Problems}
+\begin{itemize}
+  \item \textbf{Evaluation}: compute likelihood $P(O|\lambda)$ \;\Rightarrow\; Forward / Backward.
+  \item \textbf{Decoding}: find most probable hidden path $Q^*=\arg\max_Q P(Q,O|\lambda)$ \;\Rightarrow\; Viterbi.
+  \item \textbf{Learning}: estimate parameters $(\pi,A,B)$ from data \;\Rightarrow\; Forward--Backward (Baum--Welch / EM).
+\end{itemize}
+
 \subsection{Problem 1: Evaluation --- Forward Algorithm}
 
 Given $\lambda$ and $O=(o_1,\ldots,o_T)$, compute $P(O|\lambda)$.
@@ -713,6 +1052,14 @@ Find $Q^*=\arg\max_Q P(Q,O|\lambda)$.
   \item \textbf{Termination}: $q_T^*=\arg\max_j\delta_T(j)$; \textbf{Backtrace}: $q_t^*=\psi_{t+1}(q_{t+1}^*)$.
 \end{enumerate}
 Key difference from Forward: $\max$ instead of $\sum$.
+Complexity: $O(N^2T)$.
+
+\textbf{Notation match}: many slides use $v_t(j)$ instead of $\delta_t(j)$; they are equivalent Viterbi scores.
+
+\textbf{Numerical stability}: in practice, use log-domain recursion
+$\log\delta_{t+1}(j)=\max_i[\log\delta_t(i)+\log a_{ij}]+\log b_j(o_{t+1})$.
+
+\textbf{Filtering vs.\ Viterbi}: pointwise most-likely states from filtering ($\arg\max_j\gamma_t(j)$ at each $t$) may yield an \emph{infeasible} path (transitions with $a_{ij}=0$). Viterbi guarantees a globally valid most-probable path.
 \end{keybox}
 
 \begin{exambox}[Q14: Viterbi Algorithm]
@@ -741,7 +1088,7 @@ $\delta_3(C)=\max(0.0336\times0.3,\;0.036\times0.6)\times0.1=0.0216\times0.1=0.0
 $q_3^*=H$. Backtrace: $q_2^*=\psi_3(H)=H$, $q_1^*=\psi_2(H)=H$. Path: $\mathbf{H\to H\to H}$, prob $=0.009408$.
 \end{exambox}
 
-\subsection{Problem 3: Learning --- Baum--Welch (EM)}
+\subsection{Problem 3: Smoothing \& Learning --- Forward--Backward / Baum--Welch}
 
 \begin{keybox}[Backward Algorithm]
 \begin{enumerate}
@@ -749,6 +1096,28 @@ $q_3^*=H$. Backtrace: $q_2^*=\psi_3(H)=H$, $q_1^*=\psi_2(H)=H$. Path: $\mathbf{H
   \item $\beta_t(i)=\sum_{j=1}^{N}a_{ij}\,b_j(o_{t+1})\,\beta_{t+1}(j)$.
   \item $P(O|\lambda)=\sum_j\pi_j\,b_j(o_1)\,\beta_1(j)$.
 \end{enumerate}
+Complexity: $O(N^2T)$.
+\end{keybox}
+
+\begin{keybox}[Forward--Backward (Posterior / Smoothing)]
+Forward gives prefix likelihoods, backward gives suffix likelihoods:
+\[
+  \alpha_t(i)=P(o_1,\ldots,o_t,q_t=i\mid\lambda),\quad
+  \beta_t(i)=P(o_{t+1},\ldots,o_T\mid q_t=i,\lambda).
+\]
+Combine them to obtain posterior probabilities:
+\[
+  \gamma_t(i)=P(q_t=i\mid O,\lambda)=\frac{\alpha_t(i)\beta_t(i)}{P(O\mid\lambda)}.
+\]
+Two-slice posterior:
+\[
+  \xi_t(i,j)=P(q_t=i,q_{t+1}=j\mid O,\lambda)
+  =\frac{\alpha_t(i)a_{ij}b_j(o_{t+1})\beta_{t+1}(j)}{P(O\mid\lambda)}.
+\]
+Useful identity (any $t$):
+\[
+  P(O\mid\lambda)=\sum_i\alpha_t(i)\beta_t(i).
+\]
 \end{keybox}
 
 \begin{keybox}[Parameter Re-estimation]
@@ -762,6 +1131,44 @@ $q_3^*=H$. Backtrace: $q_2^*=\psi_3(H)=H$, $q_1^*=\psi_2(H)=H$. Path: $\mathbf{H
   \hat b_j(k)=\frac{\sum_{t:o_t=k}\gamma_t(j)}{\sum_{t=1}^T\gamma_t(j)}.
 \]
 \end{keybox}
+
+\begin{exambox}[Q15A: Forward--Backward Posterior]
+\textbf{Given}: Same HMM and $O=(3,1)$ as Q13/Q15, with
+$\alpha_1(H)=0.24$, $\alpha_1(C)=0.04$,
+$\beta_1(H)=0.29$, $\beta_1(C)=0.38$,
+$\beta_2(H)=\beta_2(C)=1$,
+$P(O|\lambda)=0.0848$.
+
+\textbf{(a)} Compute $\gamma_1(H),\gamma_1(C)$ and $\gamma_2(H),\gamma_2(C)$.
+
+\textbf{(b)} Compute $\xi_1(H,H)$, $\xi_1(H,C)$, $\xi_1(C,H)$, $\xi_1(C,C)$.
+
+\tcblower
+\textbf{Solution:}
+
+\textbf{(a)}
+\[
+\gamma_1(H)=\frac{0.24\times0.29}{0.0848}=0.8208,\quad
+\gamma_1(C)=\frac{0.04\times0.38}{0.0848}=0.1792.
+\]
+\[
+\gamma_2(H)=\frac{0.0368\times1}{0.0848}=0.4340,\quad
+\gamma_2(C)=\frac{0.048\times1}{0.0848}=0.5660.
+\]
+
+\textbf{(b)}
+\[
+\xi_1(H,H)=\frac{0.24\times0.7\times0.2\times1}{0.0848}=0.3962,
+\quad
+\xi_1(H,C)=\frac{0.24\times0.3\times0.5\times1}{0.0848}=0.4245,
+\]
+\[
+\xi_1(C,H)=\frac{0.04\times0.4\times0.2\times1}{0.0848}=0.0377,
+\quad
+\xi_1(C,C)=\frac{0.04\times0.6\times0.5\times1}{0.0848}=0.1415.
+\]
+Check: $\sum_{i,j}\xi_1(i,j)=1$.
+\end{exambox}
 
 \begin{exambox}[Q15: Backward Algorithm \& Verification]
 \textbf{Given}: Same HMM as Q13. $O=(3,1)$.
@@ -828,6 +1235,9 @@ Reduces \textbf{variance}.
 
 \subsection{Random Forest}
 Bagging $+$ at each split, randomly select $\sqrt{d}$ features. Decorrelates trees.
+
+\subsection{Stacking}
+Train multiple ``level-1'' models; use their predictions as features for a ``level-2'' meta-learner.
 
 \subsection{AdaBoost}
 
@@ -896,7 +1306,7 @@ Sum $=7\times0.0655+3\times0.1528=0.917$. After normalisation: correct $\approx\
       \item $F:=F+\eta\,h_t$ ($\eta$ = learning rate).
     \end{enumerate}
 \end{enumerate}
-For MSE: $r^{(i)}=y^{(i)}-F(\mathbf{x}^{(i)})$ (= negative gradient).
+For MSE: $r^{(i)}=y^{(i)}-F(\mathbf{x}^{(i)})$ (= negative gradient). For other losses (absolute, Huber), pseudo-residuals differ—gradient framework generalises beyond residuals.
 \end{keybox}
 
 \begin{exambox}[Q19: Gradient Boosting Regression]
@@ -1004,6 +1414,10 @@ Chain rule through computational graph. For node $J\to v\to u\to b$:
 $\frac{\partial J}{\partial b}=\frac{\partial J}{\partial v}\frac{\partial v}{\partial u}\frac{\partial u}{\partial b}$.
 
 Mini-batch: $J=\frac{1}{N}\sum_i J^{(i)}$; $\frac{\partial J}{\partial W}=\frac{1}{N}\sum_i\frac{\partial J^{(i)}}{\partial W}$.
+
+$L_1$ loss: $J=\frac{1}{m}\sum|z-\hat z|$; gradient $=\pm\frac{1}{m}$ (sign of residual).
+
+\textbf{Universal approximation}: 3-layer MLP can approximate any function, but may need exponentially many neurons. Depth trades width for efficiency.
 
 \begin{exambox}[Q21: Forward \& Backward Pass]
 \textbf{Given}: Single-neuron network: input $x=2$, weight $w=3$, bias $b=1$, ReLU activation, MSE loss. Target $\hat{y}=10$, learning rate $\eta=0.1$.

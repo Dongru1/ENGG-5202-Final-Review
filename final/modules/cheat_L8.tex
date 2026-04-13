@@ -1,0 +1,98 @@
+\section{Lecture 8: PCA / LDA}
+
+\subsection{PCA Goal}
+Find orthogonal directions preserving maximum variance. Mean-center data first.
+\[
+C=\frac{1}{n-1}XX^\trans,
+\qquad
+\max_{\alpha}\ \alpha^\trans C\alpha\ \text{s.t. }\norm{\alpha}_2=1.
+\]
+Lagrange condition $\Rightarrow C\alpha=\lambda\alpha$.
+
+\subsection{PCA Pipeline}
+Sort eigenvalues $\lambda_1\ge\lambda_2\ge\cdots$. Let $U=[u_1,\dots,u_p]$. Projection:
+\[
+Y=U^\trans X,
+\qquad
+Y_k=U_k^\trans X.
+\]
+Explained variance by first $k$ PCs:
+\[
+\frac{\sum_{i=1}^k \lambda_i}{\sum_{i=1}^p \lambda_i}.
+\]
+Reconstruction: $\hat X\approx U_kY_k+\mu\1^\trans$.
+
+\subsection{PCA Solve Template}
+\begin{enumerate}[nosep,leftmargin=1.5em]
+\item Compute sample mean $\mu=\frac1n\sum_i x^{(i)}$.
+\item Mean-center each sample: $\tilde x^{(i)}=x^{(i)}-\mu$.
+\item Form centered matrix $X_c=[\tilde x^{(1)},\dots,\tilde x^{(n)}]$ and covariance
+\[
+C=\frac{1}{n-1}X_cX_c^\trans.
+\]
+\item Solve $\det(C-\lambda I)=0$, then sort eigenvalues descending.
+\item Normalize the corresponding eigenvectors to get orthonormal PCs.
+\item Project by $y^{(i)}=U_k^\trans \tilde x^{(i)}$. In 2D, the first projected coordinate is $u_1^\trans\tilde x^{(i)}$.
+\item If asked for retained variance, use $\sum_{r=1}^k\lambda_r / \sum_r\lambda_r$.
+\item If asked for reconstruction, use $\hat x^{(i)}=U_ky^{(i)}+\mu$.
+\end{enumerate}
+
+\subsection{2D PCA Shortcut}
+For
+\[
+C=\begin{bmatrix}a&b\\b&d\end{bmatrix},
+\]
+solve
+\[
+\lambda^2-(a+d)\lambda+(ad-b^2)=0
+\]
+then solve $(C-\lambda I)u=0$ for each eigenvector direction.
+
+\subsection{PCA Properties}
+Unsupervised; PCs are uncorrelated; eigenvectors orthonormal; good for compression / denoising / least-squares reconstruction.
+
+\subsection{LDA Goal}
+Supervised dimensionality reduction for class separation.
+\[
+S_W=\sum_{i=1}^c \sum_{x\in\chi_i}(x-\mu_i)(x-\mu_i)^\trans,
+\]
+\[
+S_B=\sum_{i=1}^c N_i(\mu_i-\mu)(\mu_i-\mu)^\trans.
+\]
+Fisher criterion:
+\[
+J(w)=\frac{w^\trans S_Bw}{w^\trans S_Ww}.
+\]
+Generalized eigenproblem:
+\[
+S_Bw=\lambda S_Ww
+\quad\Leftrightarrow\quad
+S_W^{-1}S_Bw=\lambda w.
+\]
+
+\subsection{Two-Class Shortcut}
+If $S_W$ invertible:
+\[
+w^*=S_W^{-1}(\mu_1-\mu_0).
+\]
+For $c$ classes, at most $c-1$ useful discriminant directions.
+
+\subsection{LDA Solve Template}
+\begin{enumerate}[nosep,leftmargin=1.5em]
+\item Compute each class mean $\mu_i$ and the global mean $\mu$.
+\item Build
+\[
+S_W=\sum_i\sum_{x\in\chi_i}(x-\mu_i)(x-\mu_i)^\trans,
+\quad
+S_B=\sum_i N_i(\mu_i-\mu)(\mu_i-\mu)^\trans.
+\]
+\item Two-class case: compute $w^*=S_W^{-1}(\mu_1-\mu_0)$ directly.
+\item Multi-class case: solve $S_Bw=\lambda S_Ww$ and keep eigenvectors with largest eigenvalues.
+\item Project each sample by $z=w^\trans x$ or $Z=W^\trans X$ and compare class separation in the projected space.
+\end{enumerate}
+
+\subsection{PCA vs LDA}
+PCA: unsupervised, max variance, good reconstruction. LDA: supervised, max class separability, good classification. High variance direction $\neq$ best discriminant direction.
+
+\subsection{Exam Pitfalls}
+Always center before PCA; sort eigenvalues descending; PCA ignores labels; LDA dimension cap is $c-1$; $S_W$ may be singular $\Rightarrow$ regularize or reduce dimension first; feature scaling matters for PCA.

@@ -1,0 +1,61 @@
+\section{Lecture 5: Naive Bayes}
+
+\subsection{Generative View}
+Naive Bayes models $p(y)$ and $p(x\mid y)$, then uses Bayes theorem:
+\[
+p(y\mid x)=\frac{p(x\mid y)p(y)}{p(x)}.
+\]
+For prediction, use MAP:
+\[
+\hat y=\arg\max_y p(x\mid y)p(y)
+\]
+because $p(x)$ does not depend on $y$.
+
+\subsection{Conditional Independence}
+Naive Bayes assumes
+\[
+p(x_1,\dots,x_d\mid y)=\prod_{i=1}^d p(x_i\mid y).
+\]
+Thus the decision rule becomes
+\[
+\hat y=\arg\max_y p(y)\prod_{i=1}^d p(x_i\mid y).
+\]
+
+\subsection{MLE Estimates}
+Class prior:
+\[
+p(y=k)=\frac{\#\{i:y^{(i)}=k\}}{m}.
+\]
+For binary feature $x_j$:
+\[
+p(x_j=1\mid y=k)=\frac{\#\{i:y^{(i)}=k,\ x_j^{(i)}=1\}}{\#\{i:y^{(i)}=k\}}.
+\]
+
+\subsection{Laplace Smoothing}
+Avoid zero probabilities:
+\[
+p(x_j=1\mid y=k)=\frac{N_{jkc}+1}{N_{kc}+2}
+\]
+for binary features. For a $k$-value discrete feature, denominator gets $+k$.
+
+\subsection{Gaussian Naive Bayes}
+For continuous features, assume class-conditional Gaussian:
+\[
+p(x_i\mid y=k)=\frac{1}{\sqrt{2\pi\sigma_k^2}}\exp\left(-\frac{(x_i-\mu_k)^2}{2\sigma_k^2}\right).
+\]
+
+\subsection{Log Form}
+Use log-probabilities for stability:
+\[
+\hat y=\arg\max_y\left[\log p(y)+\sum_{i=1}^d\log p(x_i\mid y)\right].
+\]
+
+\subsection{GDA}
+Gaussian Discriminant Analysis models $x\mid y=0$ and $x\mid y=1$ as Gaussians with shared covariance $\Sigma$.
+Shared covariance implies a linear decision boundary.
+
+\subsection{Evaluation Metrics}
+Accuracy can be misleading under class imbalance. Also track precision, recall, F1, ROC, and AUC.
+
+\subsection{Exam Pitfalls}
+Zero probabilities destroy the whole product without smoothing; Laplace smoothing changes both numerator and denominator; Naive Bayes can still work surprisingly well even when conditional independence is false; log-form is essential for numerical stability; imbalanced data can make accuracy look good even when recall is poor.

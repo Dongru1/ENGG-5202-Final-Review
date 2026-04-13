@@ -1,0 +1,216 @@
+\section{Lecture 2: Decision Trees}
+\subsection{Foundational Must-Know}
+\question{Q1. True or False: A decision tree can be used only for classification and never for regression.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Decision trees are used for both classification and regression.
+\end{itemize}
+\question{Q2. Multi-Select: Which statements about leaf nodes in a decision tree are correct?}
+\begin{itemize}
+\item A. A leaf node can output the final class label or regression value.
+\item B. Every internal node outputs the final prediction.
+\item C. A leaf node is the terminal node reached after following split rules.
+\item D. In a nontrivial decision tree, prediction is usually made at a leaf rather than at an internal split node.
+\item \textbf{Answer:} A, C, D
+\item \textbf{Rationale:} A, C, and D are correct because the prediction is produced once the path reaches a terminal leaf, which stores the final output. B is false because internal nodes define split conditions, not the final prediction itself.
+\end{itemize}
+\question{Q3. True or False: Hunt's algorithm recursively splits a node until all samples in that node belong to the same class or another stopping rule is met.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} That is the standard recursive tree-growth procedure.
+\end{itemize}
+\question{Q4. Multi-Select: Which statements about decision trees are correct?}
+\begin{itemize}
+\item A. They are easy to interpret.
+\item B. They always find the globally optimal tree.
+\item C. They can handle nominal and continuous attributes.
+\item D. They are usually grown by greedy local choices.
+\item \textbf{Answer:} A, C, D
+\item \textbf{Rationale:} Trees are interpretable, can handle multiple attribute types, and are usually trained greedily; they do not guarantee the globally optimal tree.
+\end{itemize}
+\question{Q5. Multi-Select: Which of the following are standard impurity measures used in decision trees?}
+\begin{itemize}
+\item A. Entropy
+\item B. Gini index
+\item C. Hinge loss
+\item D. Misclassification error
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} Entropy, Gini index, and misclassification error are all tree impurity criteria. Hinge loss belongs to margin-based classification methods such as SVM, not standard tree splitting.
+\end{itemize}
+\question{Q6. True or False: A pure node has entropy equal to 0.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} If all samples belong to one class, there is no uncertainty.
+\end{itemize}
+\question{Q7. Calculation: A binary node has class probabilities $p=0.5$ and $1-p=0.5$. Compute the Gini index.}
+\begin{itemize}
+\item \textbf{Answer:} $0.5$
+\item \textbf{Rationale:} $\mathrm{Gini}=1-(0.5^2+0.5^2)=1-0.5=0.5$.
+\end{itemize}
+\question{Q8. Calculation: A binary node has class probabilities $0.75$ and $0.25$. Compute the misclassification error.}
+\begin{itemize}
+\item \textbf{Answer:} $0.25$
+\item \textbf{Rationale:} Misclassification error is $1-\max(0.75,0.25)=0.25$.
+\end{itemize}
+\question{Q9. True or False: Information gain is computed as impurity before split minus weighted impurity after split.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} That is the core definition of gain for a split.
+\end{itemize}
+\question{Q10. Multi-Select: For a continuous attribute in a standard decision tree, which statements are correct?}
+\begin{itemize}
+\item A. A common split form is $A<v$ versus $A\ge v$.
+\item B. Candidate thresholds are often evaluated after sorting observed feature values.
+\item C. Every distinct numeric value must always create a separate child branch.
+\item D. The chosen threshold is the one that gives the best impurity reduction according to the split criterion.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A, B, and D describe the standard threshold-based procedure for continuous features. C is false because decision trees usually test binary threshold splits rather than creating one branch per numeric value.
+\end{itemize}
+\subsection{Advanced Understanding}
+\question{Q11. Calculation: A parent node has entropy $1.0$. After splitting, two children have entropies $0.4$ and $0.2$ with weights $0.6$ and $0.4$. Compute information gain.}
+\begin{itemize}
+\item \textbf{Answer:} $0.68$
+\item \textbf{Rationale:} Weighted child entropy $=0.6\times0.4+0.4\times0.2=0.32$. Gain $=1.0-0.32=0.68$.
+\end{itemize}
+\question{Q12. True or False: A split with the largest raw information gain is always the best choice even if it creates many tiny branches.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Raw gain can favor many-way splits; gain ratio is designed to penalize that behavior.
+\end{itemize}
+\question{Q13. Multi-Select: Why is gain ratio used?}
+\begin{itemize}
+\item A. To penalize splits with many branches
+\item B. To replace entropy with Gini
+\item C. To reduce bias toward attributes with many distinct values
+\item D. To make every split binary
+\item \textbf{Answer:} A, C
+\item \textbf{Rationale:} Gain ratio normalizes information gain by split information.
+\end{itemize}
+\question{Q14. Calculation: A split creates children of sizes 4 and 6 with Gini indices 0 and 0.3. Compute the weighted post-split Gini.}
+\begin{itemize}
+\item \textbf{Answer:} $0.18$
+\item \textbf{Rationale:} $\frac{4}{10}\times0 + \frac{6}{10}\times0.3 = 0.18$.
+\end{itemize}
+\question{Q15. Multi-Select: If a split produces one pure child and one very impure large child, which checks are necessary before declaring it a good split?}
+\begin{itemize}
+\item A. The weighted total impurity after the split
+\item B. The relative sizes of the child nodes
+\item C. Only the purity of the best child matters
+\item D. The overall gain or reduction in impurity across all children
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A, B, and D are necessary because split quality depends on all children and their weights, not just the pure child. C is false because a tiny pure branch does not guarantee a strong split if the remaining large branch is still highly impure.
+\end{itemize}
+\question{Q16. True or False: Decision tree induction is typically a dynamic-programming search over all possible trees.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Standard tree induction is greedy, not exhaustive.
+\end{itemize}
+\question{Q17. Calculation: For class distribution $(0.2,0.3,0.5)$, compute the Gini index.}
+\begin{itemize}
+\item \textbf{Answer:} $0.62$
+\item \textbf{Rationale:} $1-(0.2^2+0.3^2+0.5^2)=1-(0.04+0.09+0.25)=0.62$.
+\end{itemize}
+\question{Q18. Multi-Select: Which properties explain why decision trees are attractive in medical or financial applications?}
+\begin{itemize}
+\item A. They are highly interpretable
+\item B. Their predictions can often be explained by a human-readable decision path
+\item C. They always outperform other classifiers in accuracy
+\item D. They can be translated into if-then rules that are easy to audit
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A, B, and D are the key reasons: interpretability, explicit decision paths, and auditability. C is false because decision trees do not universally outperform other methods.
+\end{itemize}
+\question{Q19. Multi-Select: Which are reasonable stopping criteria?}
+\begin{itemize}
+\item A. Node is pure
+\item B. Maximum depth reached
+\item C. Number of samples too small
+\item D. Information gain too small
+\item \textbf{Answer:} A, B, C, D
+\item \textbf{Rationale:} All are common practical stopping rules.
+\end{itemize}
+\question{Q20. True or False: For binary classification, entropy is maximized at class probability $0.5$.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Maximum uncertainty occurs at an even class split.
+\end{itemize}
+\subsection{Common Pitfalls / Trap Questions}
+\question{Q21. True or False: A deeper tree always generalizes better because it fits the training data more closely.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Deeper trees often overfit and may generalize worse.
+\end{itemize}
+\question{Q22. Multi-Select: Which issues are commonly associated with a very deep unpruned tree?}
+\begin{itemize}
+\item A. High variance
+\item B. Overfitting to training data
+\item C. Necessarily low training accuracy
+\item D. Sensitivity to small perturbations in the dataset
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} Deep unpruned trees often fit noise, so they have high variance and are unstable under small data changes. C is false because such trees usually have very high, not low, training accuracy.
+\end{itemize}
+\question{Q23. Multi-Select: Which statements are correct about greedy splitting?}
+\begin{itemize}
+\item A. It is efficient.
+\item B. It guarantees the best global tree.
+\item C. It may miss a better downstream split structure.
+\item D. It is the standard practical approach.
+\item \textbf{Answer:} A, C, D
+\item \textbf{Rationale:} Greedy methods are efficient and standard, but not globally optimal.
+\end{itemize}
+\question{Q24. True or False: If an attribute has many distinct values, raw information gain may favor it unfairly.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} This is a classic motivation for gain ratio.
+\end{itemize}
+\question{Q25. Calculation: A node contains 8 positives and 2 negatives. Compute the misclassification error.}
+\begin{itemize}
+\item \textbf{Answer:} $0.2$
+\item \textbf{Rationale:} Error $=1-\max(0.8,0.2)=0.2$.
+\end{itemize}
+\question{Q26. Multi-Select: Which statements about standard decision-tree decision boundaries are correct?}
+\begin{itemize}
+\item A. Standard trees create axis-aligned piecewise partitions.
+\item B. Repeated threshold splits produce rectangular or hyper-rectangular regions.
+\item C. Standard trees directly optimize margin-maximizing hyperplanes.
+\item D. Even though each split is axis-aligned, a full tree can approximate fairly complex boundaries.
+\item \textbf{Answer:} A, B, D
+\item \textbf{Rationale:} A and B describe the geometry of threshold-based tree splits, and D is true because many axis-aligned partitions can approximate complex shapes. C is false because margin maximization is the language of SVM, not standard trees.
+\end{itemize}
+\question{Q27. True or False: A decision tree is stable in the sense that small data perturbations usually lead to exactly the same tree.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Trees can be unstable; small changes may alter the learned structure.
+\end{itemize}
+\question{Q28. Multi-Select: Which remedies can reduce overfitting in decision trees?}
+\begin{itemize}
+\item A. Pre-pruning
+\item B. Post-pruning
+\item C. Maximum depth control
+\item D. Randomly duplicating all features
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} Pruning and explicit complexity control help reduce overfitting.
+\end{itemize}
+\question{Q29. Multi-Select: Why must weighted child impurity be used instead of a simple average of child impurities?}
+\begin{itemize}
+\item A. Larger child nodes should influence the split score more than tiny child nodes.
+\item B. The split score should reflect how many samples fall into each child.
+\item C. An unweighted average can let a tiny pure child look more important than it should.
+\item D. Entropy and Gini mathematically forbid weighting.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are exactly why weighted impurity is used: each child contributes in proportion to its data size. D is false because entropy and Gini are routinely used in weighted post-split formulas.
+\end{itemize}
+\question{Q30. True or False: Gain ratio can be undefined if split information is zero.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Division by zero occurs when all samples go to one branch and no real split is made.
+\end{itemize}
+\subsection{Original Midterm Multi-Select}
+\question{Q31. \midtermtag\ Multi-Select: Which of the following statements about decision trees are correct?}
+\begin{itemize}
+\item A. Decision trees are prone to overfitting, especially when they grow deep enough to perfectly fit the training data.
+\item B. Pruning is a common technique used to reduce overfitting in decision trees.
+\item C. Decision trees are sensitive to the scaling of input features.
+\item D. In a decision tree, each internal node can only split into exactly two child nodes.
+\item \textbf{Answer:} A, B
+\item \textbf{Rationale:} This is an original midterm-style question. A and B are correct because deep trees overfit easily and pruning is the classic remedy. C is false because trees are usually far less scale-sensitive than distance-based methods. D is false because some tree algorithms allow multiway splits.
+\end{itemize}

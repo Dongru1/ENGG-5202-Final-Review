@@ -1,0 +1,184 @@
+\section{Lecture 11: Ensemble Methods}
+\subsection{Foundational Must-Know}
+\question{Q1. Short Answer: What is the defining idea of ensemble methods?}
+\begin{itemize}
+\item \textbf{Answer:} Combine multiple models to obtain a stronger final predictor.
+\item \textbf{Rationale:} Ensembles exploit complementary errors across base learners.
+\end{itemize}
+\question{Q2. Calculation: What fraction of unique samples appears in one bootstrap sample, approximately?}
+\begin{itemize}
+\item \textbf{Answer:} About $0.632$.
+\item \textbf{Rationale:} Inclusion probability is $1-(1-1/N)^N\approx1-e^{-1}$.
+\end{itemize}
+\question{Q3. True or False: Bagging is most useful for unstable high-variance learners.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Averaging unstable learners can reduce variance substantially.
+\end{itemize}
+\question{Q4. Short Answer: What is the main effect of bagging on bias and variance?}
+\begin{itemize}
+\item \textbf{Answer:} It mainly reduces variance with little effect on bias.
+\item \textbf{Rationale:} Averaging helps cancel fluctuations but not systematic error.
+\end{itemize}
+\question{Q5. Short Answer: Why does random feature selection help random forests?}
+\begin{itemize}
+\item \textbf{Answer:} It lowers correlation among trees.
+\item \textbf{Rationale:} Less-correlated base learners make averaging more effective.
+\end{itemize}
+\question{Q6. True or False: If AdaBoost weak learner error is $0.6$, its classifier weight is positive.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} $\alpha_i=\frac12\ln\frac{1-\varepsilon_i}{\varepsilon_i}<0$ when $\varepsilon_i>0.5$.
+\end{itemize}
+\question{Q7. Short Answer: What happens to sample weights in AdaBoost after a point is misclassified?}
+\begin{itemize}
+\item \textbf{Answer:} Its weight is increased.
+\item \textbf{Rationale:} AdaBoost focuses later learners on difficult examples.
+\end{itemize}
+\question{Q8. True or False: For squared loss, residuals equal negative gradients in gradient boosting.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} $y-F(x)$ is the negative gradient of squared loss.
+\end{itemize}
+\question{Q9. Short Answer: What is the pseudo-residual for binary gradient boosting with logistic loss?}
+\begin{itemize}
+\item \textbf{Answer:} $y-p$.
+\item \textbf{Rationale:} It is the negative gradient of cross-entropy loss.
+\end{itemize}
+\question{Q10. Short Answer: What is the main difference between AdaBoost and gradient boosting?}
+\begin{itemize}
+\item \textbf{Answer:} AdaBoost reweights samples; gradient boosting fits learners to negative gradients.
+\item \textbf{Rationale:} They correct errors by different mechanisms.
+\end{itemize}
+\subsection{Advanced Understanding / Calculation}
+\question{Q11. Calculation: If AdaBoost weak learner error is $\varepsilon_i=0.2$, compute $\alpha_i$.}
+\begin{itemize}
+\item \textbf{Answer:} $\alpha_i=\frac12\ln(4)\approx0.693$.
+\item \textbf{Rationale:} Substitute into the AdaBoost weight formula.
+\end{itemize}
+\question{Q12. Calculation: If $F_1(x)=x+1$, what is the residual for sample $(x,y)=(2,5)$ under squared loss?}
+\begin{itemize}
+\item \textbf{Answer:} $2$.
+\item \textbf{Rationale:} Residual is $y-F_1(x)=5-3=2$.
+\end{itemize}
+\question{Q13. True or False: The $0.632$ bootstrap result assumes uniform sampling with replacement.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Each example must have equal selection probability.
+\end{itemize}
+\question{Q14. Calculation: In random forest with $D=16$, how many features are typically tested at each split?}
+\begin{itemize}
+\item \textbf{Answer:} $4$.
+\item \textbf{Rationale:} A common rule is $\sqrt D$ for classification.
+\end{itemize}
+\question{Q15. Calculation: In binary gradient boosting, if $y=1$ and $p=0.6$, what is the pseudo-residual?}
+\begin{itemize}
+\item \textbf{Answer:} $0.4$.
+\item \textbf{Rationale:} Compute $y-p=1-0.6$.
+\end{itemize}
+\question{Q16. Conceptual: Why is Huber-loss gradient boosting more robust to outliers than squared-loss boosting?}
+\begin{itemize}
+\item \textbf{Answer:} Large errors are penalized linearly instead of quadratically.
+\item \textbf{Rationale:} This limits the influence of extreme residuals.
+\end{itemize}
+\question{Q17. Calculation: In multi-class gradient boosting with $k=3$, how many weak learners are trained per round?}
+\begin{itemize}
+\item \textbf{Answer:} 3.
+\item \textbf{Rationale:} One learner is fit for each class score function.
+\end{itemize}
+\question{Q18. Calculation: If AdaBoost has $\varepsilon_i=0.5$, what is $\alpha_i$?}
+\begin{itemize}
+\item \textbf{Answer:} $0$.
+\item \textbf{Rationale:} The learner contributes no useful voting weight.
+\end{itemize}
+\question{Q19. Short Answer: What is one computational advantage of bagging over boosting?}
+\begin{itemize}
+\item \textbf{Answer:} Bagging can train base models in parallel.
+\item \textbf{Rationale:} Boosting is sequential and round-dependent.
+\end{itemize}
+\question{Q20. Multi-Select: Which losses can be used in gradient boosting?}
+\begin{itemize}
+\item A. Squared error
+\item B. Absolute error
+\item C. Huber loss
+\item D. Cross-entropy
+\item \textbf{Answer:} A, B, C, D
+\item \textbf{Rationale:} Gradient boosting is flexible across many differentiable or subgradient-friendly losses.
+\end{itemize}
+\subsection{Common Pitfalls / Trap Questions}
+\question{Q21. True or False: Bagging a perfectly accurate model can increase accuracy beyond 100\%.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Ensembles cannot improve on already perfect predictions.
+\end{itemize}
+\question{Q22. True or False: Using all features at every split always improves random forest performance.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} It usually increases correlation among trees.
+\end{itemize}
+\question{Q23. True or False: AdaBoost classifier weights are always positive.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} They become non-positive when learner error is at least $0.5$.
+\end{itemize}
+\question{Q24. True or False: A smaller learning rate in gradient boosting usually means fewer boosting rounds are needed.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Smaller steps generally require more rounds.
+\end{itemize}
+\question{Q25. True or False: If all pseudo-residuals are zero in gradient boosting, training has converged on the training set.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Zero pseudo-residual means no remaining first-order improvement.
+\end{itemize}
+\question{Q26. True or False: AdaBoost and gradient boosting become identical when they use the same weak learner family.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Their optimization mechanisms are different.
+\end{itemize}
+\question{Q27. True or False: Increasing the number of bagged models indefinitely always yields meaningful test gains.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Performance usually plateaus after enough models.
+\end{itemize}
+\question{Q28. True or False: AdaBoost sample weights should stay normalized after each round.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The weighted error must remain a valid probability-like quantity.
+\end{itemize}
+\question{Q29. True or False: Random forests mainly control overfitting by heavy pruning of each tree.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Trees are usually grown deep; the ensemble reduces variance.
+\end{itemize}
+\question{Q30. True or False: In multi-class gradient boosting, all class score functions are updated each round.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Each class has its own pseudo-residuals and learner.
+\end{itemize}
+\subsection{Midterm-Style Calculation Drills}
+\question{Q31. Calculation: For a dataset of size $N=5$, what is the exact probability that a particular sample appears at least once in one bootstrap sample?}
+\begin{itemize}
+\item \textbf{Answer:} $1-(4/5)^5=0.67232$.
+\item \textbf{Rationale:} The sample is missed on each draw with probability $4/5$, so inclusion is one minus the probability of being missed all five times.
+\end{itemize}
+\question{Q32. Calculation: In AdaBoost with four equally weighted training samples, a weak learner misclassifies exactly one sample. Compute $\varepsilon$ and $\alpha$.}
+\begin{itemize}
+\item \textbf{Answer:} $\varepsilon=0.25$ and $\alpha=\tfrac12\ln 3\approx0.5493$.
+\item \textbf{Rationale:} Weighted error is the sum of wrong-sample weights, and the classifier weight follows directly from the AdaBoost formula.
+\end{itemize}
+\question{Q33. Calculation: Continue Q32. What are the normalized new sample weights after the update?}
+\begin{itemize}
+\item \textbf{Answer:} The misclassified sample gets weight $0.5$ and each correctly classified sample gets weight $1/6$.
+\item \textbf{Rationale:} Multiply the wrong sample by $e^{\alpha}=\sqrt3$, each correct one by $e^{-\alpha}=1/\sqrt3$, then normalize.
+\end{itemize}
+\question{Q34. Calculation: A three-round AdaBoost ensemble gives $h_1(x)=+1$, $h_2(x)=-1$, $h_3(x)=+1$ with weights $\alpha_1=0.7$, $\alpha_2=0.2$, $\alpha_3=0.4$. What is the final prediction?}
+\begin{itemize}
+\item \textbf{Answer:} $+1$.
+\item \textbf{Rationale:} The weighted vote is $0.7-0.2+0.4=0.9>0$.
+\end{itemize}
+\question{Q35. Calculation: In squared-loss gradient boosting, suppose current predictions are $F_0=(4,4,4)$ for targets $(3,5,4)$, the first weak learner predicts $h_1=(-0.5,0.8,0.1)$, and the learning rate is $\alpha=0.1$. Compute the updated predictions.}
+\begin{itemize}
+\item \textbf{Answer:} $F_1=(3.95,4.08,4.01)$.
+\item \textbf{Rationale:} Update coordinatewise by $F_1=F_0+0.1h_1$.
+\end{itemize}

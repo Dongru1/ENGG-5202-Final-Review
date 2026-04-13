@@ -1,0 +1,58 @@
+\section{Lecture 2: Decision Trees}
+
+\subsection{Core Setup}
+Training set: $D=\{(\vct{x}^{(i)},y^{(i)})\}_{i=1}^m$. Tree = root + split nodes + leaves. Goal: recursively split data into purer subsets.
+
+\subsection{Hunt's Algorithm}
+At node $t$ with records $D_t$:
+\begin{enumerate}
+	\item if all labels in $D_t$ are same $\Rightarrow$ leaf;
+	\item else choose best split test;
+	\item recurse on children.
+\end{enumerate}
+Greedy: local best split, not globally optimal tree.
+
+\subsection{Split Types}
+Nominal: binary or multi-way. Ordinal/continuous: usually threshold split $A<v$ vs $A\ge v$.
+
+\subsection{Impurity Measures}
+For class probs $p_1,\dots,p_c$:
+\[
+\mathrm{Entropy}(D)=-\sum_i p_i\log_2 p_i,
+\quad
+\mathrm{Gini}(D)=1-\sum_i p_i^2,
+\]
+\[
+\mathrm{ME}(D)=1-\max_i p_i.
+\]
+Binary Gini: $2p(1-p)$. Pure node $\Rightarrow$ impurity $=0$.
+
+\subsection{Best Split Criteria}
+Weighted child impurity:
+\[
+I_{\mathrm{after}}=\sum_{j=1}^k \frac{|D_j|}{|D|} I(D_j).
+\]
+Information gain:
+\[
+\mathrm{Gain}(D,A)=\mathrm{Entropy}(D)-\sum_j\frac{|D_j|}{|D|}\mathrm{Entropy}(D_j).
+\]
+Split information:
+\[
+\mathrm{SplitInfo}(D,A)=-\sum_j \frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}.
+\]
+Gain ratio:
+\[
+\mathrm{GainRatio}(D,A)=\frac{\mathrm{Gain}(D,A)}{\mathrm{SplitInfo}(D,A)}.
+\]
+
+\subsection{Continuous Features}
+Sort values, check candidate thresholds between adjacent values of different classes, compute impurity/gain for each threshold, choose best.
+
+\subsection{Stopping / Overfitting}
+Stop if: pure node, too few samples, max depth, or gain too small. Deep tree: low bias, high variance. Pruning reduces overfitting.
+
+\subsection{Pros / Cons}
+Pros: interpretable, mixed feature types, little preprocessing. Cons: greedy, unstable, prone to overfitting, axis-aligned boundaries.
+
+\subsection{Exam Pitfalls}
+Do not forget weighted impurity after split; gain is before minus after; pure child does not imply best global split; many-way split may inflate raw gain $\Rightarrow$ use gain ratio.

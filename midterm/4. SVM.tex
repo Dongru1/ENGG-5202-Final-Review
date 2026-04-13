@@ -1,0 +1,357 @@
+\section{Support Vector Machine (SVM)}
+
+\subsection{Functional \& Geometric Margin}
+
+\subsubsection*{Classifier response vs. decision boundary (conceptual)}
+Do \emph{not} confuse the classifier \emph{function response} with the \emph{decision boundary}.
+For a linear classifier, the decision boundary is a hyperplane; the numerical response value
+controls confidence but does not change the boundary if only the \emph{sign} is used.
+
+\subsubsection*{Notation}
+Training set: $S=\{(x^{(i)},y^{(i)})\}_{i=1}^m,\qquad x^{(i)}\in\R^n,\quad y^{(i)}\in\{-1,+1\}$
+
+Linear decision function: $f_{w,b}(x)=w^\trans x+b,\qquad (w\in\R^n,\ b\in\R)$
+
+prediction rule (perceptron-like):
+\[
+h_{w,b}(x)=\sign\!\bigl(f_{w,b}(x)\bigr)=
+\begin{cases}
++1, & f_{w,b}(x)\ge 0,\\
+-1, & f_{w,b}(x)<0.
+\end{cases}
+\]
+Decision boundary (separating hyperplane): $w^\trans x + b = 0$
+
+\begin{definition}[Functional margin of one sample]
+Given $(x^{(i)},y^{(i)})$, the \emph{functional margin} of $(w,b)$ w.r.t.\ this sample is $\hat\gamma^{(i)} \;=\; y^{(i)}\bigl(w^\trans x^{(i)}+b\bigr)$
+\end{definition}
+
+\noindent Key interpretation:
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+\item Correct classification $\Longleftrightarrow \hat\gamma^{(i)} > 0$ (same sign as label).
+\item Large positive $\hat\gamma^{(i)}$ suggests a confident and correct prediction.
+\end{itemize}
+
+\begin{definition}[Functional margin of a training set]
+The functional margin of $(w,b)$ w.r.t.\ $S$ is the smallest functional margin:
+\[
+\hat\gamma \;=\; \min_{i=1,\dots,m}\hat\gamma^{(i)}.
+\]
+\end{definition}
+
+\begin{remark}[Ambiguity of functional margin]
+Functional margin is \emph{not} scale-invariant: replacing $(w,b)$ by $(c w, c b)$ with $c>0$
+does not change $h_{w,b}(x)$, but scales $\hat\gamma^{(i)}$ by $c$.
+Hence $\hat\gamma$ can be made arbitrarily large without changing the decision boundary.
+A common idea is to normalize, e.g.\ enforce $\norm{w}_2=1$, but that constraint is non-convex.
+\end{remark}
+
+\begin{definition}[Geometric margin of one sample]
+The \emph{geometric margin} (signed distance to the separating hyperplane) is
+\[
+\gamma^{(i)} \;=\; y^{(i)}\left(\left(\frac{w}{\norm{w}_2}\right)^\trans x^{(i)}+\frac{b}{\norm{w}_2}\right)
+\;=\; \frac{y^{(i)}\bigl(w^\trans x^{(i)}+b\bigr)}{\norm{w}_2}.
+\]
+\end{definition}
+
+\begin{remark}[Relationship and properties]
+If $\norm{w}_2=1$, then $\gamma^{(i)}=\hat\gamma^{(i)}$.
+Geometric margin is \emph{invariant} to scaling: $(w,b)\mapsto (c w, c b)$ does not change
+$\gamma^{(i)}$.
+\end{remark}
+
+\subsection{Maximize geometric margin}
+
+\subsubsection*{Goal (linearly separable case)}
+If the data are linearly separable, there are infinitely many separating hyperplanes.
+SVM chooses the one with maximum geometric margin (largest ``gap'' to the nearest points).
+
+A natural (but inconvenient) formulation:
+\[
+\max_{\gamma,w,b}\ \gamma
+\quad\text{s.t.}\quad
+y^{(i)}(w^\trans x^{(i)}+b)\ge \gamma,\ i=1,\dots,m,\quad
+\norm{w}_2=1.
+\]
+The constraint $\norm{w}_2=1$ is non-convex, so we use a standard scaling trick.
+
+\subsubsection*{Standard hard-margin primal (convex QP)}
+Because geometric margin is scale-invariant, we can impose the scaling
+\[
+\hat\gamma = \min_i y^{(i)}(w^\trans x^{(i)}+b)=1
+\]
+(by rescaling $(w,b)$), without changing the decision boundary.
+Then maximizing $\gamma = \hat\gamma/\norm{w}_2=1/\norm{w}_2$ is equivalent to minimizing $\norm{w}_2$.
+
+\begin{definition}[Hard-margin SVM primal]
+\[
+\begin{aligned}
+\min_{w,b}\quad & \frac{1}{2}\norm{w}_2^2\\
+\text{s.t.}\quad & y^{(i)}(w^\trans x^{(i)}+b)\ge 1,\qquad i=1,\dots,m.
+\end{aligned}
+\]
+\end{definition}
+
+This is a quadratic objective with linear constraints $\Rightarrow$ convex quadratic program.
+
+\subsubsection{Lagrange Duality}
+
+\subsubsection*{General constrained optimization (exam essentials)}
+Primal problem (inequality + equality):
+\[
+\min_{w}\ f(w)\quad\text{s.t.}\quad g_i(w)\le 0,\ i=1,\dots,k,\qquad h_j(w)=0,\ j=1,\dots,\ell.
+\]
+Generalized Lagrangian:
+\[
+\mathcal{L}(w,\alpha,\beta)=f(w)+\sum_{i=1}^k \alpha_i g_i(w)+\sum_{j=1}^\ell \beta_j h_j(w),
+\quad \alpha_i\ge 0.
+\]
+Dual function: $\theta_D(\alpha,\beta)=\min_w \mathcal{L}(w,\alpha,\beta),$
+
+dual problem: $\max_{\alpha\ge 0,\beta}\ \theta_D(\alpha,\beta).$
+
+Weak duality: $d^\star \le p^\star.$
+
+Under standard convexity + Slater conditions, strong duality holds: $d^\star=p^\star$.
+
+\subsubsection*{KKT conditions (core)}
+For convex $f,g_i$ and affine $h_j$, with strict feasibility, optimal $(w^\star,\alpha^\star,\beta^\star)$ satisfy:
+\begin{align*}
+&\nabla_w \mathcal{L}(w^\star,\alpha^\star,\beta^\star)=0 \quad\text{(stationarity)}\\
+&g_i(w^\star)\le 0,\ \ h_j(w^\star)=0 \quad\text{(primal feasibility)}\\
+&\alpha_i^\star\ge 0 \quad\text{(dual feasibility)}\\
+&\alpha_i^\star g_i(w^\star)=0 \quad\text{(complementary slackness)}.
+\end{align*}
+Complementary slackness implies: if $\alpha_i^\star>0$ then constraint $i$ is \emph{active} ($g_i(w^\star)=0$).
+
+\subsubsection{Optimal max-margin classifiers}
+
+\subsubsection*{Hard-margin dual derivation}
+Hard-margin constraints can be written as
+\[
+g_i(w,b)=-y^{(i)}(w^\trans x^{(i)}+b)+1\le 0.
+\]
+Lagrangian (only inequality constraints):
+\[
+\mathcal{L}(w,b,\alpha)=\frac{1}{2}\norm{w}_2^2 - \sum_{i=1}^m \alpha_i\Bigl(y^{(i)}(w^\trans x^{(i)}+b)-1\Bigr),
+\quad \alpha_i\ge 0.
+\]
+Stationarity:
+\[
+\nabla_w \mathcal{L}= w-\sum_{i=1}^m \alpha_i y^{(i)}x^{(i)}=0
+\ \Rightarrow\ 
+w=\sum_{i=1}^m \alpha_i y^{(i)}x^{(i)},
+\]
+\[
+\frac{\partial \mathcal{L}}{\partial b} = -\sum_{i=1}^m \alpha_i y^{(i)}=0
+\ \Rightarrow\ 
+\sum_{i=1}^m \alpha_i y^{(i)}=0.
+\]
+Substitute back to eliminate $w$ and $b$:
+\[
+\begin{aligned}
+\max_{\alpha}\quad & \sum_{i=1}^m \alpha_i - \frac{1}{2}\sum_{i=1}^m\sum_{j=1}^m
+\alpha_i\alpha_j y^{(i)}y^{(j)} \ip{x^{(i)}}{x^{(j)}}\\
+\text{s.t.}\quad & \alpha_i\ge 0,\ i=1,\dots,m,\qquad \sum_{i=1}^m \alpha_i y^{(i)}=0.
+\end{aligned}
+\]
+This is a convex QP in $\alpha$.
+
+\subsubsection*{Support vectors (definition via KKT)}
+From complementary slackness:
+\[
+\alpha_i^\star\Bigl(y^{(i)}\bigl((w^\star)^\trans x^{(i)}+b^\star\bigr)-1\Bigr)=0.
+\]
+Hence $\alpha_i^\star>0$ only when
+\[
+y^{(i)}\bigl((w^\star)^\trans x^{(i)}+b^\star\bigr)=1,
+\]
+i.e.\ points lying on the margin. These are the \emph{support vectors}.
+
+\subsubsection*{Recovering $b^\star$ (exam-useful formula)}
+For any support vector $(x^{(i)},y^{(i)})$ with $\alpha_i^\star>0$:
+\[
+b^\star = y^{(i)} - (w^\star)^\trans x^{(i)}.
+\]
+In practice, average over all support vectors for numerical stability.
+
+\subsubsection*{Prediction}
+Decision function:
+\[
+f(x)=(w^\star)^\trans x + b^\star
+=\left(\sum_{i=1}^m \alpha_i^\star y^{(i)} x^{(i)}\right)^\trans x + b^\star
+=\sum_{i=1}^m \alpha_i^\star y^{(i)}\ip{x^{(i)}}{x}+b^\star.
+\]
+Only support vectors have $\alpha_i^\star\neq 0$, so prediction uses a small subset of training points.
+
+\subsection{Intutive SVM illustration}
+
+\subsubsection*{Why maximum margin?}
+For linearly separable data, many hyperplanes yield zero training error.
+However, not all generalize equally well.
+SVM selects the unique maximum-margin separator (under the canonical scaling).
+
+\subsubsection*{Geometric picture}
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+\item The hyperplane is orthogonal to $w$.
+\item The margin is the minimum distance from training points to the hyperplane.
+\item The optimal boundary is determined only by points closest to it (support vectors).
+\end{itemize}
+
+\subsubsection*{Distance to a hyperplane (exam formula)}
+For hyperplane $w^\trans x + b = 0$, the (unsigned) distance from point $x$ is
+\[
+d(x, \{w^\trans x+b=0\})=\frac{|w^\trans x + b|}{\norm{w}_2}.
+\]
+Under canonical constraints $y^{(i)}(w^\trans x^{(i)}+b)\ge 1$,
+the two margin boundaries are $w^\trans x+b=\pm 1$ and the ``street width'' is
+\[
+\text{margin width} = \frac{2}{\norm{w}_2}.
+\]
+
+\subsection{Regularization and non-separable cases}
+
+\subsubsection*{Motivation}
+Real data may be non-separable; outliers can overly influence the hard-margin solution.
+Introduce slack variables to allow violations, balancing margin size vs.\ training errors.
+
+\begin{definition}[Soft-margin SVM primal]
+\[
+\begin{aligned}
+\min_{w,b,\xi}\quad & \frac{1}{2}\norm{w}_2^2 + C\sum_{i=1}^m \xi_i\\
+\text{s.t.}\quad & y^{(i)}(w^\trans x^{(i)}+b)\ge 1-\xi_i,\qquad i=1,\dots,m,\\
+& \xi_i\ge 0,\qquad i=1,\dots,m.
+\end{aligned}
+\]
+\end{definition}
+
+\noindent Interpretation of $C$:
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+\item Large $C$: penalize violations heavily $\Rightarrow$ fewer margin violations, potentially less robust.
+\item Small $C$: allow more violations $\Rightarrow$ potentially better generalization with noisy/outlier data.
+\end{itemize}
+
+\subsubsection*{Soft-margin dual (kernel-ready form)}
+The dual becomes:
+\[
+\begin{aligned}
+\max_{\alpha}\quad & \sum_{i=1}^m \alpha_i - \frac{1}{2}\sum_{i=1}^m\sum_{j=1}^m
+\alpha_i\alpha_j y^{(i)}y^{(j)} \ip{x^{(i)}}{x^{(j)}}\\
+\text{s.t.}\quad & 0\le \alpha_i\le C,\ i=1,\dots,m,\qquad \sum_{i=1}^m \alpha_i y^{(i)}=0.
+\end{aligned}
+\]
+
+\subsubsection*{KKT conditions (soft-margin, exam quick check)}
+\[
+\alpha_i=0 \Rightarrow y^{(i)}(w^\trans x^{(i)}+b)\ge 1,
+\]
+\[
+\alpha_i=C \Rightarrow y^{(i)}(w^\trans x^{(i)}+b)\le 1,
+\]
+\[
+0<\alpha_i<C \Rightarrow y^{(i)}(w^\trans x^{(i)}+b)=1.
+\]
+
+\subsubsection*{Hinge loss form (important equivalence)}
+Soft-margin SVM is equivalent to:
+\[
+\min_{w,b}\ \frac{1}{2}\norm{w}_2^2 + C\sum_{i=1}^m \max\{0,\ 1-y^{(i)}(w^\trans x^{(i)}+b)\}.
+\]
+First term: $L_2$ regularization on $w$; second term: hinge loss.
+
+\subsection{Introduction to non-linear SVM}
+
+\subsubsection*{Feature mapping idea}
+To obtain non-linear decision boundaries, map inputs to a (possibly high/infinite-dimensional) feature space: $\phi:\R^n\to \mathcal{H},\qquad x \mapsto \phi(x).$
+
+Then apply a linear SVM in feature space: $f(x)=w^\trans \phi(x)+b.$
+
+Direct computation in $\mathcal{H}$ can be expensive (often infinite-dimensional).
+
+\subsubsection*{Kernel trick}
+SVM dual and prediction depend on data only through inner products.
+Replace $\ip{x}{z}\quad\text{by}\quad \ip{\phi(x)}{\phi(z)}.$
+
+Define the kernel function:
+\begin{definition}[Kernel]
+
+A kernel corresponding to $\phi$ is $k(x,z)=\ip{\phi(x)}{\phi(z)}.$
+
+\end{definition}
+Compute $k(x,z)$ directly without explicitly forming $\phi(x)$.
+
+\subsubsection*{Examples of kernels (from lecture)}
+Polynomial (homogeneous): $k(x,z)=(x^\trans z)^2=\sum_{i=1}^n\sum_{j=1}^n(x_ix_j)(z_iz_j)$
+
+Polynomial (inhomogeneous): $k(x,z)=(x^\trans z + c)^d.$
+
+RBF/Gaussian: $k(x,z)=\exp\!\left(-\frac{\norm{x-z}_2^2}{2\sigma^2}\right).$
+
+Note: RBF corresponds to an infinite-dimensional feature map.
+
+\subsubsection*{Kernel validity and Mercer condition}
+Given data $\{x^{(1)},\dots,x^{(m)}\}$ define kernel matrix $K\in\R^{m\times m}$:
+\[
+K_{ij}=k(x^{(i)},x^{(j)}).
+\]
+If $k$ is a valid kernel, then $K$ is symmetric ($K_{ij}=K_{ji}$) and positive semidefinite (PSD): 
+for all $z\in\R^m$, $z^\trans K z \ge 0.$
+
+\begin{theorem}[Mercer's Theorem (finite-sample condition used in lecture)]
+A function $k$ is a valid (Mercer) kernel iff for any finite set of inputs
+$\{x^{(1)},\dots,x^{(m)}\}$, the kernel matrix $K$ is symmetric PSD.
+\end{theorem}
+
+\subsubsection*{Kernelized (soft-margin) SVM dual}
+Replace dot products with kernel values:
+\[
+\begin{aligned}
+\max_{\alpha}\quad & \sum_{i=1}^m \alpha_i - \frac{1}{2}\sum_{i=1}^m\sum_{j=1}^m
+\alpha_i\alpha_j y^{(i)}y^{(j)} K_{ij}\\
+\text{s.t.}\quad & 0\le \alpha_i\le C,\ i=1,\dots,m,\qquad \sum_{i=1}^m \alpha_i y^{(i)}=0.
+\end{aligned}
+\]
+Prediction becomes:
+\[
+f(x)=\sum_{i=1}^m \alpha_i^\star y^{(i)} k(x^{(i)},x) + b^\star,
+\qquad \hat y=\sign(f(x)).
+\]
+Again, only support vectors contribute.
+
+\subsection{Math Review}
+
+\subsubsection*{Inner product space}
+An inner product space over $\R$ is a vector space $V$ with an inner product
+\[
+\ip{\cdot}{\cdot}:V\times V\to\R
+\]
+satisfying for all $x,y,z\in V$ and $a,b\in\R$:
+\begin{itemize}[itemsep=2pt,topsep=2pt]
+\item Symmetry: $\ip{x}{y}=\ip{y}{x}$.
+\item Linearity: $\ip{ax+by}{z}=a\ip{x}{z}+b\ip{y}{z}$.
+\item Positive-definiteness: $\ip{x}{x}\ge 0$ and $\ip{x}{x}=0\Leftrightarrow x=0$.
+\end{itemize}
+Induced norm:
+\[
+\norm{x}=\sqrt{\ip{x}{x}}.
+\]
+Orthogonality: $x\perp x' \iff \ip{x}{x'}=0$.
+
+\subsubsection*{Pythagorean theorem}
+If $x\perp x'$, then $\norm{x+x'}^2=\norm{x}^2+\norm{x'}^2.$
+
+\subsubsection*{Projection onto a subspace}
+Let $M$ be a subspace of an inner product space $V$. The point $m_0\in M$ is the projection
+of $x$ onto $M$ if it is the closest point in $M$ to $x$:
+\[
+\norm{x-m_0}\le \norm{x-m}\quad \forall m\in M.
+\]
+
+\subsubsection*{Hilbert space and projection theorem}
+A Hilbert space is a \emph{complete} inner product space.
+(Classically) if $H$ is a Hilbert space and $M$ is a closed subspace of $H$, then for any $x\in H$
+there exists a unique $m_0\in M$ minimizing $\norm{x-m}$ over $m\in M$.
+Moreover,
+\[
+m_0 \text{ is the projection of } x \text{ onto } M \quad\Longleftrightarrow\quad x-m_0 \perp M.
+\]

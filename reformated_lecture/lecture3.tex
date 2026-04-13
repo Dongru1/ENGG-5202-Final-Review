@@ -1,0 +1,977 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{setspace}
+\usepackage{longtable}
+\usepackage{multirow}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+\setstretch{1.15}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue
+}
+
+\title{\textbf{ENGG 5202 Pattern Recognition \\ Lecture 3: Supervised Learning, Linear Regression, Logistic Regression, and kNN}}
+\author{Article Version for Printing}
+\date{}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+This lecture introduces the basic framework of supervised learning, together with three representative methods:
+\begin{enumerate}
+    \item Linear Regression,
+    \item Logistic Regression,
+    \item k-Nearest Neighbors (kNN).
+\end{enumerate}
+
+The lecture forms an important foundation for later topics such as SVM, Naive Bayes, and Neural Networks.
+Conceptually, the lecture explains:
+\begin{itemize}
+    \item what supervised learning is,
+    \item how to define a parametric hypothesis,
+    \item how to choose a cost function,
+    \item how to optimize model parameters,
+    \item how regression differs from classification,
+    \item how non-parametric classifiers such as kNN make predictions.
+\end{itemize}
+
+\section{Supervised Learning}
+
+\subsection{Basic Definition}
+
+Supervised learning aims to learn a function that maps an input feature vector to a desired output using labeled training data.
+
+A general training sample is written as
+\[
+(x^{(i)}, y^{(i)}).
+\]
+
+A training set with \(m\) samples is
+\[
+\{(x^{(1)}, y^{(1)}), (x^{(2)}, y^{(2)}), \dots, (x^{(m)}, y^{(m)})\}.
+\]
+
+We want to learn a hypothesis function
+\[
+h : \mathbb{R}^n \to \mathbb{R}
+\]
+or, more generally, to a discrete label space for classification.
+
+\subsection{Regression vs Classification}
+
+There are two major supervised learning settings:
+
+\paragraph{Regression}
+The output \(y\) is continuous.
+Example: predicting blood fat content from age and weight.
+
+\paragraph{Classification}
+The output \(y\) takes values from a small number of categories.
+Example: classifying a sample into positive/negative class.
+
+\subsection{Training and Testing}
+
+Supervised learning usually has two stages:
+
+\paragraph{Training}
+Choose a parametric form of \(h\), define a cost function, and learn parameters by minimizing or maximizing an objective.
+
+\paragraph{Testing}
+Fix the learned parameters and use the model to predict unseen samples.
+
+\section{Linear Regression}
+
+\subsection{Model Form}
+
+Suppose the feature vector is
+\[
+x = [x_1, x_2, \dots, x_n]^T.
+\]
+
+Introduce a constant feature
+\[
+x_0 = 1,
+\]
+and define parameter vector
+\[
+\theta = [\theta_0, \theta_1, \dots, \theta_n]^T.
+\]
+
+Then linear regression models the output as
+\[
+h(x) = \theta^T x = \theta_0 + \theta_1 x_1 + \cdots + \theta_n x_n.
+\]
+
+For example, if the features are weight and age, then
+\[
+h(x)=\theta_0+\theta_1 x_1+\theta_2 x_2.
+\]
+
+\subsection{Cost Function: Mean Squared Error}
+
+To measure the discrepancy between predictions and targets, linear regression uses the Mean Squared Error (MSE) cost:
+\[
+J(\theta)=\frac{1}{2}\sum_{i=1}^m \left(h(x^{(i)})-y^{(i)}\right)^2.
+\]
+
+Equivalently,
+\[
+J(\theta)=\frac{1}{2}\sum_{i=1}^m \left(\theta^T x^{(i)}-y^{(i)}\right)^2.
+\]
+
+Our goal is
+\[
+\min_\theta J(\theta).
+\]
+
+This is the ordinary least squares problem.
+
+\section{Matrix Form of Linear Regression}
+
+\subsection{Design Matrix}
+
+Let the design matrix be
+\[
+X=
+\begin{bmatrix}
+- & (x^{(1)})^T & -\\
+- & (x^{(2)})^T & -\\
+& \vdots & \\
+- & (x^{(m)})^T & -
+\end{bmatrix},
+\]
+and let the target vector be
+\[
+\vec{y}=
+\begin{bmatrix}
+y^{(1)}\\
+y^{(2)}\\
+\vdots\\
+y^{(m)}
+\end{bmatrix}.
+\]
+
+Then the prediction vector is
+\[
+X\theta,
+\]
+and the cost becomes
+\[
+J(\theta)=\frac{1}{2}\|X\theta-\vec{y}\|_2^2.
+\]
+
+\subsection{Closed-Form Solution}
+
+Expand:
+\[
+\frac{1}{2}\|X\theta-\vec{y}\|_2^2
+=
+\frac{1}{2}(X\theta-\vec{y})^T(X\theta-\vec{y}).
+\]
+
+Set the gradient with respect to \(\theta\) to zero:
+\[
+\nabla_\theta J(\theta)=X^TX\theta-X^T\vec{y}=0.
+\]
+
+Hence,
+\[
+X^TX\theta=X^T\vec{y}.
+\]
+
+If \(X^TX\) is invertible, the solution is
+\[
+\hat{\theta}=(X^TX)^{-1}X^T\vec{y}.
+\]
+
+This is the normal equation solution for linear regression.
+
+\section{Optimization by Gradient Descent}
+
+\subsection{General Idea}
+
+Instead of solving linear regression in closed form, we can optimize it iteratively using gradient descent:
+\[
+\theta_j := \theta_j - \alpha \frac{\partial}{\partial \theta_j}J(\theta),
+\]
+where \(\alpha\) is the learning rate.
+
+\subsection{Update Rule for One Sample}
+
+For one training sample \((x^{(i)}, y^{(i)})\), the update rule becomes
+\[
+\theta_j := \theta_j + \alpha \left(y^{(i)} - h(x^{(i)})\right)x_j^{(i)}.
+\]
+
+\subsection{Batch Gradient Descent}
+
+Batch gradient descent uses all training samples in each update.
+It is accurate but may be slow when \(m\) is very large.
+
+\subsection{Stochastic Gradient Descent}
+
+Stochastic Gradient Descent (SGD) updates parameters using one sample at a time:
+\[
+\theta_j := \theta_j + \alpha \left(y^{(i)} - h(x^{(i)})\right)x_j^{(i)}.
+\]
+
+Advantages:
+\begin{itemize}
+    \item faster updates,
+    \item good for large datasets,
+    \item often gets close to the optimum quickly.
+\end{itemize}
+
+Disadvantage:
+\begin{itemize}
+    \item parameters may oscillate around the minimum rather than converge exactly.
+\end{itemize}
+
+\subsection{Mini-Batch Gradient Descent}
+
+Mini-batch gradient descent is a compromise between batch GD and SGD.
+
+For a mini-batch \(P\),
+\[
+\theta_j := \theta_j + \sum_{i\in P}\alpha \left(y^{(i)} - h(x^{(i)})\right)x_j^{(i)}.
+\]
+
+Advantages:
+\begin{itemize}
+    \item faster than full-batch GD,
+    \item more stable than SGD,
+    \item widely used in modern machine learning.
+\end{itemize}
+
+\section{Mini-Batches and Epochs}
+
+Suppose the batch size is \(N\).
+Then the dataset is divided into mini-batches of size \(N\), giving about
+\[
+\frac{m}{N}
+\]
+mini-batches.
+
+One pass through the entire dataset is called one \textbf{epoch}.
+
+Typical training strategy:
+\begin{itemize}
+    \item shuffle data,
+    \item split into mini-batches,
+    \item train for multiple epochs,
+    \item optionally reshuffle before each epoch.
+\end{itemize}
+
+A good guideline for forming mini-batches is to maximize diversity of samples as much as possible.
+
+\section{Polynomial Regression and Feature Expansion}
+
+Linear regression is linear in parameters, but not necessarily limited to linear functions of the original raw features.
+
+For example, suppose the original feature vector is
+\[
+x=[x_1,x_2]^T.
+\]
+
+A quadratic regression model may use expanded features:
+\[
+\phi(x)=
+\begin{bmatrix}
+x_1\\
+x_2\\
+x_1^2\\
+x_2^2
+\end{bmatrix}.
+\]
+
+Then the hypothesis becomes
+\[
+h(x)=\theta_0+\theta_1 x_1+\theta_2 x_2+\theta_3 x_1^2+\theta_4 x_2^2.
+\]
+
+So polynomial regression can still be treated as linear regression after feature mapping.
+
+\section{Feature Pre-processing}
+
+\subsection{Why Pre-processing is Needed}
+
+Raw features may have very different scales.
+For example:
+\begin{itemize}
+    \item weight may be around \(50\sim100\),
+    \item age may be around \(20\sim60\),
+    \item income may be in the range of thousands or millions.
+\end{itemize}
+
+If features are not properly scaled, some dimensions may dominate the learning process.
+
+\subsection{Standardization}
+
+A common strategy is:
+\begin{enumerate}
+    \item compute mean and standard deviation for each feature dimension,
+    \item subtract the mean,
+    \item divide by the standard deviation.
+\end{enumerate}
+
+This makes each feature dimension roughly have:
+\[
+\text{mean } 0,\qquad \text{standard deviation } 1.
+\]
+
+\subsection{Correlated vs Uncorrelated Features}
+
+For mostly uncorrelated features, standardization is often enough.
+
+For correlated features, centering is still necessary, and additional decorrelation techniques may be useful in later topics such as PCA.
+
+\section{Ridge Regression}
+
+\subsection{Motivation}
+
+Ordinary least squares may become problematic when:
+\begin{itemize}
+    \item the number of features is large,
+    \item \(m < n\),
+    \item \(X^TX\) is singular or nearly singular,
+    \item the model overfits the training data.
+\end{itemize}
+
+\subsection{Regularized Objective}
+
+Ridge regression adds an \(L_2\) regularization term:
+\[
+J(\theta)=\frac{1}{2}\sum_{i=1}^m \left(\theta^T x^{(i)}-y^{(i)}\right)^2
++\frac{\lambda}{2}\|\theta\|_2^2.
+\]
+
+Here \(\lambda>0\) controls the strength of regularization.
+
+\subsection{Closed-Form Solution}
+
+The ridge regression estimator is
+\[
+\hat{\theta}_{\text{ridge}}
+=
+(X^TX+\lambda I)^{-1}X^T\vec{y}.
+\]
+
+\subsection{Interpretation}
+
+Ridge regression prefers solutions with smaller parameter magnitudes.
+
+Intuition:
+\begin{itemize}
+    \item reduce overfitting,
+    \item improve numerical stability,
+    \item make predictions less sensitive to small fluctuations in input features.
+\end{itemize}
+
+\subsection{Gradient Descent Update}
+
+For one sample, ridge regression update becomes
+\[
+\theta_j := \theta_j + \alpha \left(y^{(i)}-h(x^{(i)})\right)x_j^{(i)} - \lambda\alpha \theta_j.
+\]
+
+The extra term shrinks parameters toward zero.
+
+\section{Binary Classification and Logistic Regression}
+
+\subsection{Why Not Use Linear Regression for Classification?}
+
+In binary classification, labels are
+\[
+y\in\{0,1\}.
+\]
+
+A classifier should ideally output values in \([0,1]\), which can be interpreted as probabilities or confidences.
+
+However, linear regression produces outputs in
+\[
+(-\infty,\infty),
+\]
+so it is not suitable as a probability model.
+
+\subsection{Sigmoid Function}
+
+Logistic regression uses the sigmoid function
+\[
+g(z)=\frac{1}{1+e^{-z}}.
+\]
+
+This maps
+\[
+(-\infty,\infty)\to (0,1).
+\]
+
+So logistic regression defines
+\[
+h(x)=g(\theta^T x)=\frac{1}{1+e^{-\theta^T x}}.
+\]
+
+\subsection{Interpretation}
+
+The output \(h(x)\) can be interpreted as
+\[
+P(y=1\mid x;\theta).
+\]
+
+Then
+\[
+P(y=0\mid x;\theta)=1-h(x).
+\]
+
+Thus logistic regression is a probabilistic classifier.
+
+\section{Derivative of the Sigmoid Function}
+
+A crucial identity is:
+\[
+g'(z)=g(z)(1-g(z)).
+\]
+
+This makes gradient-based optimization convenient.
+
+\section{Probabilistic Model of Logistic Regression}
+
+For a single sample with \(y\in\{0,1\}\), we can write
+\[
+p(y\mid x;\theta)=h(x)^y(1-h(x))^{1-y}.
+\]
+
+For the whole dataset, assuming i.i.d. samples:
+\[
+L(\theta)=\prod_{i=1}^m p(y^{(i)}\mid x^{(i)};\theta)
+=
+\prod_{i=1}^m h(x^{(i)})^{y^{(i)}}(1-h(x^{(i)}))^{1-y^{(i)}}.
+\]
+
+Take logarithm:
+\[
+\ell(\theta)=\log L(\theta)
+=
+\sum_{i=1}^m
+\left[
+y^{(i)}\log h(x^{(i)})
++
+(1-y^{(i)})\log(1-h(x^{(i)}))
+\right].
+\]
+
+We want to maximize the log-likelihood.
+
+\section{Cross-Entropy Loss for Logistic Regression}
+
+Instead of maximizing log-likelihood, we equivalently minimize the negative log-likelihood:
+\[
+H(\theta)=-\ell(\theta).
+\]
+
+With normalization,
+\[
+H(\theta)=
+-\frac{1}{m}
+\sum_{i=1}^m
+\left[
+y^{(i)}\log h(x^{(i)})
++
+(1-y^{(i)})\log(1-h(x^{(i)}))
+\right].
+\]
+
+This is the binary cross-entropy loss.
+
+\section{Gradient Ascent / Gradient Descent for Logistic Regression}
+
+\subsection{Gradient of Log-Likelihood}
+
+For one sample \((x,y)\),
+\[
+\frac{\partial}{\partial \theta_j}\ell(\theta)
+=
+(y-h(x))x_j.
+\]
+
+Therefore, gradient ascent on log-likelihood gives
+\[
+\theta_j := \theta_j + \alpha (y-h(x))x_j.
+\]
+
+\subsection{Mini-Batch Form}
+
+For a mini-batch \(B\),
+\[
+\theta_j := \theta_j + \alpha \sum_{i\in B}(y^{(i)}-h(x^{(i)}))x_j^{(i)}.
+\]
+
+\subsection{Comparison with Linear Regression Update}
+
+The update formula looks similar to linear regression:
+\[
+\theta_j := \theta_j + \alpha (y-h(x))x_j.
+\]
+
+But the crucial difference is:
+\begin{itemize}
+    \item linear regression uses \(h(x)=\theta^T x\),
+    \item logistic regression uses \(h(x)=g(\theta^T x)\).
+\end{itemize}
+
+The cost functions are also different.
+
+\section{Why the Right Loss Function Matters}
+
+\subsection{Avoid Linear Regression for Classification}
+
+Linear regression is not appropriate for binary classification because:
+\begin{itemize}
+    \item outputs are not naturally bounded in \([0,1]\),
+    \item predictions cannot be interpreted as proper probabilities,
+    \item the loss geometry is not suitable for classification.
+\end{itemize}
+
+\subsection{Avoid MSE with Sigmoid Output}
+
+If we combine sigmoid output with MSE loss, then
+\[
+\frac{\partial}{\partial \theta_j}\text{MSE}(\theta)
+=
+(h(x)-y)x_j g'(\theta^T x).
+\]
+
+The extra term
+\[
+g'(\theta^T x)=g(\theta^T x)(1-g(\theta^T x))
+\]
+becomes very small when \(g(\theta^T x)\) is close to \(0\) or \(1\).
+
+This causes slow learning exactly when the prediction is near the target but still needs adjustment.
+
+That is why logistic regression usually uses cross-entropy rather than MSE.
+
+\section{Decision Boundary in Logistic Regression}
+
+It is important not to confuse:
+\begin{itemize}
+    \item classifier response \(h(x)\),
+    \item decision boundary.
+\end{itemize}
+
+For logistic regression, the decision boundary is given by threshold \(h(x)=0.5\), which is equivalent to
+\[
+\theta^T x = 0.
+\]
+
+So although the sigmoid output is nonlinear, the decision boundary of logistic regression is still linear in the input space.
+
+\section{Perceptron as Another Choice}
+
+Another possible choice is the hard threshold function:
+\[
+g(z)=
+\begin{cases}
+1, & z\ge 0,\\
+0, & z<0.
+\end{cases}
+\]
+
+Then
+\[
+h(x)=g(\theta^T x).
+\]
+
+This is the perceptron-style classifier.
+
+Compared with logistic regression:
+\begin{itemize}
+    \item perceptron uses a hard decision,
+    \item logistic regression uses a soft probabilistic output,
+    \item perceptron is not differentiable at the threshold.
+\end{itemize}
+
+\section{Softmax Classification for Multi-Class Problems}
+
+\subsection{Motivation}
+
+When there are \(k\) classes, binary logistic regression is not enough.
+
+We define parameter matrix
+\[
+\Theta \in \mathbb{R}^{k\times(n+1)},
+\]
+where the \(i\)-th row \(\Theta_i^T\) corresponds to class \(i\).
+
+\subsection{Softmax Probabilities}
+
+For class \(i\),
+\[
+p(y=i\mid x;\Theta)=\phi_i
+=
+\frac{e^{\Theta_i^T x}}{\sum_{j=1}^k e^{\Theta_j^T x}}.
+\]
+
+The output of the classifier is
+\[
+h_\Theta(x)=
+\begin{bmatrix}
+\phi_1\\
+\phi_2\\
+\vdots\\
+\phi_k
+\end{bmatrix}.
+\]
+
+These probabilities satisfy
+\[
+\sum_{i=1}^k \phi_i = 1.
+\]
+
+\subsection{One-Hot Targets}
+
+The desired outputs are one-hot vectors such as
+\[
+\begin{bmatrix}
+1\\0\\0\\ \vdots \\0
+\end{bmatrix},
+\quad
+\begin{bmatrix}
+0\\1\\0\\ \vdots \\0
+\end{bmatrix},
+\quad \dots
+\]
+
+\subsection{Cross-Entropy Loss}
+
+The softmax cross-entropy loss is
+\[
+H(\Theta)
+=
+-\sum_{i=1}^m \log p(y=y^{(i)}\mid x^{(i)};\Theta).
+\]
+
+Equivalent one-hot form:
+\[
+H(\Theta)
+=
+-\sum_{i=1}^m \sum_{l=1}^k
+\mathbf{1}(y^{(i)}=l)\log
+\left(
+\frac{e^{\Theta_l^T x^{(i)}}}{\sum_{j=1}^k e^{\Theta_j^T x^{(i)}}}
+\right).
+\]
+
+\subsection{Gradient for One Sample}
+
+For one sample \((x^{(i)}, y^{(i)})\):
+
+If \(j=y^{(i)}\),
+\[
+\nabla_{\Theta_j}
+=
+-\left(1-\frac{e^{\Theta_j^T x^{(i)}}}{\sum_l e^{\Theta_l^T x^{(i)}}}\right)x^{(i)}.
+\]
+
+If \(j\neq y^{(i)}\),
+\[
+\nabla_{\Theta_j}
+=
+\frac{e^{\Theta_j^T x^{(i)}}}{\sum_l e^{\Theta_l^T x^{(i)}}}x^{(i)}.
+\]
+
+Then update by gradient descent:
+\[
+\Theta_j := \Theta_j - \alpha \nabla_{\Theta_j}.
+\]
+
+\subsection{Relation to Logistic Regression}
+
+When \(k=2\), softmax classification reduces to logistic regression.
+
+So logistic regression is the binary special case of softmax classification.
+
+\subsection{When to Use Softmax vs Multiple Binary Classifiers}
+
+\paragraph{Use softmax}
+when classes are mutually exclusive, e.g.:
+\begin{itemize}
+    \item dog,
+    \item cat,
+    \item bird.
+\end{itemize}
+
+\paragraph{Use multiple binary classifiers}
+when classes are not mutually exclusive, e.g.:
+\begin{itemize}
+    \item smiling,
+    \item wearing glasses,
+    \item wearing a hat.
+\end{itemize}
+
+\section{k-Nearest Neighbors (kNN)}
+
+\subsection{Parametric vs Non-parametric Models}
+
+Linear regression and logistic regression are parametric models: they learn a finite set of parameters.
+
+kNN is non-parametric:
+\begin{itemize}
+    \item it does not explicitly learn a compact parameterized model,
+    \item it stores the training data,
+    \item it makes local decisions based on nearby examples.
+\end{itemize}
+
+\subsection{Basic Idea}
+
+Given a test sample \(x\):
+\begin{enumerate}
+    \item compute distances from \(x\) to all training samples,
+    \item find the \(k\) nearest neighbors,
+    \item predict using their labels.
+\end{enumerate}
+
+For classification, prediction is usually by majority vote.
+
+\subsection{Definition of k Nearest Neighbors}
+
+The \(k\)-nearest neighbors of a record \(x\) are the \(k\) training points with the smallest distances to \(x\).
+
+\section{Distance Metrics in kNN}
+
+\subsection{Euclidean Distance}
+
+For two vectors \(p\) and \(q\),
+\[
+d(p,q)=\sqrt{\sum_i (p_i-q_i)^2}.
+\]
+
+\subsection{Hamming Distance}
+
+For two strings or equal-length symbolic vectors, Hamming distance is the number of positions where they differ.
+
+Example:
+\[
+\text{Hamming distance}(\text{cat}, \text{bat})=1.
+\]
+
+\section{Prediction Rule in kNN}
+
+\subsection{Majority Vote}
+
+The simplest rule is:
+\begin{itemize}
+    \item count the labels among the \(k\) nearest neighbors,
+    \item choose the majority class.
+\end{itemize}
+
+\subsection{Distance-Weighted Vote}
+
+A more refined method is to weight votes by distance:
+\[
+w=\frac{1}{d^2}.
+\]
+
+Closer neighbors therefore have more influence.
+
+\section{Choosing the Value of \(k\)}
+
+The value of \(k\) is important:
+
+\begin{itemize}
+    \item If \(k\) is too small, the classifier is sensitive to noise.
+    \item If \(k\) is too large, neighbors from other classes may dominate.
+\end{itemize}
+
+A standard way to choose \(k\) is by validation:
+\begin{enumerate}
+    \item try several candidate values of \(k\),
+    \item evaluate performance on validation data,
+    \item choose the best one.
+\end{enumerate}
+
+\section{Scaling Issues in kNN}
+
+kNN depends heavily on distances, so feature scaling is crucial.
+
+Example:
+\begin{itemize}
+    \item height may vary from \(1.5\)m to \(1.8\)m,
+    \item weight may vary from \(90\)lb to \(300\)lb,
+    \item income may vary from \(10\)K to \(1\)M.
+\end{itemize}
+
+Without normalization, one feature with large numeric range may dominate the distance computation.
+
+So feature standardization is especially important for kNN.
+
+\section{kNN: Advantages and Disadvantages}
+
+\subsection{Advantages}
+
+\begin{itemize}
+    \item Simple and intuitive.
+    \item No explicit training phase.
+    \item Can produce highly flexible decision boundaries.
+    \item Naturally captures local structure and feature interactions.
+\end{itemize}
+
+\subsection{Disadvantages}
+
+\begin{itemize}
+    \item High memory cost: must store all training samples.
+    \item High test-time computation cost: compare with all training samples.
+    \item Sensitive to irrelevant or redundant features.
+    \item Missing attributes are hard to handle.
+    \item Choice of distance metric is critical.
+\end{itemize}
+
+\section{Comparison of the Three Methods}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{>{\bfseries}m{3.0cm} m{3.5cm} m{6.3cm}}
+\toprule
+Method & Type & Main idea \\
+\midrule
+Linear Regression & Parametric regression & Fit a linear function to continuous targets \\
+\addlinespace
+Logistic Regression & Parametric classification & Use sigmoid/softmax to model class probabilities \\
+\addlinespace
+kNN & Non-parametric classification & Predict from the labels of nearby training samples \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Common Exam Points}
+
+Typical important points from this lecture include:
+\begin{itemize}
+    \item definition of supervised learning,
+    \item regression vs classification,
+    \item linear regression hypothesis and MSE loss,
+    \item matrix form and normal equation,
+    \item gradient descent / SGD / mini-batch updates,
+    \item why feature scaling is necessary,
+    \item ridge regression objective and solution,
+    \item logistic regression hypothesis and sigmoid function,
+    \item cross-entropy loss and likelihood interpretation,
+    \item why MSE is not ideal for logistic regression,
+    \item softmax classification and one-hot outputs,
+    \item relation between softmax and logistic regression,
+    \item kNN algorithm, distance metrics, and effect of \(k\).
+\end{itemize}
+
+\section{Compact Formula Sheet}
+
+\subsection*{Linear regression}
+\[
+h(x)=\theta^T x
+\]
+
+\subsection*{MSE loss}
+\[
+J(\theta)=\frac12\sum_{i=1}^m (h(x^{(i)})-y^{(i)})^2
+\]
+
+\subsection*{Normal equation}
+\[
+\hat{\theta}=(X^TX)^{-1}X^T\vec{y}
+\]
+
+\subsection*{Linear regression SGD update}
+\[
+\theta_j := \theta_j + \alpha (y^{(i)}-h(x^{(i)}))x_j^{(i)}
+\]
+
+\subsection*{Ridge regression}
+\[
+J(\theta)=\frac12\sum_{i=1}^m (\theta^T x^{(i)}-y^{(i)})^2+\frac{\lambda}{2}\|\theta\|_2^2
+\]
+
+\subsection*{Ridge closed-form}
+\[
+\hat{\theta}_{\text{ridge}}=(X^TX+\lambda I)^{-1}X^T\vec{y}
+\]
+
+\subsection*{Logistic regression}
+\[
+h(x)=g(\theta^T x)=\frac{1}{1+e^{-\theta^T x}}
+\]
+
+\subsection*{Sigmoid derivative}
+\[
+g'(z)=g(z)(1-g(z))
+\]
+
+\subsection*{Binary cross-entropy}
+\[
+H(\theta)=
+-\frac1m\sum_{i=1}^m
+\left[
+y^{(i)}\log h(x^{(i)})
++(1-y^{(i)})\log(1-h(x^{(i)}))
+\right]
+\]
+
+\subsection*{Logistic regression update}
+\[
+\theta_j := \theta_j + \alpha (y-h(x))x_j
+\]
+
+\subsection*{Softmax}
+\[
+p(y=i\mid x;\Theta)=
+\frac{e^{\Theta_i^T x}}{\sum_{j=1}^k e^{\Theta_j^T x}}
+\]
+
+\subsection*{Euclidean distance}
+\[
+d(p,q)=\sqrt{\sum_i (p_i-q_i)^2}
+\]
+
+\section{Final Summary}
+
+This lecture provides the first complete picture of supervised learning:
+
+\begin{itemize}
+    \item Linear regression solves continuous prediction problems using a linear hypothesis and MSE loss.
+    \item Gradient descent, SGD, and mini-batch learning are standard optimization tools.
+    \item Feature preprocessing and ridge regularization improve stability and generalization.
+    \item Logistic regression models binary class probabilities using the sigmoid function and cross-entropy loss.
+    \item Softmax extends logistic regression to multi-class classification.
+    \item kNN is a simple but powerful non-parametric classifier based on local neighborhoods.
+\end{itemize}
+
+Conceptually, the lecture builds the path:
+\[
+\text{supervised learning}
+\rightarrow
+\text{regression / classification}
+\rightarrow
+\text{linear models}
+\rightarrow
+\text{probabilistic classification}
+\rightarrow
+\text{non-parametric local decision methods}.
+\]
+
+\end{document}

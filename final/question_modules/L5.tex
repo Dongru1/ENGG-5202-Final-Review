@@ -1,0 +1,198 @@
+\section{Lecture 5: Naive Bayes}
+\subsection{Foundational Must-Know}
+\question{Q1. Multi-Select: Which statements about Naive Bayes are correct?}
+\begin{itemize}
+\item A. It models class priors and class-conditional likelihoods.
+\item B. It is a generative model rather than a purely discriminative one.
+\item C. Prediction can be based on $p(y)\prod_i p(x_i\mid y)$ up to normalization.
+\item D. It models only the maximum margin between classes.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because Naive Bayes models $p(y)$ and $p(x\mid y)$ and then applies Bayes' rule for prediction. D is false because margin maximization is associated with SVM, not Naive Bayes.
+\end{itemize}
+\question{Q2. True or False: Naive Bayes assumes features are conditionally independent given the class.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} That is the core simplifying assumption.
+\end{itemize}
+\question{Q3. Short Answer: Why can the evidence term $p(x)$ be ignored in MAP prediction?}
+\begin{itemize}
+\item \textbf{Answer:} It does not depend on the candidate class $y$.
+\item \textbf{Rationale:} It cancels in the argmax.
+\end{itemize}
+\question{Q4. Calculation: If 60 of 100 training samples are positive, what is $p(y=1)$?}
+\begin{itemize}
+\item \textbf{Answer:} $0.6$.
+\item \textbf{Rationale:} Prior is estimated by class frequency.
+\end{itemize}
+\question{Q5. True or False: Laplace smoothing changes both numerator and denominator.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} Otherwise the estimate is inconsistent.
+\end{itemize}
+\question{Q6. Multi-Select: What are the main purposes and effects of Laplace smoothing?}
+\begin{itemize}
+\item A. It prevents zero conditional probabilities for unseen events.
+\item B. It changes both numerator and denominator of the estimate.
+\item C. It can make rare events less brittle numerically.
+\item D. It forces the class priors to become equal.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because smoothing adds pseudo-counts that stabilize estimates and avoid zeroing out an entire class score. D is false because smoothing conditional probabilities does not automatically equalize class priors.
+\end{itemize}
+\question{Q7. True or False: Gaussian Naive Bayes is designed for continuous features.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} It models each feature with a Gaussian class-conditional distribution.
+\end{itemize}
+\question{Q8. Multi-Select: Which statements about evaluation on highly imbalanced data are correct?}
+\begin{itemize}
+\item A. Accuracy can be misleading.
+\item B. Precision and recall usually deserve separate inspection.
+\item C. F1 can be more informative than accuracy alone.
+\item D. Accuracy alone is always sufficient if the dataset is large.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because imbalanced classification requires metrics that reveal minority-class performance. D is false because large sample size does not remove the imbalance problem.
+\end{itemize}
+\question{Q9. Short Answer: Why is Naive Bayes called "naive"?}
+\begin{itemize}
+\item \textbf{Answer:} It assumes conditional independence among features given the class.
+\item \textbf{Rationale:} That assumption is usually unrealistic.
+\end{itemize}
+\question{Q10. Short Answer: What is the log-form decision rule used for?}
+\begin{itemize}
+\item \textbf{Answer:} Numerical stability and turning products into sums.
+\item \textbf{Rationale:} Direct probability products can underflow.
+\end{itemize}
+\subsection{Advanced Understanding / Calculation}
+\question{Q11. Formula: Write the log-form Naive Bayes prediction rule.}
+\begin{itemize}
+\item \textbf{Answer:} $\hat y=\arg\max_y\left[\log p(y)+\sum_i\log p(x_i\mid y)\right]$.
+\item \textbf{Rationale:} This is the stable computation form.
+\end{itemize}
+\question{Q12. Calculation: If spam prior is $0.3$, spam likelihood is $0.5$, ham prior is $0.7$, and ham likelihood is $0.1$, which class wins?}
+\begin{itemize}
+\item \textbf{Answer:} Spam.
+\item \textbf{Rationale:} $0.3\cdot0.5=0.15$ is larger than $0.7\cdot0.1=0.07$.
+\end{itemize}
+\question{Q13. Calculation: For class-0 samples $\{1,2,3\}$, what is the Gaussian mean estimate?}
+\begin{itemize}
+\item \textbf{Answer:} $2$.
+\item \textbf{Rationale:} It is the sample average.
+\end{itemize}
+\question{Q14. True or False: Shared covariance in GDA leads to a linear boundary.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The quadratic terms cancel in the log-posterior difference.
+\end{itemize}
+\question{Q15. Conceptual: Why can Naive Bayes work well even when independence is false?}
+\begin{itemize}
+\item \textbf{Answer:} Good classification often needs only roughly correct posterior ranking, not perfectly accurate probabilities.
+\item \textbf{Rationale:} The MAP rule can still succeed under approximate assumptions.
+\end{itemize}
+\question{Q16. Calculation: If TP=80, FP=10, and FN=20, what are precision and recall?}
+\begin{itemize}
+\item \textbf{Answer:} Precision $=80/90\approx0.889$, recall $=80/100=0.8$.
+\item \textbf{Rationale:} Use the standard formulas.
+\end{itemize}
+\question{Q17. True or False: Multinomial Naive Bayes is often used for text classification.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} It matches count-based word features.
+\end{itemize}
+\question{Q18. Conceptual: Why can a very strong prior dominate prediction even when likelihood favors another class slightly?}
+\begin{itemize}
+\item \textbf{Answer:} MAP multiplies likelihood by prior, so a large prior can outweigh weak evidence.
+\item \textbf{Rationale:} Prediction uses both prior belief and observed evidence.
+\end{itemize}
+\question{Q19. Short Answer: When can Gaussian Naive Bayes fail relative to a full Gaussian discriminant model?}
+\begin{itemize}
+\item \textbf{Answer:} When feature correlations matter.
+\item \textbf{Rationale:} Gaussian NB assumes conditional independence, effectively diagonal covariance.
+\end{itemize}
+\question{Q20. True or False: ROC / AUC can still be useful under class imbalance.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} They consider TPR and FPR rather than raw accuracy only.
+\end{itemize}
+\subsection{Common Pitfalls / Trap Questions}
+\question{Q21. True or False: Without smoothing, one zero conditional probability can force a whole class score to zero.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} The Naive Bayes score is a product of terms.
+\end{itemize}
+\question{Q22. Multi-Select: If an unseen word appears in the spam class model with no smoothing, what can happen to the spam score?}
+\begin{itemize}
+\item A. The multiplicative spam score can become zero.
+\item B. In log-space, the corresponding term can behave like $-\infty$.
+\item C. The spam posterior numerator can collapse even if other words strongly favor spam.
+\item D. The model automatically ignores the unseen word with no consequence.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} A, B, and C are correct because a zero conditional probability kills the direct product and produces an extreme log penalty. D is false because ignoring the word requires smoothing or a deliberate modeling choice.
+\end{itemize}
+\question{Q23. True or False: For Bernoulli features, Laplace smoothing adds 1 to the numerator and 2 to the denominator.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} There are two possible outcomes.
+\end{itemize}
+\question{Q24. True or False: A classifier predicting every sample as the majority class can still have high accuracy on imbalanced data.}
+\begin{itemize}
+\item \textbf{Answer:} True.
+\item \textbf{Rationale:} This is exactly why accuracy can be misleading.
+\end{itemize}
+\question{Q25. Calculation: If the posterior score for class 1 is $0.6$, does MAP choose class 1 under equal costs?}
+\begin{itemize}
+\item \textbf{Answer:} Yes.
+\item \textbf{Rationale:} The higher posterior wins.
+\end{itemize}
+\question{Q26. True or False: Class balance alone makes Laplace smoothing unnecessary.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} A specific feature-class combination can still be absent.
+\end{itemize}
+\question{Q27. Short Answer: What can happen if feature scales differ greatly under Gaussian Naive Bayes?}
+\begin{itemize}
+\item \textbf{Answer:} Large-variance features can dominate the decision unfairly.
+\item \textbf{Rationale:} Scale affects Gaussian density shape and numerical stability.
+\end{itemize}
+\question{Q28. True or False: Precision 0.9 and recall 0.3 means 90\% of actual positives were found.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Recall, not precision, measures coverage of actual positives.
+\end{itemize}
+\question{Q29. Short Answer: Why is log-form preferred even when smoothing is used?}
+\begin{itemize}
+\item \textbf{Answer:} Because many small nonzero probabilities can still underflow when multiplied directly.
+\item \textbf{Rationale:} Logs remain numerically stable.
+\end{itemize}
+\question{Q30. True or False: High accuracy alone is enough to validate a Naive Bayes model on imbalanced data.}
+\begin{itemize}
+\item \textbf{Answer:} False.
+\item \textbf{Rationale:} Precision, recall, F1, and ROC / AUC may tell a very different story.
+\end{itemize}
+\subsection{Original Midterm Multi-Select}
+\question{Q31. \midtermtag\ Multi-Select: Select the true statements about Bayes decision theory.}
+\begin{itemize}
+\item A. The risk for a decision rule is the average loss over the training points that are in class $C$.
+\item B. Under 0-1 loss, the Bayes decision boundary is simply the set of points where $P(X=x\mid Y=0)=P(X=x\mid Y=1)$.
+\item C. If the Bayes risk is nonzero in a two-class classification problem, then the class distributions must overlap.
+\item D. There exists a loss function for which the Bayes decision rule might select the class with lower posterior probability.
+\item \textbf{Answer:} C, D
+\item \textbf{Rationale:} This is an original midterm-style question. C is correct because nonzero Bayes risk under optimal classification implies ambiguity due to overlap. D is correct because unequal losses can shift the optimal decision away from the highest posterior class. A and B are false as stated.
+\end{itemize}
+\question{Q32. \midtermtag\ Multi-Select: Which of the following statements are true about ROC curves for binary classification?}
+\begin{itemize}
+\item A. ROC curves are monotonically non-decreasing.
+\item B. The area under a ROC curve is always at least 0.5.
+\item C. The ideal classifier has a ROC curve that passes through the top-left corner $(0,1)$.
+\item D. ROC curves are a practical aid to choosing an operating point or loss trade-off.
+\item \textbf{Answer:} A, C, D
+\item \textbf{Rationale:} This is an original midterm-style question. A is correct because lowering the threshold cannot reduce both TPR and FPR in the standard construction. C is correct because the perfect classifier reaches zero false positives and unit true positives. D is correct because ROC analysis helps compare trade-offs. B is false because a classifier can perform worse than random.
+\end{itemize}
+\question{Q33. \midtermtag\ Multi-Select: Which of the following statements about the Naive Bayes classifier are correct?}
+\begin{itemize}
+\item A. Naive Bayes is based on Bayes' theorem and assumes that features are conditionally independent given the class label.
+\item B. Naive Bayes can handle continuous features, often by assuming Gaussian class-conditional densities.
+\item C. Naive Bayes is a generative model that models $P(X,Y)$ through $P(Y)$ and $P(X\mid Y)$.
+\item D. In text classification, Naive Bayes can only use Bag-of-Words and cannot use TF-IDF-like features.
+\item \textbf{Answer:} A, B, C
+\item \textbf{Rationale:} This is an original midterm-style question. A, B, and C are standard Naive Bayes facts. D is false because alternative feature representations can still be used in practice, even if the textbook multinomial model is most natural for counts.
+\end{itemize}

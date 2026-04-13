@@ -1,0 +1,122 @@
+\section{Lecture 10: HMM}
+
+\subsection{Core Setup}
+HMM: $\lambda=(A,B,\pi)$.
+States $Q=\{1,\dots,N\}$, transitions $a_{ij}=P(q_t=j\mid q_{t-1}=i)$, emissions $b_j(v_k)=P(o_t=v_k\mid q_t=j)$, initials $\pi_i=P(q_1=i)$.
+
+\subsection{Assumptions}
+First-order Markov:
+\[
+P(q_t\mid q_1,\dots,q_{t-1})=P(q_t\mid q_{t-1}).
+\]
+Output independence:
+\[
+P(o_t\mid q_{1:T},o_{1:T})=P(o_t\mid q_t).
+\]
+
+\subsection{Joint Probability}
+For hidden path $Q=(q_1,\dots,q_T)$ and observations $O=(o_1,\dots,o_T)$:
+\[
+P(O,Q\mid\lambda)=\pi_{q_1}\Big(\prod_{t=1}^T b_{q_t}(o_t)\Big)\Big(\prod_{t=2}^T a_{q_{t-1}q_t}\Big).
+\]
+
+\subsection{Forward Algorithm}
+\[
+\alpha_t(j)=P(o_1,\dots,o_t,q_t=j\mid\lambda).
+\]
+Init: $\alpha_1(j)=\pi_jb_j(o_1)$.
+Recursion:
+\[
+\alpha_t(j)=\left[\sum_{i=1}^N \alpha_{t-1}(i)a_{ij}\right]b_j(o_t).
+\]
+Termination:
+\[
+P(O\mid\lambda)=\sum_{j=1}^N \alpha_T(j).
+\]
+
+\subsection{Forward Solve Template}
+Make a time-by-state table. First column: $\alpha_1(j)=\pi_jb_j(o_1)$. Each later entry is "sum over previous states, then multiply by current emission." Final likelihood is the sum of the last column.
+
+\subsection{Backward Algorithm}
+\[
+\beta_t(i)=P(o_{t+1},\dots,o_T\mid q_t=i,\lambda).
+\]
+Init: $\beta_T(i)=1$.
+Recursion:
+\[
+\beta_t(i)=\sum_{j=1}^N a_{ij}b_j(o_{t+1})\beta_{t+1}(j).
+\]
+Also:
+\[
+P(O\mid\lambda)=\sum_{j=1}^N \pi_jb_j(o_1)\beta_1(j).
+\]
+
+\subsection{Posterior Quantities}
+State posterior:
+\[
+\gamma_t(j)=P(q_t=j\mid O,\lambda)=\frac{\alpha_t(j)\beta_t(j)}{P(O\mid\lambda)}.
+\]
+Transition posterior:
+\[
+\xi_t(i,j)=P(q_t=i,q_{t+1}=j\mid O,\lambda)
+=\frac{\alpha_t(i)a_{ij}b_j(o_{t+1})\beta_{t+1}(j)}{P(O\mid\lambda)}.
+\]
+
+\subsection{Viterbi Decoding}
+Best path:
+\[
+Q^*=\arg\max_Q P(Q,O\mid\lambda).
+\]
+DP variable:
+\[
+v_t(j)=\max_{q_1,\dots,q_{t-1}}P(q_1,\dots,q_{t-1},o_{1:t},q_t=j\mid\lambda).
+\]
+Init: $v_1(j)=\pi_jb_j(o_1)$.
+Recursion:
+\[
+v_t(j)=\max_i\big[v_{t-1}(i)a_{ij}\big]b_j(o_t),
+\qquad
+\mathrm{bt}_t(j)=\arg\max_i v_{t-1}(i)a_{ij}.
+\]
+Backtrack using $\mathrm{bt}$.
+
+\subsection{Viterbi Solve Template}
+Use the same table shape as forward, but replace each sum by a max and record the winning predecessor in a backpointer table. Final step: choose the largest score in the last column and backtrack.
+
+\subsection{Baum-Welch / EM}
+E-step: compute $\alpha,\beta,\gamma,\xi$.
+M-step:
+\[
+\hat\pi_i=\gamma_1(i),
+\qquad
+\hat a_{ij}=\frac{\sum_{t=1}^{T-1}\xi_t(i,j)}{\sum_{t=1}^{T-1}\gamma_t(i)},
+\]
+\[
+\hat b_j(v_k)=\frac{\sum_{t=1}^{T}\mathbf{1}(o_t=v_k)\gamma_t(j)}{\sum_{t=1}^{T}\gamma_t(j)}.
+\]
+
+\subsection{Baum-Welch Solve Template}
+One EM round: run forward-backward, compute
+\[
+\gamma_t(j)=\frac{\alpha_t(j)\beta_t(j)}{P(O\mid\lambda)},
+\qquad
+\xi_t(i,j)=\frac{\alpha_t(i)a_{ij}b_j(o_{t+1})\beta_{t+1}(j)}{P(O\mid\lambda)},
+\]
+then normalize expected transition counts to update $A$, state occupancies to update $B$, and set $\pi=\gamma_1$.
+
+\subsection{Filtering}
+Belief $b_t(j)=P(q_t=j\mid o_{1:t})$.
+Predict:
+\[
+\bar b_t(j)=\sum_i a_{ij}b_{t-1}(i).
+\]
+Update:
+\[
+b_t(j)=\frac{b_j(o_t)\bar b_t(j)}{\sum_k b_k(o_t)\bar b_t(k)}.
+\]
+
+\subsection{Filtering Solve Template}
+Each time step has three lines: predict, multiply by observation likelihood, normalize so probabilities sum to 1. This is the quickest way to solve the umbrella-style exam questions.
+
+\subsection{Exam Pitfalls}
+Forward uses sum, Viterbi uses max; pointwise $\arg\max_j\gamma_t(j)$ is not necessarily a valid Viterbi path; transition updates normalize over $t=1,\dots,T-1$; filtering uses only past observations; practical code often needs log-space / scaling to avoid underflow.

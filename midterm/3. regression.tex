@@ -1,0 +1,339 @@
+% supervised_lr_logr_knn_en.tex
+% Suggested packages in the main preamble:
+% \usepackage{amsmath,amssymb,bm}
+
+\section{Supervised Learning: Linear Regression, Logistic Regression, and kNN}
+
+\subsection{Supervised Learning: Problem Setup}
+
+\begin{itemize}
+    \item if $y$ are continuous, the learning is a \textbf{regression} problem
+    \item if $y$ can take a small number of discrete values (classes), it is a \textbf{classification} problem.
+    \item Process for supervised learning: \textbf{Define the problem} $\rightarrow$ \textbf{Choose a function parametric form} $\rightarrow$ \textbf{Choose a cost function} $\rightarrow$ \textbf{Optimize the cost function w.r.t. params.} $\rightarrow$ \textbf{Fix params. test unseen samples}
+\end{itemize}
+
+\subsection{Linear Regression}
+\subsubsection{Model}
+Linear regression approximates the target as a linear function of the features. Using the common convention
+\(x_0=1\) (bias term), let \(\bm{x}\in\mathbb{R}^{n+1}\) and \(\bm{\theta}\in\mathbb{R}^{n+1}\). The hypothesis is
+\[
+  h_{\bm{\theta}}(\bm{x})=\bm{\theta}^{\top}\bm{x}.
+\]
+
+\subsubsection{Mean Squared Error (MSE) Objective}
+A standard choice is the MSE (often normalized by \(m\)):
+\[
+  J(\bm{\theta})=\frac{1}{2m}\sum_{i=1}^{m}\Big(h_{\bm{\theta}}(\bm{x}^{(i)})-y^{(i)}\Big)^2,
+  \qquad
+  \min_{\bm{\theta}} J(\bm{\theta}).
+\]
+In matrix form, define the design matrix \(X\in\mathbb{R}^{m\times(n+1)}\) (row \(i\) is \((\bm{x}^{(i)})^\top\))
+and \(\bm{y}\in\mathbb{R}^{m}\). Then $J(\bm{\theta})=\frac{1}{2m}\lVert X\bm{\theta}-\bm{y}\rVert_2^2.$
+
+\subsubsection{Closed-Form Solution (Normal Equation)}
+Setting the gradient to zero yields the normal equation $ X^{\top}X\bm{\theta}=X^{\top}\bm{y}.$
+
+If \(X^{\top}X\) is invertible, the solution is $\bm{\theta}^{*}=(X^{\top}X)^{-1}X^{\top}\bm{y}.$
+
+This works because the least-squares objective is a convex quadratic function with a global minimum.
+
+\subsubsection{Gradient Descent}
+Gradient descent iteratively updates parameters to reduce \(J(\bm{\theta})\):
+\[
+  \bm{\theta}\leftarrow \bm{\theta}-\alpha\nabla_{\bm{\theta}}J(\bm{\theta}),
+\]
+where \(\alpha>0\) is the learning rate.
+A common stochastic update for a single sample \((\bm{x}^{(i)},y^{(i)})\) is
+\[
+  \theta_j \leftarrow \theta_j + \alpha\Big(y^{(i)}-h_{\bm{\theta}}(\bm{x}^{(i)})\Big)x^{(i)}_j,
+  \qquad \forall j.
+\]
+
+\paragraph{Batch vs.\ SGD vs.\ Mini-batch.}
+\begin{itemize}
+  \item \textbf{Batch GD:} uses all \(m\) samples each step (stable but expensive per iteration).
+  \item \textbf{SGD:} uses one sample per step (fast but noisy; may oscillate near optimum).
+  \item \textbf{Mini-batch SGD:} uses a small batch \(B\) (faster than batch, more stable than SGD).
+\end{itemize}
+
+\subsubsection{Ridge Regression (L2 Regularization)}
+When \(m<n\) or \(X^{\top}X\) is singular/ill-conditioned, least squares can be unstable and may overfit.
+Ridge regression adds an L2 penalty:
+\[
+  \min_{\bm{\theta}}\;
+  J(\bm{\theta})=
+  \frac{1}{2m}\sum_{i=1}^{m}\big(\bm{\theta}^{\top}\bm{x}^{(i)}-y^{(i)}\big)^2
+  +\frac{\lambda}{2}\lVert\bm{\theta}\rVert_2^2.
+\]
+The closed-form ridge solution is $\hat{\bm{\theta}}_{\text{ridge}}=
+  \big(X^{\top}X+\lambda I\big)^{-1}X^{\top}\bm{y}$
+
+Intuitively, ridge regression encourages smaller parameter magnitudes, favoring simpler solutions and reducing overfitting. Gradient descent for one training sample: $\theta_j := \theta_j + \alpha\bigl(y^{(i)} - h(x^{(i)})\bigr)x_j^{(i)} - \lambda \alpha \theta_j$
+
+\subsection{Logistic Regression (Binary Classification)}
+\subsubsection{Sigmoid Hypothesis}
+For binary labels \(y\in\{0,1\}\), logistic regression uses the \textbf{sigmoid function}
+\[
+  h_{\bm{\theta}}(\bm{x})=g(\bm{\theta}^{\top}\bm{x}),
+  \qquad
+  g(z)=\frac{1}{1+e^{-z}},
+\]
+which maps \((-\infty,\infty)\) to \([0,1]\).
+
+Derivative of $g(z)$:
+
+\[
+\begin{aligned}
+g'(z)
+&= \frac{d}{dz}\,\frac{1}{1+e^{-z}} = \frac{1}{(1+e^{-z})^2}\,(e^{-z}) = \frac{1}{1+e^{-z}}\left(1-\frac{1}{1+e^{-z}}\right) \\
+&= g(z)\bigl(1-g(z)\bigr).
+\end{aligned}
+\]
+
+The output can be interpreted as a probability/confidence:
+\[
+  P(y=1\mid \bm{x};\bm{\theta})=h_{\bm{\theta}}(\bm{x}),\qquad
+  P(y=0\mid \bm{x};\bm{\theta})=1-h_{\bm{\theta}}(\bm{x}).
+\]
+For one sample, the conditional likelihood can be written compactly:
+\[
+  p(y\mid \bm{x};\bm{\theta})=\big(h_{\bm{\theta}}(\bm{x})\big)^y\big(1-h_{\bm{\theta}}(\bm{x})\big)^{1-y}.
+\]
+
+\subsubsection{Log-Likelihood and Binary Cross-Entropy (BCE)}
+Assuming i.i.d.\ samples, the log-likelihood over the dataset is
+\[
+  \ell(\bm{\theta})=\sum_{i=1}^{m}\Big(
+  y^{(i)}\log h_{\bm{\theta}}(\bm{x}^{(i)})+(1-y^{(i)})\log(1-h_{\bm{\theta}}(\bm{x}^{(i)}))
+  \Big).
+\]
+Maximizing \(\ell\) is equivalent to minimizing the negative log-likelihood, i.e., BCE: $H(\bm{\theta})=-\frac{1}{m}\ell(\bm{\theta}).$
+
+\subsubsection{Gradient Ascent / Descent Updates}
+For a single sample \((\bm{x},y)\), the gradient has the simple form
+\[
+  \frac{\partial \ell}{\partial \theta_j}=\big(y-h_{\bm{\theta}}(\bm{x})\big)x_j.
+\]
+Thus, mini-batch stochastic \textbf{gradient ascent} to maximize \(\ell\) is
+\[
+  \theta_j \leftarrow \theta_j + \alpha \sum_{i\in B}\big(y^{(i)}-h_{\bm{\theta}}(\bm{x}^{(i)})\big)x^{(i)}_j,
+\]
+or equivalently, \textbf{gradient descent} on \(H(\bm{\theta})\).
+
+\paragraph{Decision Boundary vs.\ Function Response.}
+For logistic regression, a typical threshold is \(h_{\bm{\theta}}(\bm{x})=0.5\), which corresponds to $\bm{\theta}^{\top}\bm{x}=0.$
+
+Therefore, linear logistic models produce linear decision boundaries (\textbf{separating hyperplanes}), while the function response
+\(h_{\bm{\theta}}(\bm{x})\) varies smoothly over the feature space.
+
+\subsubsection{Hard Threshold: Perceptron}
+A hard-bounding alternative to sigmoid is
+\[
+  g(z)=
+  \begin{cases}
+    1, & z\ge 0\\
+    0, & z<0
+  \end{cases},
+\qquad
+h(\bm{x})=g(\bm{\theta}^{\top}\bm{x}),
+\]
+which is not differentiable and requires specialized update rules (perceptron learning).
+
+\subsection{Softmax Classification (Multi-class)}
+For \(K\) mutually exclusive classes, softmax estimates class probabilities.
+We use the same bias trick as before by assuming \(x_0=1\). Hence
+\(\bm{x}\in\mathbb{R}^{n+1}\) and \(\Theta\in\mathbb{R}^{K\times(n+1)}\),
+where the \(i\)-th row \(\Theta_i^\top\) contains the parameters of class \(i\).
+
+\subsubsection{Model (Softmax Function)}
+Define the \emph{logit} (linear score) for class \(i\) as $z_i = \Theta_i^\top \bm{x}.$
+
+The softmax probabilities are
+\[
+  p(y=i\mid \bm{x};\Theta)=\phi_i
+  =\frac{\exp(\Theta_i^{\top}\bm{x})}{\sum_{j=1}^{K}\exp(\Theta_j^{\top}\bm{x})},
+  \qquad
+  \sum_{i=1}^{K}\phi_i=1.
+\]
+The hypothesis outputs a \(K\)-dimensional probability vector
+\[
+  h_{\Theta}(\bm{x})=[\phi_1,\phi_2,\ldots,\phi_K]^{\top}.
+\]
+Prediction is usually made by
+\[
+  \hat{y}=\arg\max_{i\in\{1,\dots,K\}} \phi_i
+  \;=\;\arg\max_{i\in\{1,\dots,K\}} z_i.
+\]
+
+\subsubsection{Cross-Entropy Objective (Negative Log-Likelihood)}
+Let the ground-truth label for sample \(i\) be \(y^{(i)}\in\{1,\dots,K\}\).
+Using one-hot targets, the multi-class cross-entropy can be written as
+\[
+  H(\Theta)
+  = -\sum_{i=1}^{m}\log p\bigl(y=y^{(i)}\mid \bm{x}^{(i)};\Theta\bigr).
+\]
+Equivalently, if we denote the one-hot vector by
+\(\bm{t}^{(i)}\in\{0,1\}^K\) with \(t^{(i)}_k=\mathbf{1}\{y^{(i)}=k\}\), then
+\[
+  H(\Theta)
+  = -\sum_{i=1}^m \sum_{k=1}^K t^{(i)}_k \log \phi_k^{(i)}
+  = -\sum_{i=1}^m \log \phi_{y^{(i)}}^{(i)}.
+\]
+
+\subsubsection{Gradients (Single Sample)}
+Consider one sample \((\bm{x},y)\). Let \(\bm{p}=[p_1,\dots,p_K]^\top\)
+be the softmax output and let \(\bm{e}_y\) be the one-hot vector for class \(y\).
+Then the gradient w.r.t.\ the \(j\)-th class parameter row \(\Theta_j\) is $\nabla_{\Theta_j} H = (p_j - \mathbf{1}\{y=j\})\,\bm{x}.$
+
+In the piecewise form used in the lecture notes:
+\[
+  \nabla_{\Theta_j} H =
+  \begin{cases}
+    -(1-p_j)\,\bm{x}, & j=y,\\
+    p_j\,\bm{x}, & j\neq y.
+  \end{cases}
+\]
+\textbf{Interpretation.} The ground-truth class parameters are pulled toward
+\(\bm{x}\) (since \(p_y-1<0\)), while all other classes are pushed away from
+\(\bm{x}\) (since \(p_j>0\)).
+
+\subsubsection{Gradient Derivation Sketch (Single Sample)}
+Consider a single training sample \((\bm{x},y)\), where \(y\in\{1,\dots,K\}\).
+The (single-sample) cross-entropy loss is
+\[
+  H(\Theta) = -\log p(y\mid \bm{x};\Theta)
+  = -\log \frac{\exp(\Theta_y^\top \bm{x})}{\sum_{l=1}^K \exp(\Theta_l^\top \bm{x})}.
+\]
+Rewrite it as $H(\Theta) = -\Theta_y^\top \bm{x} + \log\Big(\sum_{l=1}^K \exp(\Theta_l^\top \bm{x})\Big).$
+
+Take gradient w.r.t.\ the \(j\)-th parameter row \(\Theta_j\):
+\[
+  \nabla_{\Theta_j} H(\Theta)
+  = -\nabla_{\Theta_j}(\Theta_y^\top \bm{x})
+  + \nabla_{\Theta_j}\log\Big(\sum_{l=1}^K \exp(\Theta_l^\top \bm{x})\Big).
+\]
+For the first term,
+\[
+  \nabla_{\Theta_j}(\Theta_y^\top \bm{x})
+  =
+  \begin{cases}
+    \bm{x}, & j=y,\\
+    \bm{0}, & j\neq y,
+  \end{cases}
+  \quad\Rightarrow\quad
+  -\nabla_{\Theta_j}(\Theta_y^\top \bm{x})
+  =
+  \begin{cases}
+    -\bm{x}, & j=y,\\
+    \bm{0}, & j\neq y.
+  \end{cases}
+\]
+For the second term, let \(S=\sum_{l=1}^K \exp(\Theta_l^\top \bm{x})\). Then
+\[
+  \nabla_{\Theta_j}\log S
+  = \frac{1}{S}\nabla_{\Theta_j}S
+  = \frac{1}{S}\nabla_{\Theta_j}\exp(\Theta_j^\top \bm{x})
+  = \frac{\exp(\Theta_j^\top \bm{x})}{\sum_{l=1}^K \exp(\Theta_l^\top \bm{x})}\,\bm{x}.
+\]
+Recognize the softmax probability $p_j = \frac{\exp(\Theta_j^\top \bm{x})}{\sum_{l=1}^K \exp(\Theta_l^\top \bm{x})},$
+
+so $\nabla_{\Theta_j}\log\Big(\sum_{l=1}^K \exp(\Theta_l^\top \bm{x})\Big) = p_j\,\bm{x}.$
+
+Combining both parts yields
+\[
+  \nabla_{\Theta_j} H(\Theta)
+  =
+  \begin{cases}
+    -\bm{x} + p_j\bm{x} = -(1-p_j)\bm{x}, & j=y,\\
+    p_j\bm{x}, & j\neq y,
+  \end{cases}
+\]
+or equivalently,
+\[
+  \nabla_{\Theta_j} H(\Theta) = (p_j - \mathbf{1}\{y=j\})\,\bm{x}.
+\]
+\subsubsection{Gradient Descent Update}
+Using learning rate \(\alpha>0\), gradient descent updates each row:
+\[
+  \Theta_j \leftarrow \Theta_j - \alpha \nabla_{\Theta_j} H,
+  \qquad j=1,\dots,K.
+\]
+For a mini-batch \(B\), sum (or average) the gradients over \(i\in B\).
+
+\subsubsection{Augmented Input (Bias Trick)}
+To explicitly include a bias term \(b_j\) for each class,
+write \(z_j=w_j^\top \bm{x}_{\text{raw}} + b_j\).
+This is equivalent to using an augmented input
+\[
+  \tilde{\bm{x}}=
+  \begin{bmatrix}
+    1\\ \bm{x}_{\text{raw}}
+  \end{bmatrix},
+  \qquad
+  \Theta_j=
+  \begin{bmatrix}
+    b_j\\ w_j
+  \end{bmatrix},
+  \quad\text{so that}\quad
+  \Theta_j^\top \tilde{\bm{x}} = b_j + w_j^\top \bm{x}_{\text{raw}}.
+\]
+
+\subsubsection{Relation to Logistic Regression}
+When \(K=2\), softmax reduces to a logistic form (after removing the
+overparameterization by shifting both rows by the same vector). In particular,
+the probability of class 1 can be written as a sigmoid function of a single
+linear score.
+
+\subsubsection{When to Use Softmax vs.\ Multiple Binary Classifiers}
+\begin{itemize}
+  \item Use a \(K\)-class softmax classifier when classes are \textbf{mutually exclusive}
+  (single-label), e.g., \{cat, dog, bird\}.
+  \item Use \(K\) independent binary classifiers when labels are \textbf{not mutually exclusive}
+  (multi-label), e.g., \{smiling, wearing-hat, wearing-glasses\}.
+\end{itemize}
+
+\subsection{k-Nearest Neighbors (kNN) Classifier}
+\subsubsection{Parametric vs.\ Non-parametric}
+Linear/logistic/softmax models are \textbf{parametric} (learn a finite set of parameters).
+kNN is \textbf{non-parametric} and often called a \textbf{lazy learner}: it does not build an explicit model during
+training, but defers computation to test time.
+
+\subsubsection{kNN Procedure}
+To classify an unseen sample \(\bm{x}\):
+\begin{enumerate}
+  \item Choose a distance metric.
+  \item Compute distances from \(\bm{x}\) to all training samples.
+  \item Retrieve the \(k\) nearest neighbors (smallest distances).
+  \item Predict the class using neighbor labels (e.g., majority vote or distance-weighted vote).
+\end{enumerate}
+
+\subsubsection{Distance Metrics}
+\paragraph{Euclidean distance.}
+For \(\bm{p},\bm{q}\in\mathbb{R}^d\),
+\[
+  d(\bm{p},\bm{q})=\sqrt{\sum_{i=1}^{d}(p_i-q_i)^2}.
+\]
+\paragraph{Hamming distance.}
+For equal-length discrete strings, the Hamming distance is the number of mismatched positions.
+
+\subsubsection{Voting Rules}
+\begin{itemize}
+  \item \textbf{Majority vote:} predict the most frequent class among the \(k\) neighbors.
+  \item \textbf{Distance-weighted vote:} weight each neighbor by distance, e.g.,
+  \[
+    w=\frac{1}{d^2}.
+  \]
+\end{itemize}
+
+\subsubsection{Choosing \(k\) and Feature Scaling}
+\begin{itemize}
+  \item If \(k\) is too small, kNN is sensitive to noise (high variance).
+  \item If \(k\) is too large, neighbors may include other classes (high bias).
+  \item Distance-based methods are sensitive to feature scale; standardization/normalization is often necessary.
+\end{itemize}
+
+\subsubsection{Pros and Cons of kNN}
+\textbf{Advantages:} simple; can produce arbitrarily shaped decision boundaries; local decisions can implicitly
+handle feature interactions.\\
+\textbf{Disadvantages:} expensive at test time (must store all training samples and compute many distances);
+choice of distance metric is critical; redundant features can harm performance; missing attributes are difficult to handle.
