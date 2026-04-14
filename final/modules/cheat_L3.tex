@@ -83,5 +83,8 @@ Distances include Euclidean, Manhattan, and cosine. Small $k$: low bias, high va
 \subsection{Parametric vs Nonparametric}
 Linear regression, logistic regression, and softmax are parametric. kNN is nonparametric: high memory, slow prediction, flexible local decision boundaries.
 
+\subsection{MCQ / T-F Memory}
+Linear regression outputs unbounded real values; logistic outputs $(0,1)$ probabilities; softmax outputs class probabilities summing to $1$ for mutually exclusive classes. Logistic regression stays linear in parameters and has a linear boundary unless features are expanded first. Normal equation is closed-form but can fail when $X^TX$ is singular; ridge or pseudoinverse can help. Feature scaling is crucial for kNN and gradient methods, much less for the normal equation. Softmax suits single-label multi-class tasks; separate sigmoids / one-vs-rest suit multi-label tasks. Small $k$ gives low bias / high variance; large $k$ gives high bias / low variance.
+
 \subsection{Exam Pitfalls}
 Normal equation can fail when $X^TX$ is singular; MSE is not ideal for logistic regression; feature scaling matters much more for gradient descent and kNN than for the normal equation; logistic probability output is not the same thing as a confident classification; very small $k$ overfits and very large $k$ underfits.

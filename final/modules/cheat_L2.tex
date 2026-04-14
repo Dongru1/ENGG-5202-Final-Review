@@ -54,5 +54,8 @@ Stop if: pure node, too few samples, max depth, or gain too small. Deep tree: lo
 \subsection{Pros / Cons}
 Pros: interpretable, mixed feature types, little preprocessing. Cons: greedy, unstable, prone to overfitting, axis-aligned boundaries.
 
+\subsection{MCQ / T-F Memory}
+Leaves store predictions; internal nodes store tests. Trees handle both classification and regression, and standard trees are usually far less scale-sensitive than distance-based models. Entropy, Gini, and ME are $0$ at pure nodes and largest near uniform class mix; entropy/Gini are more sensitive than ME for split comparison. Judge splits by \emph{weighted} child impurity, not by the best child alone. Raw gain can favor many-valued attributes, while gain ratio corrects this. Deeper trees reduce training error but often increase variance; pruning controls overfitting, not guaranteed optimality.
+
 \subsection{Exam Pitfalls}
 Do not forget weighted impurity after split; gain is before minus after; pure child does not imply best global split; many-way split may inflate raw gain $\Rightarrow$ use gain ratio.

@@ -80,5 +80,8 @@ $\alpha_i=0$: safely outside margin.
 $0<\alpha_i<C$: on the margin.
 $\alpha_i=C$: on / inside margin or misclassified.
 
+\subsection{MCQ / T-F Memory}
+Maximizing geometric margin is equivalent to minimizing $\|w\|_2^2$ under the canonical constraints. Rescaling $(w,b)$ keeps the boundary but changes functional margin. Hard-margin SVM needs separability and is sensitive to outliers. Large $C$ means stronger penalty, usually narrower margin and more outlier sensitivity; small $C$ means softer margin. Support vectors are the points with nonzero dual weight, and many of them are correctly classified on the margin. Kernel SVM is linear in feature space but can be nonlinear in input space; valid kernel matrices must be symmetric PSD.
+
 \subsection{Exam Pitfalls}
 Functional margin is not geometric margin; support vectors are not all misclassified points; forgetting $\xi_i\ge0$ breaks soft-margin formulation; very large $C$ can overfit outliers; the kernel trick avoids explicit feature maps but does not remove the need to work with pairwise kernel values.

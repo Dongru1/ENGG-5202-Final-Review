@@ -57,5 +57,8 @@ Shared covariance implies a linear decision boundary.
 \subsection{Evaluation Metrics}
 Accuracy can be misleading under class imbalance. Also track precision, recall, F1, ROC, and AUC.
 
+\subsection{MCQ / T-F Memory}
+Naive Bayes is generative: model $p(y)$ and $p(x\mid y)$, then infer $p(y\mid x)$; the denominator $p(x)$ matters for normalized posterior but cancels in MAP classification. Conditional independence is the simplifying assumption and can be false without making the classifier useless. Without smoothing, one zero conditional probability can wipe out an entire class score. Log-transform preserves the argmax while improving stability. Bernoulli / multinomial NB are common for discrete or text features; Gaussian NB is for continuous features. Shared covariance in GDA gives a linear boundary, while class-specific covariance gives a quadratic one.
+
 \subsection{Exam Pitfalls}
 Zero probabilities destroy the whole product without smoothing; Laplace smoothing changes both numerator and denominator; Naive Bayes can still work surprisingly well even when conditional independence is false; log-form is essential for numerical stability; imbalanced data can make accuracy look good even when recall is poor.
